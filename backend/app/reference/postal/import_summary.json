@@ -1,0 +1,73 @@
+{
+  "parser_version": "postal-import-1.0",
+  "imported_at": "2026-12-19T04:08:13+00:00",
+  "sources": {
+    "slpost_delivery_offices_2026": {
+      "title": "E Book - Delivery Offices of Postal Department",
+      "publisher": "Department of Posts, Sri Lanka",
+      "url": "https://epay.slpost.lk/document/E%20BOOK%20-DELIVERY%20OFFICES.pdf",
+      "edition": "2026 (PDF created 2026-12-01)",
+      "sha256": "224174caf931ccd39519bae5bd0e02d10c9eb7c952f2e7d12306cb6f74045ed2",
+      "bytes": 1397736,
+      "local_copy": "%USERPROFILE%\\PostAssist\\sources\\slpost\\delivery_offices_2026\\E_BOOK_DELIVERY_OFFICES.pdf"
+    },
+    "slpost_postcode_book_2022": {
+      "title": "Post Code Directory",
+      "publisher": "Department of Posts, Sri Lanka",
+      "url": "https://www.slpost.gov.lk/wp-content/uploads/2022/11/POST-CODE-BOOK-.pdf",
+      "edition": "2022 (PDF created 2022-09-29)",
+      "sha256": "c8ea0cc844a54daabcedd43a254ae0e48aaac14294c1b5fd2a41edee54f5ed22",
+      "bytes": 1025637,
+      "local_copy": "%USERPROFILE%\\PostAssist\\sources\\slpost\\postcode_book_2022\\POST-CODE-BOOK-.pdf"
+    },
+    "slpost_addressing_guidelines": {
+      "title": "Sending and receiving mail (addressing guidelines)",
+      "publisher": "Department of Posts, Sri Lanka",
+      "url": "https://slpost.gov.lk/services/sending-and-receiving-mail/",
+      "edition": "web page, footer 'Last Updated: 2026-12-06'"
+    },
+    "slpost_registered_mail": {
+      "title": "Registered mail",
+      "publisher": "Department of Posts, Sri Lanka",
+      "url": "https://slpost.gov.lk/domestic-mail/registered-mail/",
+      "edition": "web page, footer 'Last Updated: 2026-12-06'"
+    }
+  },
+  "counts": {
+    "ebook_rows": 3876,
+    "postcode_book_rows": 2111,
+    "offices_total": 4433,
+    "by_class": {
+      "controlling_post_office": 610,
+      "non_delivery_spo": 1768,
+      "delivery_spo": 1489,
+      "sub_post_office": 1,
+      "postcode_book_sub_office": 430,
+      "postcode_book_post_office": 135
+    },
+    "by_delivery_capability": {
+      "delivery": 2094,
+      "non_delivery": 1773,
+      "conflict": 1,
+      "unknown": 565
+    },
+    "with_postcode": 2112,
+    "ebook_offices_without_postcode": 2321,
+    "postcode_book_only": 565,
+    "temporarily_closed": 15,
+    "divisions": 30,
+    "conflicts": {
+      "classification_conflict": 1,
+      "classification_changed": 6
+    },
+    "parse_anomalies": 7,
+    "postcode_lines_rejected": 0,
+    "locality_mappings": {
+      "inferred": 1768,
+      "unresolved": 1
+    },
+    "registry_size": 4434
+  },
+  "seed_offices_not_found": [],
+  "postcode_lines_rejected": []
+}
