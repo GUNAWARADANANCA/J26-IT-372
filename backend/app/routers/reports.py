@@ -59,13 +59,13 @@ def events_csv(user: dict = Depends(supervisor)):
     for item in get_db().items.find({}, {"events": 1}):
         for e in item["events"]:
             a = e.get("assessment") or {}
-            loc = e.get("location") or {}
             rows.append({
                 "tracking_id": item["_id"], "event_id": e["event_id"], "status": e["requested_status"],
-                "decision": e["decision"], "applied": e.get("applied_to_state"), "late": e.get("late"),
-                "flagged": e.get("flagged"), "policy_version": e.get("policy_version"), "mode": a.get("mode"),
-                "location_result": a.get("result"), "p_inside": a.get("p_inside"), "distance_m": a.get("distance_m"),
-                "accuracy_m": loc.get("accuracy_m"), "fix_age_s": loc.get("fix_age_s"), "mock": loc.get("mock"),
+                "action": e.get("action", "status_scan"), "decision": e["decision"], "applied": e.get("applied_to_state"),
+                "late": e.get("late"), "flagged": e.get("flagged"), "rules_version": e.get("policy_version"),
+                "office": e.get("worker_office_id"), "office_check": a.get("result"),
+                "expected_office": a.get("expected_office_id") or e.get("expected_office_id"),
+                "handling_ref": e.get("handling_ref"), "hold_codes": ";".join(r.get("code", "") for r in e.get("decision_reasons") or []),
                 "offline": e.get("offline"), "sync_delay_s": e.get("sync_delay_s"), "worker_role": e.get("worker_role"),
                 "captured_at": e["captured_at"].isoformat(), "received_at": e["received_at"].isoformat(),
                 "review": (e.get("review") or {}).get("status"),
