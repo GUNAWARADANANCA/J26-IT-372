@@ -40,13 +40,46 @@ def public_timeline(item: dict, offices: dict[str, str]) -> dict:
         })
     events.sort(key=lambda x: x["captured_at"])
     recipient = item.get("recipient", {})
+    # the post offices the letter has passed through, in order (office names only)
+    journey: list[dict] = []
+    for e in events:
+        if e["history_only"] or not e["place"]:
+            continue
+        if journey and journey[-1]["office"] == e["place"]:
+            journey[-1]["last_label"] = e["status_label"]
+            continue
+        journey.append({"office": e["place"], "first_local": e["captured_local"], "last_label": e["status_label"]})
     return {
         "tracking_id": item["_id"],
         "status": item["status"], "status_label": sm.LABELS.get(item["status"], item["status"]),
         "accepted_local": local_str(item.get("accepted_at")),
         "origin_office": offices.get(item["origin_office_id"], ""),
         "destination_town": recipient.get("city", ""),
+        "now": _now_line(item, offices),
+        "journey": journey,
         "events": events,
-        "notice": "Status is recorded when authorised staff scan the item. Locations are shown as office names only; "
-                  "the map position of a scan is not proof of delivery.",
+        "notice": "Updates are recorded when authorised post office staff scan the letter's label at each office. "
+                  "Places are shown as post office names only.",
     }
+
+
+def _now_line(item: dict, offices: dict[str, str]) -> dict:
+    """One plain sentence for the sender: where the letter is now."""
+    status, custody = item["status"], item.get("custody") or {}
+    final_id = item.get("return_office_id") if item.get("direction") == "return" else item.get("destination_office_id")
+    final = offices.get(final_id or "", "the delivery office")
+    if status == "delivered":
+        text = "Delivered"
+    elif status == "returned_to_sender":
+        text = "Returned to the sender"
+    elif status == "out_for_delivery":
+        text = f"Out for delivery from {final}"
+    elif status == "delivery_attempted":
+        text = f"Delivery was attempted - the letter is waiting at {final}"
+    elif custody.get("state") == "in_transit" and custody.get("to_office_id"):
+        text = f"On the way to {offices.get(custody['to_office_id'], 'the next post office')}"
+    elif custody.get("state") == "at_office" and custody.get("office_id"):
+        text = f"At {offices.get(custody['office_id'], 'a post office')}"
+    else:
+        text = sm.LABELS.get(status, status)
+    return {"text": text, "since_local": local_str(custody.get("since") or item.get("status_captured_at"))}
