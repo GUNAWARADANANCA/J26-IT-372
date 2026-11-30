@@ -119,8 +119,9 @@ def segment_lines(gray: np.ndarray) -> list[tuple[int, int, int, int]]:
                 cols = np.where(ink[start:y].max(axis=0) > 0)[0]
                 if cols.size:
                     pad = max(2, (y - start) // 4)
-                    boxes.append((max(cols[0] - pad, 0), max(start - pad, 0),
-                                  min(cols[-1] + pad, gray.shape[1]), min(y + pad, gray.shape[0])))
+                    # plain ints: numpy integers cannot be stored in MongoDB or sent as JSON
+                    boxes.append((int(max(cols[0] - pad, 0)), int(max(start - pad, 0)),
+                                  int(min(cols[-1] + pad, gray.shape[1])), int(min(y + pad, gray.shape[0]))))
             start = None
     return boxes
 

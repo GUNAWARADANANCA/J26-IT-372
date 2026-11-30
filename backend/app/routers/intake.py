@@ -13,15 +13,16 @@ from datetime import timedelta
 from decimal import Decimal
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
-from fastapi.responses import FileResponse
+from fastapi.responses import Response
 from pymongo import DESCENDING
 from pymongo.errors import DuplicateKeyError
 
 from ..audit import audit
 from ..config import get_settings
 from ..db import get_db
-from ..schemas import (AcceptIn, CaptureIn, ConfirmFieldsIn, DraftUpdate, ManualWeightIn, NormalizeIn, OcrIn,
-                       PairWeightIn, ParseIn, QuoteIn)
+from ..schemas import (AcceptIn, CaptureIn, ConfirmFieldsIn, DestinationIn, DraftUpdate, ManualWeightIn, NextOfficeIn,
+                       NormalizeIn,
+                       OcrIn, PairWeightIn, ParseIn, QuoteIn)
 from ..security import require_roles
 from ..services import state_machine as sm
 from ..services.address.lexicon import check_city_postcode
@@ -29,10 +30,15 @@ from ..services.address.normalizer import normalize_address
 from ..services.address.parser import FIELDS, model_info, parse_address
 from ..services.item_views import staff_view
 from ..services.notifications.outbox import build_entries
-from ..services.images import store_image
+from ..services.images import load_image_bytes, store_image
 from ..services.ocr.htr import get_recognizer
 from ..services.ocr.pipeline import OcrUnavailable, run_ocr, tesseract_info
 from ..services.ocr.script_id import get_script_identifier
+from ..services.postal import handling as postal_handling
+from ..services.postal.directory import BRIEF_PROJECTION
+from ..services.postal.names import name_key
+from ..services.postal.network import OBJECTIVES, plan_route
+from ..services.postal.resolver import resolve_address
 from ..services.scan_events import office_label, tracking_link
 from ..services.tariff import TariffError, compute_quote, select_tariff
 from ..services.tracking_id import new_tracking_id
@@ -90,14 +96,28 @@ def required_problems(draft: dict) -> list[str]:
 
 
 def suggest_offices(postcode: str, city: str) -> list[dict]:
+    """Directory offices for a postcode and/or postal town (exact keys; candidates only, never a choice)."""
     db = get_db()
-    out = []
+    projection = {**BRIEF_PROJECTION, "city": 1}
+    out: list[dict] = []
     if postcode:
-        out += list(db.offices.find({"postcode": postcode.strip()}, {"name": 1, "postcode": 1, "city": 1}))
+        out += list(db.offices.find({"postcode": postcode.strip(), "active": {"$ne": False}}, projection).limit(10))
+    if city and name_key(city):
+        seen = {o["_id"] for o in out}
+        out += [o for o in db.offices.find({"name_keys": name_key(city), "active": {"$ne": False}}, projection).limit(10)
+                if o["_id"] not in seen]
     if city and not out:
-        out += list(db.offices.find({"city": {"$regex": f"^{re.escape(city.strip())}", "$options": "i"}},
-                                    {"name": 1, "postcode": 1, "city": 1}))
+        out += list(db.offices.find({"city": {"$regex": f"^{re.escape(city.strip())}", "$options": "i"}}, projection).limit(10))
     return out
+
+
+def _confirmation(user: dict, office_id: str, method: str, reason: str, resolution: dict | None) -> dict:
+    office = get_db().offices.find_one({"_id": office_id}, {"name": 1, "office_code": 1, "postcode": 1}) or {}
+    return {"office_id": office_id, "method": method, "by": user["username"], "at": utcnow(), "reason": reason,
+            "office": {"office_id": office_id, "name": office.get("name"), "office_code": office.get("office_code"),
+                       "postcode": office.get("postcode")},
+            "resolution_status": (resolution or {}).get("status"),
+            "suggested_office_id": ((resolution or {}).get("suggested") or {}).get("office_id")}
 
 
 def review_stats(draft: dict) -> tuple[list[dict], dict]:
@@ -182,12 +202,18 @@ def update_draft(draft_id: str, body: DraftUpdate, user: dict = Depends(counter)
         if body.destination_office_id and get_db().offices.find_one({"_id": body.destination_office_id}) is None:
             raise problem("UNKNOWN_OFFICE", "destination office not found", 422)
         sets["destination_office_id"] = body.destination_office_id
+        if body.destination_office_id != draft.get("destination_office_id"):
+            sets["destination_confirmation"] = _confirmation(user, body.destination_office_id, "staff_selected",
+                                                             "selected in the intake form", draft.get("destination_resolution")) \
+                if body.destination_office_id else None
     changed_fields = any(k in sets and sets[k] != draft.get(k) for k in ("sender", "recipient", "notification",
                                                                           "destination_office_id"))
     if changed_fields and draft.get("fields_confirmed_at"):
         unset.update({"fields_confirmed_at": "", "confirmed_fields": ""})  # edits after confirmation need re-confirmation
     if "service" in sets and sets["service"] != draft.get("service"):
         unset["quote"] = ""
+    if "recipient" in sets and sets["recipient"] != draft.get("recipient"):
+        unset["destination_resolution"] = ""   # resolved again from the edited address
     update = {"$set": sets}
     if unset:
         update["$unset"] = unset
@@ -221,7 +247,7 @@ async def upload_image(draft_id: str, file: UploadFile = File(...), user: dict =
 def get_image(image_id: str, user: dict = Depends(counter)):
     doc = get_or_404("images", image_id, "image")
     same_office(user, doc["office_id"])
-    return FileResponse(doc["path"], media_type="image/jpeg", headers={"Cache-Control": "private, max-age=600"})
+    return Response(content=load_image_bytes(doc), media_type="image/jpeg", headers={"Cache-Control": "private, max-age=600"})
 
 
 @router.post("/drafts/{draft_id}/capture", status_code=status.HTTP_202_ACCEPTED)
@@ -261,8 +287,7 @@ def ocr_draft(draft_id: str, body: OcrIn, user: dict = Depends(counter)):
     if not draft.get("current_image_id"):
         raise problem("NO_IMAGE", "capture or upload an envelope image first", 422)
     image = get_or_404("images", draft["current_image_id"], "image")
-    with open(image["path"], "rb") as f:
-        data = f.read()
+    data = load_image_bytes(image)
     try:
         result = run_ocr(data, mode=body.mode, crop=body.crop.model_dump() if body.crop else None,
                          rotate=body.rotate, script_hint=body.script_hint, writing=body.writing)
@@ -312,6 +337,86 @@ def normalize(body: NormalizeIn, user: dict = Depends(counter)):
 @router.get("/address-check")
 def address_check(city: str = "", postcode: str = "", user: dict = Depends(counter)):
     return {"city_postcode": check_city_postcode(city, postcode), "offices": suggest_offices(postcode, city)}
+
+
+@router.post("/drafts/{draft_id}/resolve-destination")
+def resolve_destination(draft_id: str, user: dict = Depends(counter)):
+    """Resolve the recipient address to its final delivery office (candidates + issues; nothing is chosen)."""
+    draft = _open_draft(draft_id, user)
+    result = resolve_address(get_db(), draft.get("recipient") or {})
+    get_db().drafts.update_one({"_id": draft_id}, {"$set": {"destination_resolution": result, "updated_at": utcnow()}})
+    return result
+
+
+@router.post("/drafts/{draft_id}/destination")
+def confirm_destination(draft_id: str, body: DestinationIn, user: dict = Depends(counter)):
+    """Officer confirms (or overrides) the final delivery office. Anything but an unchanged RESOLVED
+    suggestion needs a reason, which is kept with the draft and the item."""
+    draft = _open_draft(draft_id, user)
+    db = get_db()
+    office = db.offices.find_one({"_id": body.office_id}, BRIEF_PROJECTION)
+    if office is None:
+        raise problem("UNKNOWN_OFFICE", "destination office not found", 422)
+    resolution = draft.get("destination_resolution") or resolve_address(db, draft.get("recipient") or {})
+    suggested = (resolution.get("suggested") or {}).get("office_id")
+    plain = resolution.get("status") == "RESOLVED" and suggested == body.office_id
+    if not plain and len(body.reason.strip()) < 5:
+        raise problem("REASON_REQUIRED", "the address did not resolve cleanly to this office; give the reason for "
+                                         "the selection (at least 5 characters)", 422, resolution_status=resolution.get("status"))
+    if office.get("delivery_capability") == "non_delivery" and len(body.reason.strip()) < 5:
+        raise problem("REASON_REQUIRED", f"{office['name']} is a non-delivery office; give the reason", 422)
+    method = "resolver" if plain else ("staff_override" if suggested and suggested != body.office_id else "staff_selected")
+    conf = _confirmation(user, body.office_id, method, body.reason.strip() or "resolver suggestion accepted", resolution)
+    now = utcnow()
+    unset = {"fields_confirmed_at": "", "confirmed_fields": ""}
+    if body.office_id != draft.get("destination_office_id"):   # a new destination needs a new next-office choice
+        unset.update({"next_office_id": "", "next_office_choice": ""})
+    db.drafts.update_one({"_id": draft_id}, {"$set": {"destination_office_id": body.office_id, "destination_confirmation": conf,
+                                                      "destination_resolution": resolution, "updated_at": now},
+                                             "$push": {"destination_confirmations": conf},
+                                             "$unset": unset})
+    audit(user["username"], "draft.destination_confirmed", draft_id, {"office": body.office_id, "method": method,
+                                                                       "resolution": resolution.get("status")})
+    return {"destination_confirmation": conf, "office": office, "route_preview": _route_preview(draft["office_id"], body.office_id)}
+
+
+def _route_preview(origin_id: str, destination_id: str, objective: str | None = None) -> dict:
+    s = get_settings()
+    return plan_route(get_db(), origin_id, destination_id, objective=objective or s.routing_objective,
+                      network=s.routing_network, distance_fallback=s.routing_distance_fallback)
+
+
+@router.get("/drafts/{draft_id}/route-preview")
+def route_preview(draft_id: str, objective: str = "", user: dict = Depends(counter)):
+    draft = get_or_404("drafts", draft_id, "draft")
+    same_office(user, draft["office_id"])
+    if not draft.get("destination_office_id"):
+        raise problem("NO_DESTINATION", "confirm the destination office first", 422)
+    if objective and objective not in OBJECTIVES:
+        raise problem("BAD_OBJECTIVE", f"objective must be one of {sorted(OBJECTIVES)}", 422)
+    return _route_preview(draft["office_id"], draft["destination_office_id"], objective or None)
+
+
+@router.post("/drafts/{draft_id}/next-office")
+def choose_next_office(draft_id: str, body: NextOfficeIn, user: dict = Depends(counter)):
+    """The counter decides where the letter goes first (usually straight to the delivery office)."""
+    draft = _open_draft(draft_id, user)
+    db = get_db()
+    if not draft.get("destination_office_id"):
+        raise problem("NO_DESTINATION", "confirm the delivery office first", 422)
+    if draft["destination_office_id"] == draft["office_id"]:
+        raise problem("NO_TRANSFER_REQUIRED", "this office delivers the letter itself; no next office is needed", 422)
+    try:
+        office = postal_handling.check_next_office(db, body.office_id, draft["office_id"])
+    except postal_handling.HandlingError as exc:
+        raise problem(exc.code, exc.message, exc.http) from None
+    choice = {"office_id": body.office_id, "office_code": office.get("office_code"), "name": office.get("name"),
+              "source": body.source, "by": user["username"], "at": utcnow(),
+              "direct": body.office_id == draft["destination_office_id"]}
+    db.drafts.update_one({"_id": draft_id}, {"$set": {"next_office_id": body.office_id, "next_office_choice": choice,
+                                                      "updated_at": utcnow()}})
+    audit(user["username"], "draft.next_office_chosen", draft_id, {"office": body.office_id, "source": body.source})
+    return {"next_office_choice": choice}
 
 
 @router.post("/drafts/{draft_id}/confirm-fields")
@@ -413,6 +518,7 @@ def accept(draft_id: str, body: AcceptIn, user: dict = Depends(counter)):
     same_office(user, draft["office_id"])
     if draft["status"] == "committed":  # repeated request after a timeout (T05)
         item = db.items.find_one({"draft_id": draft_id})
+        postal_handling.write_registration_records(db, item)
         return {"item": staff_view(item), "repeated": True}
     if draft["status"] != "draft":
         raise problem("DRAFT_CLOSED", f"draft is {draft['status']}")
@@ -436,12 +542,21 @@ def accept(draft_id: str, body: AcceptIn, user: dict = Depends(counter)):
 
     now = utcnow()
     token = secrets.token_urlsafe(16)
+    resolution = resolve_address(db, draft["recipient"])
+    confirmation = draft.get("destination_confirmation") or _confirmation(
+        user, draft["destination_office_id"], "staff_selected", "selected in the intake form", resolution)
+    try:
+        prep = postal_handling.prepare_registration(db, draft, now=now)
+    except postal_handling.HandlingError as exc:
+        raise problem(exc.code, exc.message, exc.http) from None
     event = {"event_id": "acc-" + uuid.uuid4().hex, "requested_status": "accepted", "captured_at": now,
              "received_at": now, "sync_delay_s": 0, "offline": False, "worker": user["username"],
              "worker_role": user["role"], "worker_office_id": draft["office_id"], "device_id": "counter",
              "assessment": {"result": "not_assessed", "reasons": ["counter acceptance"], "reference": None},
              "decision": "accepted", "decision_reasons": [], "flagged": False, "late": False, "applied_to_state": True,
-             "policy_version": None, "acknowledgement": None, "reason": "", "notes": ""}
+             "policy_version": None, "acknowledgement": None, "reason": "", "notes": "", "action": "accept",
+             "office_id": draft["office_id"], "office_code": prep["origin"].get("office_code"),
+             "office_name": prep["origin"].get("name"), "handling_ref": prep["origin_ref"], "route_version": 1}
     item = {"draft_id": draft_id, "origin_office_id": draft["office_id"],
             "destination_office_id": draft["destination_office_id"], "accepted_at": now, "accepted_by": user["username"],
             "sender": draft["sender"], "recipient": draft["recipient"], "notification": draft["notification"],
@@ -453,10 +568,23 @@ def accept(draft_id: str, body: AcceptIn, user: dict = Depends(counter)):
             "public_access": {"token": token, "created_at": now}, "experiment_config": draft.get("experiment_config"),
             "intake": {"timings": {**draft.get("timings", {}), "accepted_at": now},
                        "review_stats": draft.get("review_stats"), "corrections": draft.get("corrections")},
+            "address_resolution": resolution, "destination_confirmation": confirmation,
+            "destination_confirmations": draft.get("destination_confirmations") or [confirmation],
+            "next_office_choice": draft.get("next_office_choice"),
+            "direction_history": [], "recipient_history": [],
             "updated_at": now}
+    unreviewed = resolution["status"] != "RESOLVED" and confirmation.get("method") == "staff_selected" \
+        and confirmation.get("reason") == "selected in the intake form"
 
     for _ in range(5):
         item["_id"] = new_tracking_id(s.tracking_prefix)
+        item.update(postal_handling.registration_fields(item["_id"], prep, actor=user["username"],
+                                                        event_id=event["event_id"]))
+        if unreviewed:
+            item["exceptions"].append({"exception_id": "EX-" + secrets.token_hex(4).upper(), "code": "DESTINATION_NOT_REVIEWED",
+                                       "message": f"address resolution was {resolution['status']}; the destination was picked "
+                                                  "from a list without a recorded reason", "office_id": draft["office_id"],
+                                       "raised_at": now, "raised_by": "system", "event_id": None, "status": "open"})
         if sm.should_notify("accepted", draft["notification"].get("updates", "key")):
             item["outbox"] = build_entries(event=event, item=item, office_label=office_label(db, draft["office_id"]),
                                            place_label="", link=tracking_link(item), delayed_server_time=None, now=now)
@@ -474,6 +602,7 @@ def accept(draft_id: str, body: AcceptIn, user: dict = Depends(counter)):
     else:
         raise problem("ID_ALLOCATION_FAILED", "could not allocate a tracking identifier", 500)
 
+    postal_handling.write_registration_records(db, item)
     db.drafts.update_one({"_id": draft_id}, {"$set": {"status": "committed", "item_id": item["_id"],
                                                       "timings.accepted_at": now, "updated_at": now}})
     audit(user["username"], "item.accepted", item["_id"], {"draft": draft_id, "tariff": q["tariff_version"],
