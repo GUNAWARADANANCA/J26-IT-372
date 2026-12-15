@@ -2,23 +2,19 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../api.js'
 import { can, useAuth } from '../auth.jsx'
+import HandlingPanel from '../components/HandlingPanel.jsx'
 import { OutboxBadge, StatusBadge, StatusProgress } from '../components/StatusBadge.jsx'
 import Timeline from '../components/Timeline.jsx'
-import { Button, Card, DescriptionList, EmptyState, ErrorBox, Field, Loading, Money, PageHeader, fmtTime, inputClass } from '../components/ui.jsx'
+import { Button, Card, DescriptionList, EmptyState, ErrorBox, Field, Loading, Money, PageHeader, fmtTime } from '../components/ui.jsx'
 
 export default function ItemDetail() {
   const { trackingId } = useParams()
   const { user } = useAuth()
   const [item, setItem] = useState(null)
   const [error, setError] = useState(null)
-  const [postman, setPostman] = useState('')
 
   const load = useCallback(() => api(`/api/items/${trackingId}`).then(setItem).catch(setError), [trackingId])
   useEffect(() => { load() }, [load])
-
-  const assign = async () => {
-    try { await api(`/api/items/${trackingId}/assign`, { method: 'POST', body: { postman_username: postman } }); load() } catch (e) { setError(e) }
-  }
 
   if (!item) return error ? <ErrorBox error={error} /> : <Loading>Loading item…</Loading>
   const r = item.recipient || {}
@@ -35,8 +31,11 @@ export default function ItemDetail() {
         <StatusProgress status={item.status} direction={item.direction} />
       </section>
 
+      <HandlingPanel trackingId={item.tracking_id} onChanged={load}
+        deliveredAt={[...(item.events || [])].reverse().find((e) => e.requested_status === 'delivered' && e.applied_to_state !== false)?.captured_at} />
+
       <div className="grid gap-5 lg:grid-cols-3">
-        <Card title="Event history" description="Every scan with its decision and location check (staff view)" className="lg:col-span-2">
+        <Card title="Event history" description="Every scan with its decision and the office that recorded it (staff view)" className="lg:col-span-2">
           {item.events?.length ? <Timeline events={item.events} /> : <EmptyState icon="history" title="No events yet" />}
         </Card>
         <div className="space-y-5">
@@ -47,18 +46,10 @@ export default function ItemDetail() {
               ['Accepted', <>{fmtTime(item.accepted_at)}<span className="block font-normal text-slate-600">by {item.accepted_by}</span></>],
               ['Weight', item.weight ? `${item.weight.grams} g (${item.weight.source === 'device' ? 'IoT scale' : item.weight.source})` : null],
               item.quote && ['Charge', <><Money value={item.quote.total_lkr} /><span className="block font-normal text-slate-600">Tariff {item.tariff_version}</span></>],
-              ['Assigned postman', item.assigned_postman || 'Not assigned'],
+              item.assigned_postman && ['Postman who took it out', item.assigned_postman],
               ['Label', `${item.label?.prints ?? 0} print(s)${item.label?.verified_at ? ' · verified' : ' · not verified'}`],
             ]} />
           </Card>
-          {can(user, 'postmaster') && (
-            <Card title="Assign to a postman" description="The postman sees the item in the mobile app.">
-              <div className="flex items-end gap-2">
-                <Field label="Postman username" className="flex-1"><input className={inputClass} value={postman} onChange={(e) => setPostman(e.target.value)} placeholder="e.g. postman2" /></Field>
-                <Button tone="secondary" disabled={!postman} onClick={assign}>Assign</Button>
-              </div>
-            </Card>
-          )}
           {item.outbox?.length > 0 && (
             <Card title="Messages to the sender">
               <ul className="divide-y divide-slate-100 text-sm">
