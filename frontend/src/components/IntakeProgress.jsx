@@ -37,7 +37,7 @@ export function IntakeStepper({ progress }) {
               <a href={`#${anchor}`} aria-current={isCurrent ? 'step' : undefined}
                 className="relative flex flex-col items-center gap-1.5 rounded-md px-1 py-0.5 text-center hover:bg-brand-50/70">
                 <span className={`grid h-8 w-8 place-items-center rounded-full ${done
-                  ? 'bg-emerald-600 text-white' : isCurrent ? 'bg-brand-700 text-white ring-4 ring-brand-100' : 'bg-white text-slate-400 ring-1 ring-slate-300'}`}>
+                  ? 'bg-emerald-600 text-white' : isCurrent ? 'bg-brand-600 text-white ring-4 ring-brand-100' : 'bg-white text-slate-400 ring-1 ring-slate-300'}`}>
                   {done ? <Icon name="tick" className="h-4 w-4" /> : <Icon name={icon} className="h-4 w-4" />}
                 </span>
                 <span className={`text-[11px] leading-tight sm:text-xs ${isCurrent ? 'font-semibold text-brand-900' : done ? 'text-slate-700' : 'text-slate-500'}`}>
