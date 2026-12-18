@@ -1,7 +1,8 @@
 // Record a new status for one registered letter (FR10-FR13).
 //
-// The scan is saved on the phone first (with its location read once, at the
-// moment of saving) and then uploaded; without network it waits in the queue.
+// The scan is saved on the phone first and then uploaded; without network it waits in the queue.
+// Tracking is at post-office level: the scan is recorded for the office of the signed-in account and the
+// phone's location is never read.
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
@@ -53,18 +54,14 @@ class _RecordScanScreenState extends State<RecordScanScreen> {
   Object? _blocking; // 404 / 403: this worker cannot scan this item
 
   String _status = '';
-  String _ackType = 'signature';
   final _recipientName = TextEditingController();
   final _relationship = TextEditingController();
-  final _reference = TextEditingController();
   final _reason = TextEditingController();
-  final _exception = TextEditingController();
   final _notes = TextEditingController();
   final _scroll = ScrollController();
   String _signature = '';
-  bool _showException = false;
 
-  String? _phase; // 'location' | 'saving'
+  bool _saving = false;
   List<String> _errors = [];
   _Outcome? _outcome;
 
@@ -76,7 +73,7 @@ class _RecordScanScreenState extends State<RecordScanScreen> {
 
   @override
   void dispose() {
-    for (final c in [_recipientName, _relationship, _reference, _reason, _exception, _notes]) {
+    for (final c in [_recipientName, _relationship, _reason, _notes]) {
       c.dispose();
     }
     _scroll.dispose();
@@ -123,23 +120,15 @@ class _RecordScanScreenState extends State<RecordScanScreen> {
 
   bool get _needsAck => _status == 'delivered' && (_info?['requires_acknowledgement'] as bool? ?? true);
   bool get _needsReason => _status == 'delivery_attempted' || _status == 'return_started';
-  bool get _usingException => _showException && _exception.text.trim().isNotEmpty;
 
   List<String> _validate(AppLocalizations l) {
     final errors = <String>[];
     if (_status.isEmpty) errors.add(l.errChooseStatus);
     if (_needsReason && _reason.text.trim().length < 3) errors.add(l.errReasonRequired);
     if (_needsAck) {
-      if (_usingException) {
-        if (_exception.text.trim().length < 5) errors.add(l.errExceptionTooShort);
-      } else if (_ackType == 'signature') {
-        if (_recipientName.text.trim().isEmpty) errors.add(l.errRecipientNameRequired);
-        if (_signature.isEmpty) errors.add(l.errSignatureRequired);
-      } else if (_ackType == 'recipient_name') {
-        if (_recipientName.text.trim().isEmpty) errors.add(l.errRecipientNameRequired);
-      } else if (_reference.text.trim().isEmpty) {
-        errors.add(l.errSheetRequired);
-      }
+      // a delivered letter always needs the receiver's signature and the name of the person who signed
+      if (_recipientName.text.trim().isEmpty) errors.add(l.errRecipientNameRequired);
+      if (_signature.isEmpty) errors.add(l.errSignatureRequired);
     }
     return errors;
   }
@@ -151,10 +140,7 @@ class _RecordScanScreenState extends State<RecordScanScreen> {
     if (errors.isNotEmpty) return scrollToTop(_scroll);
     final user = _state.user!;
 
-    setState(() => _phase = 'location');
-    final location = await _state.location.captureFix();
-    if (!mounted) return;
-    setState(() => _phase = 'saving');
+    setState(() => _saving = true);
 
     final eventId = const Uuid().v4();
     final event = <String, dynamic>{
@@ -166,28 +152,27 @@ class _RecordScanScreenState extends State<RecordScanScreen> {
       'device_id': _state.deviceId,
       'client_version': AppState.clientVersion,
       'offline': _offline,
-      'location': location,
       'reason': _needsReason ? _reason.text.trim() : '',
-      'exception_reason': _needsAck && _usingException ? _exception.text.trim() : '',
+      'exception_reason': '',
       'notes': _notes.text.trim(),
-      if (_needsAck && !_usingException)
+      if (_needsAck)
         'acknowledgement': {
-          'type': _ackType,
-          'recipient_name': _ackType == 'paper_sheet' ? '' : _recipientName.text.trim(),
+          'type': 'signature',
+          'recipient_name': _recipientName.text.trim(),
           'relationship': _relationship.text.trim(),
-          'reference': _ackType == 'paper_sheet' ? _reference.text.trim() : '',
-          'signature_svg': _ackType == 'signature' ? _signature : '',
+          'reference': '',
+          'signature_svg': _signature,
         },
     };
     try {
       await _state.queue.enqueue(event, username: user.username); // durable first
       await _state.syncNow();
       final row = await _state.queue.get(eventId);
-      if (mounted) setState(() => _outcome = _Outcome(event, row, location));
+      if (mounted) setState(() => _outcome = _Outcome(event, row, user.office));
     } catch (e) {
       if (mounted) setState(() => _errors = [describeError(context, e)]);
     } finally {
-      if (mounted) setState(() => _phase = null);
+      if (mounted) setState(() => _saving = false);
     }
   }
 
@@ -195,7 +180,7 @@ class _RecordScanScreenState extends State<RecordScanScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return PopScope(
-      canPop: _phase == null,
+      canPop: !_saving,
       child: Scaffold(
         appBar: GovAppBar(title: _outcome == null ? l.recordStatus : l.scanSaved),
         body: _loading
@@ -214,7 +199,7 @@ class _RecordScanScreenState extends State<RecordScanScreen> {
     final info = _info;
     final options = _options;
     final recipient = info?['recipient'] as Map?;
-    final busy = _phase != null;
+    final busy = _saving;
 
     final current = info?['status'] as String?;
     return PageBody(controller: _scroll, children: [
@@ -345,76 +330,36 @@ class _RecordScanScreenState extends State<RecordScanScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SegmentedButton<String>(
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(value: 'signature', label: Text(l.ackSignature)),
-                  ButtonSegment(value: 'recipient_name', label: Text(l.ackNameOnly)),
-                  ButtonSegment(value: 'paper_sheet', label: Text(l.ackSheet)),
-                ],
-                selected: {_ackType},
-                onSelectionChanged: busy ? null : (s) => setState(() => _ackType = s.first),
-              ),
-              const SizedBox(height: 14),
-              if (_ackType != 'paper_sheet') ...[
-                GovTextField(label: l.receivedBy, controller: _recipientName, textCapitalization: TextCapitalization.words),
-                const SizedBox(height: 12),
-                GovTextField(label: l.relationship, hint: l.relationshipHint, controller: _relationship, optional: true),
-                const SizedBox(height: 12),
-              ],
-              if (_ackType == 'paper_sheet') ...[
-                GovTextField(label: l.sheetNumber, controller: _reference),
-                const SizedBox(height: 12),
-              ],
-              if (_ackType == 'signature') ...[
-                FieldLabel(l.signature, hint: l.signatureHint),
-                SignaturePad(onChanged: (svg) => setState(() => _signature = svg)),
-              ],
-              const Divider(height: 24),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                value: _showException,
-                onChanged: busy ? null : (v) => setState(() => _showException = v),
-                title: Text(l.noAckPossible),
-                subtitle: Text(l.noAckPossibleHint),
-              ),
-              if (_showException)
-                GovTextField(
-                  label: l.exceptionReason,
-                  controller: _exception,
-                  maxLines: 3,
-                  minLines: 2,
-                  onChanged: (_) => setState(() {}),
-                ),
+              GovTextField(label: l.receivedBy, controller: _recipientName, textCapitalization: TextCapitalization.words),
+              const SizedBox(height: 12),
+              GovTextField(label: l.relationship, hint: l.relationshipHint, controller: _relationship, optional: true),
+              const SizedBox(height: 12),
+              FieldLabel(l.signature, hint: l.signatureHint),
+              SignaturePad(onChanged: (svg) => setState(() => _signature = svg)),
             ],
           ),
         ),
       SectionCard(
         child: GovTextField(label: l.notes, controller: _notes, optional: true, maxLines: 3, minLines: 1),
       ),
-      GovNotice(tone: Tone.info, message: l.locationNotice),
+      GovNotice(tone: Tone.info, message: l.scanOfficeNotice(_state.user?.office ?? '')),
       PrimaryButton(
-        label: switch (_phase) {
-          'location' => l.readingLocation,
-          'saving' => l.saving,
-          _ => l.saveScan,
-        },
+        label: _saving ? l.saving : l.saveScan,
         icon: Icons.save_outlined,
         busy: busy,
         onPressed: options.isEmpty ? null : _save,
       ),
-      if (busy) Text(_phase == 'location' ? l.readingLocation : l.saving, textAlign: TextAlign.center),
       SecondaryButton(label: l.cancel, onPressed: busy ? null : () => Navigator.pop(context, false)),
     ]);
   }
 }
 
 class _Outcome {
-  _Outcome(this.event, this.row, this.location);
+  _Outcome(this.event, this.row, this.office);
 
   final Map<String, dynamic> event;
   final QueuedScan? row;
-  final Map<String, dynamic> location;
+  final String office;
 }
 
 class _OutcomeView extends StatelessWidget {
@@ -433,18 +378,6 @@ class _OutcomeView extends StatelessWidget {
       'rejected' => (Tone.error, l.outcomeRejectedTitle, l.outcomeRejectedBody),
       _ => (Tone.info, l.outcomePendingTitle, l.outcomePendingBody),
     };
-    final loc = outcome.location;
-    final String locText;
-    if (loc['latitude'] != null) {
-      locText = l.locationQuality(
-          ((loc['accuracy_m'] as num?) ?? 0).round(), ((loc['fix_age_s'] as num?) ?? 0).round());
-    } else {
-      locText = switch (loc['permission']) {
-        'denied' => l.locDenied,
-        'timeout' => l.locTimeout,
-        _ => l.locUnavailable,
-      };
-    }
     final t = Theme.of(context).textTheme;
     final icon = switch (state) {
       'accepted' || 'duplicate' => Icons.check_rounded,
@@ -501,8 +434,7 @@ class _OutcomeView extends StatelessWidget {
             Align(alignment: Alignment.centerLeft, child: StatusPill(outcome.event['requested_status'] as String?, large: true)),
             const SizedBox(height: 8),
             KeyValueRow(l.statusRecorded, statusLabel(l, outcome.event['requested_status'] as String?)),
-            KeyValueRow(l.locationEvidence, locText),
-            if (loc['mock'] == true) KeyValueRow('', l.mockLocationWarning),
+            KeyValueRow(l.office, l.recordedAtOffice(outcome.office)),
           ],
         ),
       ),

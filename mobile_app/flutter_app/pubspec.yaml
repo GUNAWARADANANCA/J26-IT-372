@@ -15,7 +15,6 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   flutter_secure_storage: ^11.2.0
-  geolocator: ^14.0.1
   http: ^1.6.0
   image_picker: ^1.2.4
   intl: ^0.20.3
