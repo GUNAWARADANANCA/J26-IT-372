@@ -1,0 +1,8 @@
+{
+  "decisions": 0,
+  "generated_at": "2026-12-19T06:33:29+00:00",
+  "model": "frequency classifier with back-off (office -> division -> district), DIRECT token",
+  "direct_share": null,
+  "evaluation": null,
+  "note": "Too few dispatch decisions to evaluate (need at least 10). The live system still suggests 'straight to the delivery office' and learns from every dispatch."
+}
