@@ -322,12 +322,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskDevicesHint => 'IoT scale status, tare, calibrate';
 
   @override
-  String get taskOffices => 'Offices and zones';
-
-  @override
-  String get taskOfficesHint => 'Reference points for location checks';
-
-  @override
   String get taskTrack => 'Track a letter';
 
   @override
@@ -395,32 +389,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get decPending => 'Waiting to upload';
-
-  @override
-  String get locConsistent => 'Location matches';
-
-  @override
-  String get locUncertain => 'Location uncertain';
-
-  @override
-  String get locMismatch => 'Location mismatch';
-
-  @override
-  String get locUnlocated => 'No location sent';
-
-  @override
-  String get locNotAssessed => 'Location not checked';
-
-  @override
-  String get locDenied =>
-      'Location permission was refused – the scan was saved without location';
-
-  @override
-  String get locTimeout =>
-      'No location fix in time – the scan was saved without location';
-
-  @override
-  String get locUnavailable => 'Location is switched off or unavailable';
 
   @override
   String get obQueued => 'Queued';
@@ -519,7 +487,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get destinationTown => 'Destination town';
 
   @override
-  String get assignedPostman => 'Assigned postman';
+  String get assignedPostman => 'Postman who took it out';
 
   @override
   String get deliverTo => 'Deliver to';
@@ -563,11 +531,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get otherReason => 'Reason in your own words';
 
   @override
-  String get ackTitle => 'Delivery acknowledgement';
+  String get ackTitle => 'Receiver\'s signature';
 
   @override
   String get ackHint =>
-      'Required for a delivered letter: how did the recipient acknowledge it?';
+      'Required for every delivered letter: the person who receives it signs on this screen.';
 
   @override
   String get ackSignature => 'Signature';
@@ -588,9 +556,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get relationshipHint => 'For example: self, spouse, security officer';
 
   @override
-  String get sheetNumber => 'Delivery sheet / page number';
-
-  @override
   String get signature => 'Recipient\'s signature';
 
   @override
@@ -607,27 +572,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearSignature => 'Clear signature';
 
   @override
-  String get noAckPossible => 'No acknowledgement possible';
-
-  @override
-  String get noAckPossibleHint =>
-      'Describe the approved exception. The scan will be held for the postmaster.';
-
-  @override
   String get exceptionReason => 'Exception reason';
 
   @override
   String get notes => 'Notes';
 
   @override
-  String get locationNotice =>
-      'Your location is read once, when you press Save. The postmaster sees it as evidence quality – it is not proof of delivery.';
-
-  @override
   String get saveScan => 'Save scan';
-
-  @override
-  String get readingLocation => 'Reading location…';
 
   @override
   String get errChooseStatus => 'Choose the new status';
@@ -636,18 +587,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errReasonRequired => 'Choose or type a reason';
 
   @override
-  String get errExceptionTooShort =>
-      'Describe the exception in at least 5 characters';
-
-  @override
   String get errRecipientNameRequired =>
       'Enter the name of the person who received the letter';
 
   @override
   String get errSignatureRequired => 'Ask the recipient to sign';
-
-  @override
-  String get errSheetRequired => 'Enter the delivery sheet or page number';
 
   @override
   String get outcomeAcceptedTitle => 'Accepted';
@@ -685,18 +629,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statusRecorded => 'Status recorded';
-
-  @override
-  String get locationEvidence => 'Location evidence';
-
-  @override
-  String locationQuality(int metres, int seconds) {
-    return '± $metres m, $seconds s old';
-  }
-
-  @override
-  String get mockLocationWarning =>
-      'The phone reported a simulated (mock) location. The scan will be held for review.';
 
   @override
   String get scanNext => 'Scan next letter';
@@ -1603,33 +1535,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recordAScan => 'Record a scan';
 
   @override
-  String get assignPostman => 'Assign postman';
-
-  @override
-  String assignedTo(String user) {
-    return 'Assigned to $user';
-  }
-
-  @override
-  String get noPostmenAtOffice =>
-      'There is no active postman at the destination office.';
-
-  @override
   String get details => 'Details';
 
   @override
   String byWorker(String worker, String role) {
     return 'By $worker ($role)';
-  }
-
-  @override
-  String locationAccuracy(int metres) {
-    return 'Location accuracy ± $metres m';
-  }
-
-  @override
-  String distanceFromZone(int metres) {
-    return '$metres m from the reference area';
   }
 
   @override
@@ -1666,7 +1576,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get flaggedIntro =>
-      'Accepted scans marked for attention in the last 14 days (for example an uncertain location). No action is needed.';
+      'Accepted scans marked for attention in the last 14 days. No action is needed.';
 
   @override
   String get noHeldScans => 'No scans waiting for review';
@@ -1678,9 +1588,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String requestedStatus(String status) {
     return 'Requested: $status';
   }
-
-  @override
-  String get mockLocation => 'Simulated location';
 
   @override
   String get offlineScan => 'Saved offline';
@@ -1878,49 +1785,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wpNegative => 'Negative weight – empty the platform and tare.';
 
   @override
-  String get officesIntro =>
-      'Each office\'s reference point and radius are used to check where scans were made.';
-
-  @override
-  String get referencePoint => 'Reference point';
-
-  @override
-  String get zoneRadius => 'Office zone radius (m)';
-
-  @override
-  String get serviceRadius => 'Delivery area radius';
-
-  @override
-  String get provenance => 'Provenance (how the point was measured)';
-
-  @override
-  String get provenanceHint =>
-      'Required. It is stored with the point and logged.';
-
-  @override
-  String provenanceDefault(String date, int metres) {
-    return 'Measured on site $date with phone GPS, accuracy ± $metres m';
-  }
-
-  @override
-  String get useMyLocation => 'Use my location as the reference point';
-
-  @override
-  String get setReferencePoint => 'Set reference point';
-
-  @override
-  String setReferencePointBody(String office) {
-    return 'Stand at the entrance of $office. This position becomes the office\'s reference point:';
-  }
-
-  @override
-  String get poorAccuracy =>
-      'The location is not precise. Move outside or near a window and try again.';
-
-  @override
-  String get officeUpdated => 'Office reference point saved';
-
-  @override
   String get registeredItems => 'Registered items';
 
   @override
@@ -2027,7 +1891,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutBody =>
-      'PostAssist LK helps postal staff accept, label and track domestic registered letters. Counter officers register letters with assisted address reading and an IoT scale; postmen and hub officers record each handover with the phone\'s location; postmasters review exceptions and sender messages.';
+      'PostAssist LK helps postal staff accept, label and track domestic registered letters. Counter officers register letters with assisted address reading and an IoT scale; each office records when a letter arrives and leaves; postmen record the delivery with the recipient\'s acknowledgement; postmasters review exceptions and sender messages.';
 
   @override
   String version(String version) {
@@ -2042,7 +1906,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyLocation =>
-      'Location: read once when you save a scan, with its accuracy, age and whether it is simulated. It is never tracked in the background.';
+      'Location: the app does not read or store your phone\'s location. Each scan is recorded for the office of your account.';
 
   @override
   String get privacyCamera =>
@@ -2091,4 +1955,109 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get standardsBody =>
       'The interface follows the principles of the Sri Lanka Digital Design System (SLDDS, Ministry of Digital Economy, 2026 draft for public consultation): plain language, the three official languages, mobile-first layouts, consistent components and WCAG 2.2 AA accessibility. It has not been formally assessed or approved by a government body.';
+
+  @override
+  String get officeConsistent => 'Office matches';
+
+  @override
+  String get officeMismatch => 'Different office – held for review';
+
+  @override
+  String get officeNotChecked => 'Office not checked';
+
+  @override
+  String scanOfficeNotice(String office) {
+    return 'This scan is recorded for $office. The app does not use your phone\'s location.';
+  }
+
+  @override
+  String recordedAtOffice(String office) {
+    return 'Recorded at $office';
+  }
+
+  @override
+  String get handlingRef => 'Handling reference';
+
+  @override
+  String get taskHandling => 'Receive & dispatch';
+
+  @override
+  String get taskHandlingHint =>
+      'Scan letters arriving at or leaving your office';
+
+  @override
+  String get modeReceive => 'Receive';
+
+  @override
+  String get modeDispatch => 'Dispatch';
+
+  @override
+  String get receiveHint => 'The letter arrived at your office';
+
+  @override
+  String get dispatchHint => 'The letter leaves for the next office';
+
+  @override
+  String get handlingScan => 'Scan the letter\'s label';
+
+  @override
+  String get receivedHere => 'Received at your office';
+
+  @override
+  String get alreadyHere => 'Your office already has this letter';
+
+  @override
+  String dispatchedTo(String office) {
+    return 'Sent to $office';
+  }
+
+  @override
+  String get suggestedNext => 'Suggested next office';
+
+  @override
+  String get sendHere => 'Send to this office';
+
+  @override
+  String get directToDelivery => 'direct to the delivery office';
+
+  @override
+  String get deliverFromHere =>
+      'Your office delivers this letter – hand it over for delivery.';
+
+  @override
+  String get handOver => 'Hand over for delivery';
+
+  @override
+  String get notHeldHere =>
+      'Your office has not received this letter. Use Receive first.';
+
+  @override
+  String nextOfficeLine(String office) {
+    return 'Next: $office';
+  }
+
+  @override
+  String onTheWayTo(String office) {
+    return 'On the way to $office';
+  }
+
+  @override
+  String get journeyTitle => 'Journey through the post offices';
+
+  @override
+  String receivedAtTime(String time) {
+    return 'Received $time';
+  }
+
+  @override
+  String leftAtTime(String time) {
+    return 'Left $time';
+  }
+
+  @override
+  String get hereNow => 'Here now';
+
+  @override
+  String get needsNetwork =>
+      'Receive and dispatch need a connection to the server.';
 }

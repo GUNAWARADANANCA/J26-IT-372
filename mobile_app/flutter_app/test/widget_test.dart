@@ -85,7 +85,7 @@ void main() {
     'counter_officer': ['Register a letter', 'Sender messages', 'Scale and camera'],
     'hub_officer': ['Scan a letter', 'My scans'],
     'postman': ['Scan a letter', 'My scans'],
-    'postmaster': ['Review queue', 'Audit log', 'Offices and zones'],
+    'postmaster': ['Review queue', 'Audit log', 'Receive & dispatch'],
   };
   roleTiles.forEach((role, tiles) {
     testWidgets('home screen for $role shows its tasks', (tester) async {
