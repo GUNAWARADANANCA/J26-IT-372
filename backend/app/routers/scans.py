@@ -8,7 +8,7 @@ from ..db import get_db
 from ..schemas import ScanBatchIn, ScanIn
 from ..security import get_current_user, require_roles
 from ..services import state_machine as sm
-from ..services.scan_events import active_policy, authorize, ingest_scan, office_label
+from ..services.scan_events import authorize, evidence_rules, ingest_scan, office_label
 from ..services.tracking_id import is_valid_tracking_id, normalize_tracking_id
 from .common import problem
 
@@ -53,7 +53,7 @@ def lookup(tracking_id: str, user: dict = Depends(get_current_user)):
         "destination_office": office_label(db, item.get("destination_office_id")),
         "assigned_postman": item.get("assigned_postman"),
         "allowed_statuses": [{"status": s, "label": sm.LABELS[s]} for s in allowed],
-        "requires_acknowledgement": active_policy(db).get("delivered_requires_acknowledgement", True),
+        "requires_acknowledgement": evidence_rules().get("delivered_requires_acknowledgement", True),
         "destination_town": item.get("recipient", {}).get("city"),
     }
     # Only the assigned / eligible postman sees the delivery address and name.

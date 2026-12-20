@@ -19,7 +19,9 @@ import Items from './pages/Items.jsx'
 import LabelPrint from './pages/LabelPrint.jsx'
 import Login from './pages/Login.jsx'
 import Notifications from './pages/Notifications.jsx'
-import Offices from './pages/Offices.jsx'
+import OfficeScan from './pages/OfficeScan.jsx'
+import PostalNetwork from './pages/PostalNetwork.jsx'
+import Integrations from './pages/Integrations.jsx'
 import Reports from './pages/Reports.jsx'
 import ReviewQueue from './pages/ReviewQueue.jsx'
 import ScanEvent from './pages/ScanEvent.jsx'
@@ -217,10 +219,12 @@ export default function App() {
         <Route path="items" element={<Items />} />
         <Route path="items/:trackingId" element={<ItemDetail />} />
         <Route path="scan" element={<ScanEvent />} />
+        <Route path="handling" element={<OfficeScan />} />
+        <Route path="postal" element={<PostalNetwork />} />
+        <Route path="integrations" element={<Integrations />} />
         <Route path="review" element={<ReviewQueue />} />
         <Route path="notifications" element={<Notifications />} />
         <Route path="devices" element={<Devices />} />
-        <Route path="offices" element={<Offices />} />
         <Route path="reports" element={<Reports />} />
         <Route path="audit" element={<Audit />} />
       </Route>

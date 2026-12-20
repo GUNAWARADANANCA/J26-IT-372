@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api.js'
 import AddressBlock from '../components/AddressBlock.jsx'
+import DestinationPanel from '../components/DestinationPanel.jsx'
 import ImagePanel from '../components/ImagePanel.jsx'
 import Icon from '../components/icons.jsx'
 import { INTAKE_STEPS, IntakeStepper, intakeProgress } from '../components/IntakeProgress.jsx'
@@ -18,7 +19,7 @@ const CONFIGS = {
 const NEXT = [
   'Capture or upload a photo of the envelope. Drag over the address block, then press "Read address".',
   'Check the recipient and sender fields against the envelope. Fields outlined in red need a closer look.',
-  'Choose the destination delivery office, then press "I have checked the envelope – confirm details".',
+  'Press "Find delivery office", confirm the office (with a reason if asked), then press "I have checked the envelope – confirm details".',
   'Place the letter on the scale. When the reading shows "Stable – ready", press "Use this weight".',
   'Calculate the charge, collect the payment, then accept the letter and print its label.',
 ]
@@ -29,7 +30,6 @@ export default function IntakeWizard() {
   const [draft, setDraft] = useState(null)
   const [form, setForm] = useState(null)
   const [devices, setDevices] = useState([])
-  const [offices, setOffices] = useState([])
   const [saving, setSaving] = useState('')
   const [error, setError] = useState(null)
   const [quote, setQuote] = useState(null)
@@ -53,7 +53,6 @@ export default function IntakeWizard() {
   useEffect(() => {
     api(`/api/intake/drafts/${draftId}`).then(applyDraft).catch(setError)
     api('/api/devices').then(setDevices).catch(() => setDevices([]))
-    api('/api/admin/offices').then(setOffices).catch(() => setOffices([]))
   }, [draftId, applyDraft])
 
   // Debounced autosave of the editable fields (drafts can be resumed later, FR02).
@@ -86,12 +85,20 @@ export default function IntakeWizard() {
     const filled = { ...current }
     for (const [k, v] of Object.entries(parse.fields || {})) if (v && !current[k]) filled[k] = v
     edit({ [target]: filled })
-    if (target === 'recipient' && parse.fields?.postcode && !form.destination_office_id) suggestOffice(parse.fields.postcode, parse.fields.city)
   }
 
-  const suggestOffice = async (postcode, city) => {
-    const list = await api(`/api/intake/offices/suggest?postcode=${encodeURIComponent(postcode || '')}&city=${encodeURIComponent(city || '')}`)
-    if (list.length === 1) edit({ destination_office_id: list[0]._id })
+  // Save pending edits now (the destination is resolved from the saved recipient address).
+  const flush = async () => {
+    if (!dirty.current) return
+    const d = await api(`/api/intake/drafts/${draftId}`, { method: 'PATCH', body: form })
+    dirty.current = false
+    setDraft(d)
+  }
+
+  // The server stored the confirmed office: keep the form in step without marking it dirty.
+  const destinationConfirmed = async (res) => {
+    setForm((f) => ({ ...f, destination_office_id: res.destination_confirmation.office_id }))
+    await reload()
   }
 
   const confirm = () => act('confirm', async () => {
@@ -185,12 +192,9 @@ export default function IntakeWizard() {
 
           <Card title="Destination office and sender updates" description="Where the letter goes, and how the sender hears about it." {...stepProps(2)}>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Destination delivery office" required>
-                <select className={inputClass} value={form.destination_office_id} onChange={(e) => edit({ destination_office_id: e.target.value })}>
-                  <option value="">— choose —</option>
-                  {offices.map((o) => <option key={o._id} value={o._id}>{o.name} ({o.postcode})</option>)}
-                </select>
-              </Field>
+              <div className="sm:col-span-2">
+                <DestinationPanel draft={draft} flush={flush} onConfirmed={destinationConfirmed} onNextOffice={reload} disabled={locked} />
+              </div>
               <Field label="Send status updates by">
                 <select className={inputClass} value={n.channel} onChange={(e) => edit({ notification: { ...n, channel: e.target.value } })}>
                   <option value="none">No messages (receipt only)</option>
@@ -221,7 +225,7 @@ export default function IntakeWizard() {
               {confirmed ? (
                 <span className="flex items-center gap-2 text-sm font-semibold text-emerald-800"><Icon name="check" /> Details confirmed by {draft.confirmed_by}</span>
               ) : (
-                <Button icon="check" busy={busy === 'confirm'} onClick={confirm}>I have checked the envelope – confirm details</Button>
+                <Button icon="check" busy={busy === 'confirm'} disabled={!draft.destination_office_id} onClick={confirm}>I have checked the envelope – confirm details</Button>
               )}
               {draft.review_stats && (
                 <span className="text-xs text-slate-600" title="How the suggested fields were used">

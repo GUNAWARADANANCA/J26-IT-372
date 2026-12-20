@@ -18,8 +18,6 @@
 	<string>The camera scans the barcode or QR code on registered-letter labels and photographs envelopes at the counter.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Choose an existing photo of an envelope so the server can read the address.</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Your location is read once when you save a scan, as evidence of where the letter was handled.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<!-- The research server runs on a laptop in the local network over http. Use https for a live service. -->

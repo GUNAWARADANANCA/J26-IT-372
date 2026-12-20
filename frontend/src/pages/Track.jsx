@@ -21,7 +21,7 @@ export default function Track() {
   const events = data ? data.events.slice().reverse() : []
   return (
     <div className="flex min-h-full flex-col">
-      <header className="border-b-4 border-amber-400 bg-brand-900 px-4 py-4 text-white">
+      <header className="border-b-4 border-signal-500 bg-brand-900 px-4 py-4 text-white">
         <div className="mx-auto flex max-w-2xl items-center gap-3">
           <span className="grid h-10 w-10 place-items-center rounded-md bg-white text-brand-800"><Icon name="mail" className="h-5 w-5" /></span>
           <div>
@@ -42,6 +42,13 @@ export default function Track() {
           {!data && !error && <Loading>Finding your letter…</Loading>}
           {data && (
             <>
+              {data.now && (
+                <section aria-live="polite" className="rounded-lg bg-brand-900 px-5 py-5 text-white shadow-[0_4px_16px_rgba(22,38,58,0.12)]">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-brand-200">Where is my letter?</p>
+                  <p className="mt-1 text-2xl font-bold leading-tight">{data.now.text}</p>
+                  {data.now.since_local && <p className="mt-1 text-sm text-brand-100">Since {data.now.since_local}</p>}
+                </section>
+              )}
               <section className="overflow-hidden rounded-lg border border-line bg-white shadow-[0_4px_16px_rgba(22,38,58,0.06)]">
                 <div className="grid gap-4 border-b border-line px-5 py-4 sm:grid-cols-2">
                   <div>
@@ -66,8 +73,24 @@ export default function Track() {
                     <StatusProgress status={data.status} />
                   </div>
                 )}
+                {data.journey?.length > 0 && (
+                  <div className="border-b border-line px-5 py-5">
+                    <h2 className="mb-3 text-sm font-semibold text-brand-900">Post offices on the way</h2>
+                    <ol className="flex flex-wrap items-center gap-2 text-sm">
+                      {data.journey.map((j, i) => (
+                        <li key={i} className="flex items-center gap-2">
+                          {i > 0 && <Icon name="arrow" className="h-4 w-4 text-slate-400" />}
+                          <span className={`rounded-md border px-2.5 py-1.5 ${i === data.journey.length - 1 ? 'border-brand-500 bg-brand-50 font-semibold text-brand-900' : 'border-slate-200 bg-white text-slate-700'}`}>
+                            {j.office}
+                            <span className="block text-[11px] font-normal text-slate-500">{j.first_local}</span>
+                          </span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                )}
                 <div className="px-5 py-5">
-                  <h2 className="mb-4 text-sm font-semibold text-brand-900">Updates</h2>
+                  <h2 className="mb-4 text-sm font-semibold text-brand-900">All updates</h2>
                   <ol className="space-y-4">
                     {events.map((e, i) => (
                       <li key={i} className="relative border-l-2 border-brand-200 pl-5">

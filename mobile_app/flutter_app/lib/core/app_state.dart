@@ -10,7 +10,6 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
-import '../data/location_service.dart';
 import '../data/scan_queue.dart';
 import '../data/sync_service.dart';
 import 'api_client.dart';
@@ -22,7 +21,6 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     this._secure = const FlutterSecureStorage(),
     ScanQueue? queue,
     http.Client? httpClient,
-    this.location = const LocationService(),
     Stream<List<ConnectivityResult>>? connectivity,
   })  : queue = queue ?? ScanQueue(),
         _http = httpClient ?? http.Client(),
@@ -30,13 +28,15 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
 
   static const appVersion = '1.0.0';
   static const clientVersion = 'pa-mobile-$appVersion';
-  static const defaultServer = 'http://192.168.1.10:8000';
+  /// The one API address of the app. Set it at build time (start-mobile.ps1 does this):
+  ///   flutter run --dart-define=POSTASSIST_API=http://127.0.0.1:8000
+  /// Staff can still change it on the sign-in screen; a saved address wins over this default.
+  static const defaultServer = String.fromEnvironment('POSTASSIST_API', defaultValue: 'http://127.0.0.1:8000');
 
   final SharedPreferences _prefs;
   final FlutterSecureStorage _secure;
   final http.Client _http;
   final ScanQueue queue;
-  final LocationService location;
   final Stream<List<ConnectivityResult>>? _connectivityChanges; // injected in tests
   late final SyncService _sync = SyncService(queue);
 
@@ -79,6 +79,11 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> load() async {
+    // A build made for a different API address starts from that address, not from an old saved one.
+    if (_prefs.getString('server_default') != defaultServer) {
+      await _prefs.setString('server_default', defaultServer);
+      await _prefs.remove('server');
+    }
     server = _prefs.getString('server') ?? defaultServer;
     final code = _prefs.getString('locale');
     locale = code == null ? null : Locale(code);

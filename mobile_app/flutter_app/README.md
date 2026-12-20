@@ -7,8 +7,9 @@ same FastAPI backend as the web app (`backend/`) and covers every staff role:
 |---|---|
 | Counter officer | Registers a letter in 5 steps (envelope photo → address reading → confirm → IoT scale weight → charge & accept), shows the label/receipt with Code 128 + QR, verifies the printed label by scanning it, sender messages, scale & camera |
 | Hub officer | Scans labels to record *dispatched / in transit / at destination office* |
-| Postman | Scans labels to record *out for delivery / delivery attempted / delivered* with signature, name or delivery-sheet acknowledgement – works **offline** |
-| Postmaster | Everything above plus the review queue (approve/reject held scans), summary, audit log, offices & reference zones (set from the phone's GPS) |
+| Postman | Scans labels to record *out for delivery / delivery attempted / delivered* with the receiver's signature on the phone – no assignment needed – works **offline** |
+| Counter, hub officer, postmaster | **Receive & dispatch**: scan the label, record receipt at the office, send it to the suggested next office |
+| Postmaster | Everything above plus the review queue (approve/reject held scans), summary, audit log |
 | Sender (no sign-in) | Tracks a letter by scanning the receipt QR or typing the tracking ID + access code |
 
 Full step-by-step instructions (installing Flutter, connecting the phone, demo accounts, building an APK):
@@ -39,7 +40,7 @@ flutter build apk --release     # build/app/outputs/flutter-apk/app-release.apk
 lib/
 ├── main.dart, app.dart        start-up, MaterialApp, theme, languages
 ├── core/                      API client, app state (session, sync), models, tracking-ID check, labels, formats
-├── data/                      offline scan queue (SQLite), upload service, location capture
+├── data/                      offline scan queue (SQLite), upload service
 ├── theme/gov_theme.dart       colours, type scale, component styles (SLDDS principles, WCAG 2.2 AA)
 ├── widgets/                   official header strip, cards, notices, fields, status progress, timeline, signature pad
 ├── l10n/                      app_en.arb, app_si.arb, app_ta.arb (Sinhala, Tamil, English)
@@ -52,7 +53,7 @@ lib/
     ├── review/                postmaster review queue
     ├── notifications/         sender message outbox
     ├── devices/               IoT scale + camera (tare, calibrate, test photo)
-    ├── offices/               reference points and zones
+    ├── handling/              receive & dispatch at a post office
     ├── summary/, audit/       postmaster overview and audit log
     ├── tracking/              public tracking (no sign-in)
     └── settings/              language, account, offline data, about/privacy/accessibility
@@ -64,8 +65,8 @@ lib/
   upload and re-sent with the same id until the server gives a durable answer (accepted, duplicate, held,
   rejected) – the server can never store it twice. Each queued scan remembers who captured it and is only uploaded
   with that person's sign-in, because the server takes the worker's identity from the token.
-* **Location is evidence, not proof.** Read once when *Save* is pressed, with accuracy, fix age, permission state
-  and Android's mock-location flag; a missing fix is sent as missing, never invented.
+* **Office-level tracking, no location.** The app asks for no location permission. Each scan is recorded for the
+  office of the signed-in account; live GPS tracking belongs to the other components.
 * **Government-style UI.** Follows the principles of the Sri Lanka Digital Design System (SLDDS, Ministry of Digital
   Economy, 2026 consultation draft): navy/grey palette with a separate status set, labels above fields, error
   summaries, plain language, 48 dp touch targets, status shown with words + icons (never colour alone), text scaling

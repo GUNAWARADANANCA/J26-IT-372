@@ -1,4 +1,14 @@
-"""MongoDB connection for the PostAssist backend with resilient in-memory database."""
+"""MongoDB connection for the PostAssist KPI desk (main.py / routes.py), with a resilient in-memory database.
+
+The desk uses the same single connection string as registered mail: MONGODB_URI in backend/.env
+(MongoDB Atlas); KPI_MONGODB_URI can override it for the desk only. Its collections (employee,
+daily_kpi_log, attendance_log, ...) live in the database named in that URI, next to the registered-mail
+collections; no names overlap.
+
+USE_IN_MEMORY_DB=1 (the default) runs the desk on an in-memory database seeded with demo data;
+USE_IN_MEMORY_DB=0 uses MongoDB. When MongoDB cannot be reached, the desk falls back to the in-memory
+database and tries MongoDB again after 30 seconds.
+"""
 
 import os
 import re
@@ -337,10 +347,18 @@ def reset_client() -> None:
     disconnect()
 
 
+def database_name() -> str:
+    """KPI_MONGODB_DB or MONGODB_DB when set, otherwise the database named in the connection string."""
+    explicit = os.environ.get("KPI_MONGODB_DB", "").strip() or os.environ.get("MONGODB_DB", "").strip()
+    if explicit:
+        return explicit
+    hosts_and_path = _uri().split("://", 1)[-1].split("@", 1)[-1]
+    path = hosts_and_path.split("/", 1)[1] if "/" in hosts_and_path else ""
+    return path.split("?", 1)[0].strip() or "postassist"
+
+
 def get_db():
-    name = (
-        os.environ.get("KPI_MONGODB_DB", "").strip()
-        or os.environ.get("MONGODB_DB", "postassist").strip()
-        or "postassist"
-    )
-    return connect()[name]
+    client = connect()
+    if type(client).__module__.startswith("mongomock"):
+        return client["postassist"]  # the in-memory database is seeded under this name
+    return client[database_name()]

@@ -12,13 +12,19 @@ python-crfsuite==0.9.12
 pytesseract==0.3.13
 python-barcode==0.16.1
 qrcode==8.2
+# postal directory import tool only (tools/import_postal_directory.py reads the Sri Lanka Post PDFs)
+pdfplumber==0.11.11
 # tests
 pytest==9.1.1
 httpx==0.28.1
 
 # --- Postal KPI desk (main.py / routes.py: employees, daily KPI, attendance, payroll, productivity)
 python-dotenv
+# db.py's in-memory database (USE_IN_MEMORY_DB=1, the default) and its fallback when MongoDB is unreachable
+mongomock
 openpyxl
+# daily_accounts.py reads old .xls daily-account sheets
+xlrd
 pandas==3.0.6
 # the KPI forecast model (models/weekly_kpi_model.joblib) was saved with scikit-learn 1.6.1;
 # 1.6.1 has no wheels for Python 3.14, so newer versions are allowed there

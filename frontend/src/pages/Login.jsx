@@ -27,10 +27,10 @@ export default function Login() {
   return (
     <div className="flex min-h-full flex-col">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-0.5 bg-brand-950 px-4 py-1.5 text-[11px] text-brand-100 sm:px-8">
-        <span className="flex items-center gap-1.5 font-semibold"><Icon name="shield" className="h-3.5 w-3.5 text-amber-300" /> Official use – authorised postal staff only</span>
+        <span className="flex items-center gap-1.5 font-semibold"><Icon name="shield" className="h-3.5 w-3.5 text-signal-500" /> Official use – authorised postal staff only</span>
         <span className="text-brand-200">Research prototype</span>
       </div>
-      <header className="border-b-4 border-amber-400 bg-brand-900 px-4 py-4 text-white sm:px-8">
+      <header className="border-b-4 border-signal-500 bg-brand-900 px-4 py-4 text-white sm:px-8">
         <div className="mx-auto flex max-w-5xl items-center gap-3">
           <span className="grid h-10 w-10 place-items-center rounded-md bg-white text-brand-800"><Icon name="mail" className="h-5 w-5" /></span>
           <div>

@@ -100,7 +100,7 @@ export default function Dashboard() {
             <StatTile label="Unfinished drafts" value={openDrafts} hint={openDrafts ? 'resume or cancel them' : 'nothing waiting'} accent={openDrafts ? 'amber' : undefined}
               icon="clock" to={counter ? '/counter' : undefined} />
           )}
-          {summary && <StatTile label="Held for review" value={summary.held_events} hint={summary.held_events ? 'location or acknowledgement to check' : 'nothing waiting'}
+          {summary && <StatTile label="Held for review" value={summary.held_events} hint={summary.held_events ? 'office mismatch or acknowledgement to check' : 'nothing waiting'}
             accent={summary.held_events ? 'red' : undefined} icon="review" to="/review" />}
           {failedMessages !== null && <StatTile label="Failed messages" value={failedMessages} hint={failedMessages ? 'review the outbox' : 'all sender messages went out'}
             accent={failedMessages ? 'red' : undefined} icon="bell" to="/notifications" />}

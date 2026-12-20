@@ -122,23 +122,15 @@ class ReasonIn(BaseModel):
 
 
 # --------------------------------------------------------------------------- field events
-class LocationIn(BaseModel):
-    latitude: float | None = Field(default=None, ge=-90, le=90)
-    longitude: float | None = Field(default=None, ge=-180, le=180)
-    accuracy_m: float | None = Field(default=None, ge=0, le=100_000)
-    fix_age_s: float | None = Field(default=None, ge=0)
-    altitude_m: float | None = None
-    permission: Literal["granted", "denied", "unavailable", "timeout"] | None = None
-    mock: bool | None = None
-    provider: str | None = None
-
-
 class AcknowledgementIn(BaseModel):
     type: Literal["signature", "recipient_name", "otp", "paper_sheet", "none"] = "none"
     recipient_name: str = ""
     relationship: str = ""
     signature_svg: str = Field(default="", max_length=60_000)
     reference: str = ""
+    # identity seen at the door or the counter (only the last 4 characters of the NIC/ID are kept)
+    id_checked: bool = False
+    id_last4: str = Field(default="", max_length=4)
 
 
 class ScanIn(BaseModel):
@@ -150,7 +142,6 @@ class ScanIn(BaseModel):
     device_id: str = ""
     client_version: str = ""
     offline: bool = False
-    location: LocationIn | None = None
     acknowledgement: AcknowledgementIn | None = None
     reason: str = ""
     exception_reason: str = ""
@@ -166,18 +157,6 @@ class ReviewIn(BaseModel):
     reason: str = Field(min_length=3, max_length=300)
 
 
-class AssignIn(BaseModel):
-    postman_username: str
-
-
-class RecipientPinIn(BaseModel):
-    latitude: float = Field(ge=-90, le=90)
-    longitude: float = Field(ge=-180, le=180)
-    radius_m: float = Field(default=50, gt=0, le=1000)
-    provenance: str = Field(min_length=5, max_length=200)
-
-
-# --------------------------------------------------------------------------- IoT
 class ReadingIn(BaseModel):
     seq: int
     boot_id: str
@@ -227,15 +206,6 @@ class CalibrationUncertaintyIn(BaseModel):
 
 
 # --------------------------------------------------------------------------- admin
-class OfficeUpdate(BaseModel):
-    name: str | None = None
-    latitude: float | None = Field(default=None, ge=-90, le=90)
-    longitude: float | None = Field(default=None, ge=-180, le=180)
-    zone_radius_m: float | None = Field(default=None, gt=0, le=5000)
-    service_radius_m: float | None = Field(default=None, gt=0, le=50_000)
-    provenance: str = Field(min_length=5, max_length=200)
-
-
 class UserCreateIn(BaseModel):
     username: str = Field(pattern=r"^[a-z0-9_.-]{3,32}$")
     full_name: str
@@ -245,6 +215,183 @@ class UserCreateIn(BaseModel):
     beat_postcodes: list[str] = []
 
 
-class PolicyModeIn(BaseModel):
-    mode: Literal["L0", "L1", "L2"]
-    reason: str = Field(min_length=3)
+# --------------------------------------------------------------------------- postal directory, routing, handling
+Objective = Literal["shortest_distance", "fewest_transfers"]
+
+
+class ResolveIn(BaseModel):
+    recipient: PartyIn
+
+
+class DestinationIn(BaseModel):
+    office_id: str
+    reason: str = Field(default="", max_length=300)
+    method: Literal["resolver", "staff_selected", "staff_override"] = "staff_selected"
+
+
+class RoutePlanIn(BaseModel):
+    origin_office_id: str
+    destination_office_id: str
+    objective: Objective | None = None
+    network: Literal["operational", "simulation"] | None = None
+
+
+class HandlingScanIn(BaseModel):
+    event_id: str = Field(min_length=8, max_length=64)
+    tracking_id: str = Field(min_length=4, max_length=40)
+    captured_at: datetime | None = None
+    to_office_id: str | None = None
+    device_id: str = ""
+    notes: str = Field(default="", max_length=500)
+
+
+class RerouteIn(BaseModel):
+    reason: str = Field(min_length=5, max_length=300)
+    objective: Objective | None = None
+
+
+class NextOfficeIn(BaseModel):
+    """The office the letter goes to next, as chosen by staff (from the suggestions or any other office)."""
+    office_id: str = Field(min_length=2, max_length=40)
+    source: Literal["route", "learned", "office_default", "direct", "manual"] = "manual"
+
+
+class DispatchOfficeIn(BaseModel):
+    """The office this office usually sends its outgoing mail to (its sorting office); empty to clear."""
+    office_id: str | None = None
+    evidence: str = Field(min_length=5, max_length=300)
+
+
+class RouteConfirmIn(BaseModel):
+    """Offices in order, from the office where the letter is (your office) to the final delivery office."""
+    stop_office_ids: list[str] = Field(min_length=2, max_length=12)
+    reason: str = Field(min_length=5, max_length=300)
+    draft_id: str | None = None
+
+
+class AddressCorrectionIn(BaseModel):
+    recipient: PartyIn
+    destination_office_id: str
+    reason: str = Field(min_length=5, max_length=300)
+
+
+class ReturnIn(BaseModel):
+    event_id: str = Field(min_length=8, max_length=64)
+    reason: str = Field(min_length=3, max_length=300)
+    return_office_id: str | None = None
+    selection_reason: str = Field(default="", max_length=300)
+    early_return: bool = False      # start before the collection hold ends (the reason must say why)
+
+
+class CollectIn(BaseModel):
+    """The addressee (or an authorised agent) collects the letter at the delivery office counter."""
+    event_id: str = Field(min_length=8, max_length=64)
+    acknowledgement: AcknowledgementIn
+
+
+class BagIn(BaseModel):
+    """Close a bag: several letters to the same next office, dispatched with one list."""
+    event_id: str = Field(min_length=8, max_length=64)
+    to_office_id: str
+    tracking_ids: list[str] = Field(min_length=1, max_length=300)
+
+
+class BagReceiveIn(BaseModel):
+    event_id: str = Field(min_length=8, max_length=64)
+    scanned_tracking_ids: list[str] | None = None   # optional check of the contents against the list
+
+
+class ExceptionIn(BaseModel):
+    code: Literal["MISSORTED", "OFFICE_CLOSED", "DAMAGED", "ADDRESS_PROBLEM", "DELAYED", "OTHER"]
+    message: str = Field(min_length=3, max_length=400)
+
+
+class ResolveExceptionIn(BaseModel):
+    resolution: str = Field(min_length=3, max_length=300)
+
+
+class LocalityMappingIn(BaseModel):
+    name_en: str = Field(min_length=2, max_length=120)
+    name_si: str = ""
+    name_ta: str = ""
+    kind: Literal["locality", "junction", "landmark", "postal_town", "non_delivery_office_area", "estate", "village"] = "locality"
+    postcode: str = ""
+    district_code: str = ""
+    named_office_id: str | None = None
+    delivery_office_id: str | None = None
+    status: Literal["verified", "inferred", "unresolved", "rejected"] = "unresolved"
+    evidence: str = Field(min_length=5, max_length=400)
+
+
+class LocalityMappingUpdate(BaseModel):
+    delivery_office_id: str | None = None
+    status: Literal["verified", "inferred", "unresolved", "rejected"] | None = None
+    name_si: str | None = None
+    name_ta: str | None = None
+    evidence: str = Field(min_length=5, max_length=400)
+
+
+class ConnectionIn(BaseModel):
+    from_office_id: str
+    to_office_id: str
+    services: list[str] = ["registered_letter"]
+    active: bool = True
+    effective_from: datetime | None = None
+    effective_to: datetime | None = None
+    distance_km: float | None = Field(default=None, gt=0, le=2000)
+    distance_basis: str = Field(default="", max_length=200)
+    travel_minutes: int | None = Field(default=None, gt=0, le=10_000)
+    processing_minutes: int | None = Field(default=None, ge=0, le=10_000)
+    dispatch_schedule: list[dict] = []
+    dataset: Literal["operational", "simulation"] = "operational"
+    verification_status: Literal["verified", "unverified", "simulation"] = "unverified"
+    evidence: str = Field(min_length=5, max_length=400)
+
+
+class ConnectionUpdate(BaseModel):
+    active: bool | None = None
+    effective_to: datetime | None = None
+    distance_km: float | None = Field(default=None, gt=0, le=2000)
+    distance_basis: str | None = None
+    travel_minutes: int | None = None
+    processing_minutes: int | None = None
+    dispatch_schedule: list[dict] | None = None
+    services: list[str] | None = None
+    verification_status: Literal["verified", "unverified", "simulation"] | None = None
+    evidence: str = Field(min_length=5, max_length=400)
+
+
+class RuleIn(BaseModel):
+    type: Literal["mandatory_hub", "service_restriction", "direction_restriction", "office_closed"]
+    hub_office_id: str | None = None
+    office_id: str | None = None
+    from_office_id: str | None = None
+    to_office_id: str | None = None
+    origin: dict = {}
+    destination: dict = {}
+    services: list[str] = []
+    allowed_services: list[str] = []
+    sequence: int = 0
+    active: bool = True
+    effective_from: datetime | None = None
+    effective_to: datetime | None = None
+    dataset: Literal["operational", "simulation"] = "operational"
+    verification_status: Literal["verified", "unverified", "simulation"] = "unverified"
+    evidence: str = Field(min_length=5, max_length=400)
+
+
+class RuleUpdate(BaseModel):
+    active: bool | None = None
+    effective_to: datetime | None = None
+    verification_status: Literal["verified", "unverified", "simulation"] | None = None
+    evidence: str = Field(min_length=5, max_length=400)
+
+
+class DirectoryOfficeUpdate(BaseModel):
+    operational_status: Literal["open", "temporarily_closed", "closed", "unknown"] | None = None
+    delivery_capability: Literal["delivery", "non_delivery", "unknown"] | None = None
+    name_si: str | None = None
+    name_ta: str | None = None
+    aliases: list[str] | None = None
+    active: bool | None = None
+    evidence: str = Field(min_length=5, max_length=400)

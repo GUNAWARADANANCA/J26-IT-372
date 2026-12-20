@@ -1,15 +1,16 @@
 """Scan-event ingestion: the decision pipeline for every handover/delivery scan.
 
-Order of checks (proposal 3.10 - a good location can never override a failed
-authorisation or an impossible transition):
+Order of checks (tracking is at post-office level; phones send no GPS position):
 
     1. item exists                               -> 404 rejected
     2. same event_id already stored (replay)     -> duplicate (idempotent, T12)
     3. role + object-level authorisation         -> 403 rejected, security audit (T07)
     4. state transition / late history           -> 409 rejected, or history-only (T13)
-    5. delivery evidence (acknowledgement)       -> 422 rejected, or held (T10)
-    6. clock sanity, mock location               -> held
-    7. location assessment + policy action       -> accepted / accepted (flagged) / held (T08, T09)
+    5. delivery evidence (receiver signature)    -> 422 rejected (T10)
+    6. clock sanity                              -> held
+    7. office check: does the scanning office    -> accepted / held for review
+       (from the signed-in account) match the
+       letter's recorded custody?
     8. atomic commit: event + status + outbox, guarded by the item revision
 
 Rejected requests are never written into the item (they go to the audit log);
@@ -28,7 +29,7 @@ from ..config import get_settings
 from ..schemas import ScanIn
 from ..timeutil import local_str, utcnow
 from . import state_machine as sm
-from .location import DEFAULT_POLICY, action_for, assess
+from .custody_check import RULES, office_check
 from .notifications.outbox import build_entries
 from .tracking_id import normalize_tracking_id
 
@@ -46,9 +47,9 @@ def _reject(code: str, message: str, http: int, **extra) -> ScanResult:
     return ScanResult(decision="rejected", reasons=[{"code": code, "message": message}], _http=http, **extra)
 
 
-def active_policy(db) -> dict:
-    policy = db.location_policies.find_one({"active": True}, sort=[("activated_at", -1)])
-    return policy or DEFAULT_POLICY
+def evidence_rules() -> dict:
+    """The evidence rules every scan is judged by (acknowledgement, clock tolerance, rules version)."""
+    return RULES
 
 
 def office_label(db, office_id: str | None) -> str:
@@ -57,41 +58,6 @@ def office_label(db, office_id: str | None) -> str:
     office = db.offices.find_one({"_id": office_id}, {"name": 1})
     return office["name"] if office else office_id
 
-
-def office_zone(db, office_id: str | None, kind: str = "facility") -> dict | None:
-    if not office_id:
-        return None
-    office = db.offices.find_one({"_id": office_id})
-    if not office or office.get("latitude") is None:
-        return None
-    radius = office.get("zone_radius_m", 150) if kind == "facility" else office.get("service_radius_m", 3000)
-    return {"type": f"office_{kind}", "id": office_id, "label": office["name"], "latitude": office["latitude"],
-            "longitude": office["longitude"], "radius_m": radius, "provenance": office.get("provenance")}
-
-
-def reference_zone(db, item: dict, status: str, user: dict) -> dict | None:
-    """Which approved area a scan of ``status`` should be compared with (proposal 3.10)."""
-    if status == "dispatched":
-        return office_zone(db, item["origin_office_id"])
-    if status == "in_transit":
-        return office_zone(db, user.get("office_id"))
-    if status == "at_destination_office":
-        return office_zone(db, item.get("destination_office_id"))
-    if status == "out_for_delivery":
-        return office_zone(db, item.get("destination_office_id"), "service")
-    if status in ("delivery_attempted", "delivered"):
-        pin = item.get("recipient_pin")
-        if pin and pin.get("provenance"):
-            return {"type": "recipient_pin", "id": item["_id"], "label": "confirmed recipient location",
-                    "latitude": pin["latitude"], "longitude": pin["longitude"], "radius_m": pin.get("radius_m", 50),
-                    "provenance": pin["provenance"]}
-        # A town centroid is not the recipient's house: compare with the delivery service area only.
-        return office_zone(db, item.get("destination_office_id"), "service")
-    if status == "return_started":
-        return office_zone(db, user.get("office_id"))
-    if status == "returned_to_sender":
-        return office_zone(db, item["origin_office_id"])
-    return None
 
 
 def authorize(user: dict, item: dict, status: str) -> str | None:
@@ -110,17 +76,14 @@ def authorize(user: dict, item: dict, status: str) -> str | None:
         if status == "at_destination_office" and office != item.get("destination_office_id"):
             return "your office is not this item's destination office; record an in-transit handover instead"
     if role == "postman":
+        # Post-office level: any postman of the delivery office may take the letter out - no assignment step.
+        # Once a postman has taken it out, only that postman records the outcome (the letter is in their bag).
         if office != item.get("destination_office_id"):
             return "item is not for your delivery office"
-        assigned = item.get("assigned_postman")
-        if status == "out_for_delivery":
-            if assigned and assigned != user["username"]:
-                return "item is assigned to another postman"
-            beat = user.get("beat_postcodes") or []
-            if not assigned and beat and (item.get("recipient", {}).get("postcode") or "") not in beat:
-                return "item's postcode is outside your delivery beat; ask the postmaster to assign it"
-        elif assigned != user["username"]:
-            return "item is not assigned to you"
+        holder = item.get("assigned_postman")
+        if (status in ("delivered", "delivery_attempted") and item.get("status") == "out_for_delivery"
+                and holder and holder != user["username"]):
+            return f"this letter is out for delivery with {holder}"
     if role == "postmaster" and office not in (item["origin_office_id"], item.get("destination_office_id")):
         return "item is not handled by your office"
     return None
@@ -136,7 +99,8 @@ def _sanitize_ack(ack) -> dict | None:
         return None
     return {"type": ack.type, "recipient_name": ack.recipient_name.strip()[:120],
             "relationship": ack.relationship.strip()[:60], "reference": ack.reference.strip()[:60],
-            "signature_svg": ack.signature_svg if ack.type == "signature" else ""}
+            "signature_svg": ack.signature_svg if ack.type == "signature" else "",
+            "id_checked": bool(ack.id_checked), "id_last4": ack.id_last4.strip()[-4:] if ack.id_checked else ""}
 
 
 def ingest_scan(db, user: dict, scan: ScanIn, *, max_retries: int = 5) -> ScanResult:
@@ -175,31 +139,39 @@ def ingest_scan(db, user: dict, scan: ScanIn, *, max_retries: int = 5) -> ScanRe
             else:
                 audit(user["username"], "scan.invalid_transition", tracking_id,
                       {"from": item["status"], "to": status, "event_id": scan.event_id})
-                return _reject("INVALID_TRANSITION", f"cannot move from '{item['status']}' to '{status}'", 409,
-                               item_status=item["status"])
+                message = f"cannot move from '{item['status']}' to '{status}'"
+                if status in ("out_for_delivery", "delivered", "delivery_attempted") and item["status"] in (
+                        "accepted", "dispatched", "in_transit"):
+                    message += (" - the delivery office has not received it yet: scan it in 'Receive' at the delivery "
+                                "office first (Receive & dispatch page)")
+                return _reject("INVALID_TRANSITION", message, 409, item_status=item["status"])
 
-        policy = active_policy(db)
+        policy = evidence_rules()
         holds: list[dict] = []
         ack = _sanitize_ack(scan.acknowledgement)
-        if status == "delivered" and policy.get("delivered_requires_acknowledgement", True) and ack is None:
-            if not scan.exception_reason.strip():
-                return _reject("ACK_REQUIRED", "a delivered scan needs the permitted acknowledgement "
-                                               "(signature, recipient name or reference) or a documented exception", 422)
-            holds.append({"code": "ACK_EXCEPTION", "message": f"delivered without acknowledgement: {scan.exception_reason.strip()}"})
+        if status == "delivered" and policy.get("delivered_requires_acknowledgement", True):
+            # the receiver signs on the postman's phone; a name, a paper-sheet number or an excuse is not enough
+            if ack is None or ack["type"] != "signature" or not ack["signature_svg"].strip():
+                return _reject("SIGNATURE_REQUIRED", "a delivered scan needs the receiver's signature", 422)
+            if not ack["recipient_name"]:
+                return _reject("SIGNATURE_REQUIRED", "write the name of the person who signed", 422)
         if status in ("delivery_attempted", "return_started") and not scan.reason.strip():
             return _reject("REASON_REQUIRED", f"'{status}' needs a reason", 422)
+        hold_until = (item.get("hold") or {}).get("until")
+        if status == "return_started" and hold_until and hold_until > now and not scan.exception_reason.strip():
+            return _reject("HOLD_NOT_OVER", f"the letter is held for collection until {hold_until:%Y-%m-%d}; "
+                                            "returning earlier needs a documented exception reason", 409)
         if captured > now + timedelta(seconds=policy.get("future_tolerance_s", 300)):
             holds.append({"code": "FUTURE_TIME", "message": "capture time is in the future; device clock may be wrong"})
 
-        fix = scan.location.model_dump() if scan.location else None
-        zone = reference_zone(db, item, status, user)
-        assessment = assess(fix, zone, policy)
-        action = action_for(status, assessment["result"], policy)
-        if assessment.get("mock_location") and policy.get("mock_location_action") == "hold":
-            action = "hold"
-            holds.append({"code": "MOCK_LOCATION", "message": "device reported a simulated location"})
-        if action == "hold" and assessment["result"] in ("mismatch", "unlocated", "uncertain"):
-            holds.append({"code": f"LOCATION_{assessment['result'].upper()}", "message": "; ".join(assessment["reasons"])})
+        ids = [i for i in {user.get("office_id"), *(o for o in [item.get("origin_office_id"), item.get("destination_office_id"),
+                                                                (item.get("custody") or {}).get("office_id"),
+                                                                (item.get("custody") or {}).get("to_office_id"),
+                                                                item.get("return_office_id")])} if i]
+        names = {o["_id"]: o.get("name", o["_id"]) for o in db.offices.find({"_id": {"$in": ids}}, {"name": 1})}
+        assessment = office_check(item, status, user, names)
+        if assessment["result"] == "mismatch" and not late:
+            holds.append({"code": "OFFICE_MISMATCH", "message": "; ".join(assessment["reasons"])})
 
         decision = "held_for_review" if holds else "accepted"
         event = {
@@ -207,9 +179,9 @@ def ingest_scan(db, user: dict, scan: ScanIn, *, max_retries: int = 5) -> ScanRe
             "sync_delay_s": round((now - captured).total_seconds(), 1), "offline": scan.offline,
             "worker": user["username"], "worker_role": user["role"], "worker_office_id": user.get("office_id"),
             "device_id": scan.device_id[:64], "client_version": scan.client_version[:32],
-            "expected_revision": scan.expected_revision, "location": fix, "assessment": assessment,
-            "decision": decision, "decision_reasons": holds, "flagged": action == "accept_flagged",
-            "policy_version": policy.get("policy_version"), "late": late,
+            "expected_revision": scan.expected_revision, "assessment": assessment,
+            "decision": decision, "decision_reasons": holds, "flagged": False,
+            "policy_version": policy["rules_version"], "late": late,
             "applied_to_state": decision == "accepted" and applied,
             "acknowledgement": ack, "reason": scan.reason.strip()[:200],
             "exception_reason": scan.exception_reason.strip()[:200], "notes": scan.notes.strip(),
@@ -231,11 +203,14 @@ def ingest_scan(db, user: dict, scan: ScanIn, *, max_retries: int = 5) -> ScanRe
             return _reject("EVENT_ID_CONFLICT", "event id already used for another item", 409)
         if res.modified_count == 1:
             audit(user["username"], f"scan.{decision}", tracking_id,
-                  {"event_id": scan.event_id, "status": status, "location": assessment["result"], "late": late})
+                  {"event_id": scan.event_id, "status": status, "office_check": assessment["result"], "late": late})
+            if event["applied_to_state"]:
+                from .postal.handling import sync_after_status_scan
+                sync_after_status_scan(db, tracking_id, event, user)
             return ScanResult(decision=decision, reasons=holds, event_id=scan.event_id,
                               item_status=event["requested_status"] if event["applied_to_state"] else item["status"],
                               applied_to_state=event["applied_to_state"], late=late, flagged=event["flagged"],
-                              location=_public_assessment(assessment), committed_revision=item["revision"] + 1,
+                              office_check=_public_assessment(assessment), committed_revision=item["revision"] + 1,
                               _http=202 if decision == "held_for_review" else 200)
         # Someone else changed the item (or stored this event) between read and write: re-evaluate.
     return _reject("CONFLICT", "item is being updated concurrently; retry", 409)
@@ -245,7 +220,8 @@ def apply_status_fields(item: dict, event: dict, user: dict) -> dict:
     fields = {"status": event["requested_status"], "status_captured_at": event["captured_at"],
               "status_event_id": event["event_id"], "status_office_id": user.get("office_id")}
     if event["requested_status"] == "out_for_delivery":
-        fields["assigned_postman"] = event["worker"]
+        # the postman who took it out holds it (recorded automatically - nobody assigns it)
+        fields["assigned_postman"] = event["worker"] if event.get("worker_role") == "postman" else None
     if event["requested_status"] == "return_started":
         fields["direction"] = "return"
     return fields
@@ -266,7 +242,7 @@ def notification_entries(db, item: dict, event: dict, now) -> list[dict]:
 
 
 def _public_assessment(a: dict) -> dict:
-    return {k: a.get(k) for k in ("result", "mode", "p_inside", "distance_m", "accuracy_m", "reasons")}
+    return {k: a.get(k) for k in ("result", "method", "scanned_at_office_id", "expected_office_id", "reasons")}
 
 
 def review_event(db, reviewer: dict, tracking_id: str, event_id: str, action: str, reason: str) -> ScanResult:
@@ -309,5 +285,8 @@ def review_event(db, reviewer: dict, tracking_id: str, event_id: str, action: st
         if res.modified_count == 1:
             audit(reviewer["username"], f"review.{action}", tracking_id, {"event_id": event_id, "reason": reason,
                                                                            "applied": applied})
+            if applied:
+                from .postal.handling import sync_after_status_scan
+                sync_after_status_scan(db, tracking_id, event, {"office_id": event.get("worker_office_id")})
             return ScanResult(decision=review["status"], applied_to_state=applied, _http=200)
     return _reject("CONFLICT", "item changed during review; retry", 409)

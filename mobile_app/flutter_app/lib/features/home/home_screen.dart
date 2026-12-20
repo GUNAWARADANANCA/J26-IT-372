@@ -12,9 +12,9 @@ import '../../widgets/gov_widgets.dart';
 import '../audit/audit_screen.dart';
 import '../devices/devices_screen.dart';
 import '../intake/drafts_screen.dart';
+import '../handling/office_handling_screen.dart';
 import '../items/items_screen.dart';
 import '../notifications/notifications_screen.dart';
-import '../offices/offices_screen.dart';
 import '../review/review_screen.dart';
 import '../scan/scan_flow.dart';
 import '../scan/scan_history_screen.dart';
@@ -78,6 +78,9 @@ class _HomeScreenState extends State<HomeScreen> {
       if (user.can(Roles.intake))
         _Task(Icons.post_add_rounded, l.taskRegister, l.taskRegisterHint, () => _open(const DraftsScreen()),
             hue: Hue.blue, badge: (_openDrafts ?? 0) > 0 ? '$_openDrafts' : null),
+      if (user.can(const [Roles.counter, Roles.hub, Roles.postmaster]))
+        _Task(Icons.local_shipping_rounded, l.taskHandling, l.taskHandlingHint, () => _open(const OfficeHandlingScreen()),
+            hue: Hue.green),
       if (canScan)
         _Task(Icons.qr_code_scanner_rounded, l.taskScan, l.taskScanHint, () => scanAndRecord(context), hue: Hue.orange),
       _Task(Icons.manage_search_rounded, l.taskItems, l.taskItemsHint, () => _open(const ItemsScreen()), hue: Hue.teal),
@@ -102,9 +105,6 @@ class _HomeScreenState extends State<HomeScreen> {
       if (user.can(Roles.intake))
         _Task(Icons.scale_outlined, l.taskDevices, l.taskDevicesHint, () => _open(const DevicesScreen()),
             hue: Hue.purple),
-      if (user.can([Roles.postmaster]))
-        _Task(Icons.location_city_rounded, l.taskOffices, l.taskOfficesHint, () => _open(const OfficesScreen()),
-            hue: Hue.teal),
       _Task(Icons.travel_explore_rounded, l.taskTrack, l.taskTrackHint, () => _open(const PublicTrackScreen()),
           hue: Hue.green),
     ];

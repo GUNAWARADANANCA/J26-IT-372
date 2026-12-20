@@ -1,15 +1,14 @@
-"""Administration: offices and reference zones, tariffs, location policy, users."""
+"""Administration: staffed offices, tariffs, users. (Tracking is at post-office level: no GPS zones or policies.)"""
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends
 
 from ..audit import audit
 from ..db import get_db
-from ..schemas import OfficeUpdate, PolicyModeIn, ReasonIn, UserCreateIn
+from ..schemas import ReasonIn, UserCreateIn
 from ..security import get_current_user, hash_password, public_user, require_roles
-from ..services.scan_events import active_policy
 from ..timeutil import utcnow
-from .common import get_or_404, problem, same_office
+from .common import get_or_404, problem
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 admin = require_roles()
@@ -17,21 +16,12 @@ postmaster = require_roles("postmaster")
 
 
 @router.get("/offices")
-def offices(user: dict = Depends(get_current_user)):
-    return list(get_db().offices.find().sort("name", 1))
-
-
-@router.patch("/offices/{office_id}")
-def update_office(office_id: str, body: OfficeUpdate, user: dict = Depends(postmaster)):
-    """Set an office's reference point and zone radii, with a mandatory provenance note
-    (e.g. 'measured on site 2026-11-02 with phone, accuracy 6 m')."""
-    get_or_404("offices", office_id, "office")
-    same_office(user, office_id)
-    sets = {k: v for k, v in body.model_dump().items() if v is not None}
-    sets.update(updated_at=utcnow(), updated_by=user["username"])
-    get_db().offices.update_one({"_id": office_id}, {"$set": sets})
-    audit(user["username"], "office.updated", office_id, sets)
-    return get_db().offices.find_one({"_id": office_id})
+def offices(all: bool = False, user: dict = Depends(get_current_user)):  # noqa: A002 - query name
+    """Offices with staff (the full sourced directory is /api/postal/offices)."""
+    query = {} if all else {"$or": [{"staffed": True}, {"identity_key": {"$exists": False}}]}
+    projection = {"name_keys": 0, "sources": 0, "history": 0}
+    cursor = get_db().offices.find(query, projection).sort("name", 1)
+    return list(cursor.limit(500) if all else cursor)
 
 
 @router.get("/tariffs")
@@ -51,27 +41,9 @@ def approve_tariff(version: str, body: ReasonIn, user: dict = Depends(admin)):
 
 @router.get("/policy")
 def policy(user: dict = Depends(get_current_user)):
-    p = active_policy(get_db())
-    p.pop("_id", None)
-    return p
-
-
-@router.post("/policy/mode")
-def set_policy_mode(body: PolicyModeIn, user: dict = Depends(admin)):
-    """Switch between L0 / L1 / L2 for the location experiment. Each switch creates a new
-    policy version so every event records exactly which policy decided it."""
-    db = get_db()
-    current = active_policy(db)
-    current.pop("_id", None)
-    now = utcnow()
-    new = {**current, "mode": body.mode, "policy_version": f"LOC-{now:%Y%m%d%H%M%S}-{body.mode}",
-           "active": True, "activated_at": now, "activated_by": user["username"], "reason": body.reason}
-    db.location_policies.update_many({"active": True}, {"$set": {"active": False}})
-    db.location_policies.insert_one(new)
-    audit(user["username"], "policy.mode_changed", new["policy_version"], {"mode": body.mode, "reason": body.reason},
-          severity="warning")
-    new.pop("_id", None)
-    return new
+    """The evidence rules scans are judged by (office check, acknowledgement, clock tolerance)."""
+    from ..services.scan_events import evidence_rules
+    return evidence_rules()
 
 
 @router.get("/users")

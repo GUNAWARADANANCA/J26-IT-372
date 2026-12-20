@@ -11,5 +11,4 @@ $PY ml/address_parser/train_crf.py                # address-field CRF  -> backen
 $PY ml/script_id/render_dataset.py                # rendered text lines
 $PY ml/script_id/train.py                         # script-ID CNN      -> backend/models/script_id.*
 $PY ml/synthetic_envelopes/generate.py            # 360 synthetic envelopes for the OCR benchmark
-$PY ml/evaluation/location_policy_simulation.py   # L0/L1/L2 simulation
 echo "All done. Reports are in ml/reports/."

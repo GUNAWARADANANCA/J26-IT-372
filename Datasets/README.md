@@ -35,7 +35,7 @@ Datasets/
 │   ├── address_tagging/          ← train/val/test.jsonl for the address-field CRF + stats.json
 │   ├── script_id/                ← rendered text-line images for the script classifier (*.npz, not in git)
 │   └── synthetic_envelopes/      ← 360 synthetic envelope photos + annotations.jsonl (images not in git)
-└── templates/                    ← CSV sheets for YOUR data collection (envelopes, weighing, location, usability)
+└── templates/                    ← CSV sheets for YOUR data collection (envelopes, weighing, usability)
 ```
 
 ## 2. Public sources and licences
@@ -157,7 +157,6 @@ speaker to check the spellings** before the final evaluation and record the revi
 |---|---|---|
 | `envelope_annotation_template.csv` | §3.3 – 360 consented/synthetic envelopes, 120 per script, 60 printed + 60 handwritten, ~30 writers, double transcription + adjudication, 60/20/20 split grouped by writer/base address | one row per image; keep the original characters; record consent reference; never photograph real customer mail without approval |
 | `weighing_trials_template.csv` | §3.9 – 10 reference masses × 10 repeats + boundary cases | already lists 5, 10, 20, 30, 50, 100, 200, 300, 400, 500 g; or use *Download trials CSV* on the IoT page, then run `ml/evaluation/weighing_analysis.py` |
-| `location_trials_template.csv` | §3.10 – ~120 scans at 6 approved areas with 2–3 phones | one row per scan; link to `event_id` from `GET /api/reports/events.csv` |
 | `usability_task_log_template.csv` | §3.5 / NFR07 – 12–16 participants, counterbalanced B0/B1/P1 | task timings, errors, help requests, SUS score |
 
 To evaluate on your **real** envelopes, save them as `Datasets/processed/real_envelopes/images/*.jpg` with an
@@ -188,6 +187,6 @@ All steps use fixed random seeds, so a rebuild reproduces the same splits.
 | One gazetteer Tamil name contains a Bengali letter (U+09A6 দ instead of U+0BA4 த, "Parakrama Samudra") | corrected in `build_reference_data.py` (`CHARACTER_FIXES`), documented here |
 | Deepparse "sin" rows are mostly English addresses whose *country* is written in Sinhala with a lost zero-width joiner (`ශ් රී ලංකාව`) | joiner restored by `repair_sinhala()`; real Sinhala/Tamil address structure therefore comes mainly from the synthetic part |
 | ~70 Deepparse rows contain Russian/Japanese/Chinese country names | dropped (`foreign_script` count in `stats.json`) |
-| Gazetteer coordinates are **town centroids**, not post-office buildings | never used as delivery locations; office zones use OSM points and must be confirmed on site (Offices page, provenance required) |
+| Gazetteer coordinates are **town centroids**, not post-office buildings | never used as delivery locations or office positions |
 | Wikidata has few Sinhala/Tamil name labels (31/108) | supplemented by the curated seed list (review required) |
 | Synthetic data is easier than real mail | reports always show real-vs-synthetic results separately; final claims need the consented envelope set |

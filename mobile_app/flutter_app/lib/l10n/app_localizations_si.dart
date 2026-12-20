@@ -317,12 +317,6 @@ class AppLocalizationsSi extends AppLocalizations {
   String get taskDevicesHint => 'IoT තරාදියේ තත්ත්වය, ශුන්‍ය කිරීම, ක්‍රමාංකනය';
 
   @override
-  String get taskOffices => 'කාර්යාල සහ කලාප';
-
-  @override
-  String get taskOfficesHint => 'ස්ථාන පරීක්ෂාව සඳහා යොමු ලක්ෂ්‍ය';
-
-  @override
   String get taskTrack => 'ලිපියක් ලුහුබඳින්න';
 
   @override
@@ -390,32 +384,6 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get decPending => 'උඩුගත කිරීමට රැඳී ඇත';
-
-  @override
-  String get locConsistent => 'ස්ථානය ගැළපේ';
-
-  @override
-  String get locUncertain => 'ස්ථානය අවිනිශ්චිතයි';
-
-  @override
-  String get locMismatch => 'ස්ථානය නොගැළපේ';
-
-  @override
-  String get locUnlocated => 'ස්ථානයක් යවා නැත';
-
-  @override
-  String get locNotAssessed => 'ස්ථානය පරීක්ෂා නොකළා';
-
-  @override
-  String get locDenied =>
-      'ස්ථාන අවසරය ප්‍රතික්ෂේප විය – ස්කෑන් එක ස්ථානය නොමැතිව සුරකින ලදී';
-
-  @override
-  String get locTimeout =>
-      'නියමිත වේලාවට ස්ථානය ලැබුණේ නැත – ස්කෑන් එක ස්ථානය නොමැතිව සුරකින ලදී';
-
-  @override
-  String get locUnavailable => 'ස්ථාන සේවාව අක්‍රිය හෝ නොමැත';
 
   @override
   String get obQueued => 'පෝලිමේ';
@@ -514,7 +482,7 @@ class AppLocalizationsSi extends AppLocalizations {
   String get destinationTown => 'ගමනාන්ත නගරය';
 
   @override
-  String get assignedPostman => 'පවරා ඇති තැපැල් භාරකරු';
+  String get assignedPostman => 'රැගෙන ගිය තැපැල් භාරකරු';
 
   @override
   String get deliverTo => 'බෙදා දිය යුත්තේ';
@@ -558,11 +526,11 @@ class AppLocalizationsSi extends AppLocalizations {
   String get otherReason => 'ඔබේම වචනවලින් හේතුව';
 
   @override
-  String get ackTitle => 'බෙදාහැරීම පිළිගැනීම';
+  String get ackTitle => 'ලබන්නාගේ අත්සන';
 
   @override
   String get ackHint =>
-      'බෙදා දුන් ලිපියකට අවශ්‍යයි: ලබන්නා එය පිළිගත්තේ කෙසේද?';
+      'බෙදා දෙන සෑම ලිපියකටම අවශ්‍යයි: ලිපිය ලබා ගන්නා පුද්ගලයා මෙම තිරයේ අත්සන් කරයි.';
 
   @override
   String get ackSignature => 'අත්සන';
@@ -583,9 +551,6 @@ class AppLocalizationsSi extends AppLocalizations {
   String get relationshipHint => 'උදා: තමා, කලත්‍රයා, ආරක්ෂක නිලධාරී';
 
   @override
-  String get sheetNumber => 'බෙදාහැරීම් පත්‍රයේ / පිටුවේ අංකය';
-
-  @override
   String get signature => 'ලබන්නාගේ අත්සන';
 
   @override
@@ -601,27 +566,13 @@ class AppLocalizationsSi extends AppLocalizations {
   String get clearSignature => 'අත්සන මකන්න';
 
   @override
-  String get noAckPossible => 'පිළිගැනීමක් ලබාගත නොහැක';
-
-  @override
-  String get noAckPossibleHint =>
-      'අනුමත ව්‍යතිරේකය විස්තර කරන්න. ස්කෑන් එක තැපැල්පති සඳහා රඳවා තබනු ඇත.';
-
-  @override
   String get exceptionReason => 'ව්‍යතිරේකයට හේතුව';
 
   @override
   String get notes => 'සටහන්';
 
   @override
-  String get locationNotice =>
-      'ඔබ සුරකින්න එබූ විට පමණක් ඔබේ ස්ථානය එක් වරක් කියවනු ලැබේ. තැපැල්පතිට එය සාක්ෂියක ගුණාත්මකභාවය ලෙස පෙනේ – එය බෙදාහැරීමේ සාධකයක් නොවේ.';
-
-  @override
   String get saveScan => 'ස්කෑන් එක සුරකින්න';
-
-  @override
-  String get readingLocation => 'ස්ථානය කියවමින්…';
 
   @override
   String get errChooseStatus => 'නව තත්ත්වය තෝරන්න';
@@ -630,19 +581,11 @@ class AppLocalizationsSi extends AppLocalizations {
   String get errReasonRequired => 'හේතුවක් තෝරන්න හෝ ටයිප් කරන්න';
 
   @override
-  String get errExceptionTooShort =>
-      'ව්‍යතිරේකය අවම වශයෙන් අක්ෂර 5කින් විස්තර කරන්න';
-
-  @override
   String get errRecipientNameRequired =>
       'ලිපිය භාරගත් පුද්ගලයාගේ නම ඇතුළත් කරන්න';
 
   @override
   String get errSignatureRequired => 'අත්සන් කරන ලෙස ලබන්නාගෙන් ඉල්ලන්න';
-
-  @override
-  String get errSheetRequired =>
-      'බෙදාහැරීම් පත්‍රයේ හෝ පිටුවේ අංකය ඇතුළත් කරන්න';
 
   @override
   String get outcomeAcceptedTitle => 'පිළිගත්තා';
@@ -680,18 +623,6 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get statusRecorded => 'සටහන් කළ තත්ත්වය';
-
-  @override
-  String get locationEvidence => 'ස්ථාන සාක්ෂිය';
-
-  @override
-  String locationQuality(int metres, int seconds) {
-    return '± මී. $metres, තත්පර $secondsක් පැරණි';
-  }
-
-  @override
-  String get mockLocationWarning =>
-      'දුරකථනය අනුකරණය කළ (ව්‍යාජ) ස්ථානයක් වාර්තා කළේය. ස්කෑන් එක සමාලෝචනය සඳහා රඳවා තබනු ඇත.';
 
   @override
   String get scanNext => 'ඊළඟ ලිපිය ස්කෑන් කරන්න';
@@ -1584,33 +1515,11 @@ class AppLocalizationsSi extends AppLocalizations {
   String get recordAScan => 'ස්කෑන් එකක් සටහන් කරන්න';
 
   @override
-  String get assignPostman => 'තැපැල් භාරකරු පවරන්න';
-
-  @override
-  String assignedTo(String user) {
-    return '$user වෙත පවරන ලදී';
-  }
-
-  @override
-  String get noPostmenAtOffice =>
-      'ගමනාන්ත කාර්යාලයේ ක්‍රියාකාරී තැපැල් භාරකරුවෙක් නැත.';
-
-  @override
   String get details => 'විස්තර';
 
   @override
   String byWorker(String worker, String role) {
     return '$worker ($role) විසින්';
-  }
-
-  @override
-  String locationAccuracy(int metres) {
-    return 'ස්ථාන නිරවද්‍යතාව ± මී. $metres';
-  }
-
-  @override
-  String distanceFromZone(int metres) {
-    return 'යොමු ප්‍රදේශයේ සිට මී. $metres';
   }
 
   @override
@@ -1647,7 +1556,7 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get flaggedIntro =>
-      'පසුගිය දින 14 තුළ අවධානයට සලකුණු කළ පිළිගත් ස්කෑන් (උදා: අවිනිශ්චිත ස්ථානය). ක්‍රියාමාර්ගයක් අවශ්‍ය නැත.';
+      'පසුගිය දින 14 තුළ අවධානයට සලකුණු කළ පිළිගත් ස්කෑන්. ක්‍රියාමාර්ගයක් අවශ්‍ය නැත.';
 
   @override
   String get noHeldScans => 'සමාලෝචනයට රැඳී ඇති ස්කෑන් නැත';
@@ -1659,9 +1568,6 @@ class AppLocalizationsSi extends AppLocalizations {
   String requestedStatus(String status) {
     return 'ඉල්ලූ තත්ත්වය: $status';
   }
-
-  @override
-  String get mockLocation => 'අනුකරණ ස්ථානය';
 
   @override
   String get offlineScan => 'ජාලයෙන් තොරව සුරකින ලදී';
@@ -1859,48 +1765,6 @@ class AppLocalizationsSi extends AppLocalizations {
   String get wpNegative => 'සෘණ බරක් – වේදිකාව හිස් කර ශුන්‍ය කරන්න.';
 
   @override
-  String get officesIntro =>
-      'ස්කෑන් කළ ස්ථානය පරීක්ෂා කිරීමට එක් එක් කාර්යාලයේ යොමු ලක්ෂ්‍යය සහ අරය භාවිත වේ.';
-
-  @override
-  String get referencePoint => 'යොමු ලක්ෂ්‍යය';
-
-  @override
-  String get zoneRadius => 'කාර්යාල කලාපයේ අරය (මී.)';
-
-  @override
-  String get serviceRadius => 'බෙදාහැරීමේ ප්‍රදේශයේ අරය';
-
-  @override
-  String get provenance => 'මූලාශ්‍රය (ලක්ෂ්‍යය මැන්නේ කෙසේද)';
-
-  @override
-  String get provenanceHint => 'අවශ්‍යයි. එය ලක්ෂ්‍යය සමඟ ගබඩා කර සටහන් වේ.';
-
-  @override
-  String provenanceDefault(String date, int metres) {
-    return '$date දින ස්ථානයේදී දුරකථන GPS මගින් මනින ලදී, නිරවද්‍යතාව ± මී. $metres';
-  }
-
-  @override
-  String get useMyLocation => 'මගේ ස්ථානය යොමු ලක්ෂ්‍යය ලෙස භාවිත කරන්න';
-
-  @override
-  String get setReferencePoint => 'යොමු ලක්ෂ්‍යය සකසන්න';
-
-  @override
-  String setReferencePointBody(String office) {
-    return '$office හි ප්‍රවේශ දොරටුව අසල සිටින්න. මෙම පිහිටීම කාර්යාලයේ යොමු ලක්ෂ්‍යය වේ:';
-  }
-
-  @override
-  String get poorAccuracy =>
-      'ස්ථානය නිවැරදි නැත. එළියට හෝ ජනේලයක් අසලට ගොස් නැවත උත්සාහ කරන්න.';
-
-  @override
-  String get officeUpdated => 'කාර්යාලයේ යොමු ලක්ෂ්‍යය සුරකින ලදී';
-
-  @override
   String get registeredItems => 'ලියාපදිංචි අයිතම';
 
   @override
@@ -2001,7 +1865,7 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get aboutBody =>
-      'PostAssist LK දේශීය ලියාපදිංචි ලිපි භාරගැනීමට, ලේබල් කිරීමට සහ ලුහුබැඳීමට තැපැල් කාර්ය මණ්ඩලයට උදව් කරයි. කවුළු නිලධාරීන් සහාය සහිත ලිපින කියවීම සහ IoT තරාදියක් සමඟ ලිපි ලියාපදිංචි කරයි; තැපැල් භාරකරුවන් සහ හුවමාරු මධ්‍යස්ථාන නිලධාරීන් දුරකථනයේ ස්ථානය සමඟ සෑම භාරදීමක්ම සටහන් කරයි; තැපැල්පතිවරුන් ව්‍යතිරේක සහ යවන්නාට පණිවිඩ සමාලෝචනය කරයි.';
+      'PostAssist LK දේශීය ලියාපදිංචි ලිපි භාරගැනීමට, ලේබල් කිරීමට සහ ලුහුබැඳීමට තැපැල් කාර්ය මණ්ඩලයට උදව් කරයි. කවුළු නිලධාරීන් සහාය සහිත ලිපින කියවීම සහ IoT තරාදියක් සමඟ ලිපි ලියාපදිංචි කරයි; සෑම කාර්යාලයක්ම ලිපියක් ලැබෙන හා පිටත් වන වේලාව සටහන් කරයි; තැපැල් භාරකරුවන් ලබන්නාගේ පිළිගැනීම සමඟ බෙදාහැරීම සටහන් කරයි; තැපැල්පතිවරුන් ව්‍යතිරේක සහ යවන්නාට පණිවිඩ සමාලෝචනය කරයි.';
 
   @override
   String version(String version) {
@@ -2016,7 +1880,7 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get privacyLocation =>
-      'ස්ථානය: ඔබ ස්කෑන් එකක් සුරකින විට එක් වරක් කියවයි, එහි නිරවද්‍යතාව, වයස සහ එය අනුකරණය කළ එකක්ද යන්න සමඟ. පසුබිමේ කිසිවිටෙක ලුහුබඳින්නේ නැත.';
+      'ස්ථානය: යෙදුම ඔබගේ දුරකථනයේ ස්ථානය කියවන්නේ හෝ ගබඩා කරන්නේ නැත. සෑම ස්කෑන් කිරීමක්ම ඔබගේ ගිණුමේ කාර්යාලය සඳහා සටහන් වේ.';
 
   @override
   String get privacyCamera =>
@@ -2066,4 +1930,109 @@ class AppLocalizationsSi extends AppLocalizations {
   @override
   String get standardsBody =>
       'අතුරුමුහුණත ශ්‍රී ලංකා ඩිජිටල් නිර්මාණ පද්ධතියේ (SLDDS, ඩිජිටල් ආර්ථික අමාත්‍යාංශය, 2026 මහජන අදහස් විමසීමේ කෙටුම්පත) මූලධර්ම අනුගමනය කරයි: සරල භාෂාව, නිල භාෂා තුන, ජංගම-ප්‍රමුඛ පිරිසැලසුම්, ස්ථාවර සංරචක සහ WCAG 2.2 AA ප්‍රවේශ්‍යතාව. එය රජයේ ආයතනයක් විසින් විධිමත්ව ඇගයීමට හෝ අනුමත කිරීමට ලක් කර නැත.';
+
+  @override
+  String get officeConsistent => 'කාර්යාලය ගැළපේ';
+
+  @override
+  String get officeMismatch => 'වෙනත් කාර්යාලයකි – සමාලෝචනයට රඳවා ඇත';
+
+  @override
+  String get officeNotChecked => 'කාර්යාලය පරීක්ෂා කර නැත';
+
+  @override
+  String scanOfficeNotice(String office) {
+    return 'මෙම ස්කෑන් කිරීම $office සඳහා සටහන් වේ. යෙදුම ඔබගේ දුරකථනයේ ස්ථානය භාවිත නොකරයි.';
+  }
+
+  @override
+  String recordedAtOffice(String office) {
+    return '$office හි සටහන් විය';
+  }
+
+  @override
+  String get handlingRef => 'හැසිරවීමේ යොමුව';
+
+  @override
+  String get taskHandling => 'ලැබීම සහ පිටත් කිරීම';
+
+  @override
+  String get taskHandlingHint =>
+      'ඔබගේ කාර්යාලයට පැමිණෙන හෝ පිටත් වන ලිපි ස්කෑන් කරන්න';
+
+  @override
+  String get modeReceive => 'ලැබීම';
+
+  @override
+  String get modeDispatch => 'පිටත් කිරීම';
+
+  @override
+  String get receiveHint => 'ලිපිය ඔබගේ කාර්යාලයට පැමිණියේය';
+
+  @override
+  String get dispatchHint => 'ලිපිය ඊළඟ කාර්යාලයට පිටත් වේ';
+
+  @override
+  String get handlingScan => 'ලිපියේ ලේබලය ස්කෑන් කරන්න';
+
+  @override
+  String get receivedHere => 'ඔබගේ කාර්යාලයට ලැබුණි';
+
+  @override
+  String get alreadyHere => 'මෙම ලිපිය දැනටමත් ඔබගේ කාර්යාලයේ ඇත';
+
+  @override
+  String dispatchedTo(String office) {
+    return '$office වෙත යැවිණි';
+  }
+
+  @override
+  String get suggestedNext => 'යෝජිත ඊළඟ කාර්යාලය';
+
+  @override
+  String get sendHere => 'මෙම කාර්යාලයට යවන්න';
+
+  @override
+  String get directToDelivery => 'බෙදාහරින කාර්යාලයට සෘජුව';
+
+  @override
+  String get deliverFromHere =>
+      'මෙම ලිපිය බෙදාහරින්නේ ඔබගේ කාර්යාලයයි – බෙදාහැරීම සඳහා භාර දෙන්න.';
+
+  @override
+  String get handOver => 'බෙදාහැරීම සඳහා භාර දෙන්න';
+
+  @override
+  String get notHeldHere =>
+      'ඔබගේ කාර්යාලයට මෙම ලිපිය ලැබී නැත. පළමුව \'ලැබීම\' භාවිත කරන්න.';
+
+  @override
+  String nextOfficeLine(String office) {
+    return 'ඊළඟට: $office';
+  }
+
+  @override
+  String onTheWayTo(String office) {
+    return '$office වෙත යමින්';
+  }
+
+  @override
+  String get journeyTitle => 'තැපැල් කාර්යාල හරහා ගමන';
+
+  @override
+  String receivedAtTime(String time) {
+    return 'ලැබුණේ $time';
+  }
+
+  @override
+  String leftAtTime(String time) {
+    return 'පිටත් වූයේ $time';
+  }
+
+  @override
+  String get hereNow => 'දැන් මෙහි';
+
+  @override
+  String get needsNetwork =>
+      'ලැබීම සහ පිටත් කිරීම සඳහා සේවාදායකයට සම්බන්ධතාවක් අවශ්‍යයි.';
 }
