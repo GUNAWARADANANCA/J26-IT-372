@@ -13,8 +13,8 @@ Protocol (mirrors proposal sections 3.3, 3.5 and 3.7):
      next to a transparent rule-based baseline.
 
 Artefacts:
-  backend/models/address_crf.crfsuite      model loaded by the API
-  backend/models/address_crf.meta.json     labels, feature version, threshold, test metrics
+  backend/regmail/models/address_crf.crfsuite      model loaded by the API
+  backend/regmail/models/address_crf.meta.json     labels, feature version, threshold, test metrics
   ml/reports/address_parser/metrics.json   full results
   ml/reports/address_parser/REPORT.md      human-readable summary
 """
@@ -35,10 +35,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common.paths import BACKEND_MODELS, BACKEND_ROOT, PROCESSED, REPORTS, ensure  # noqa: E402
 
 sys.path.insert(0, str(BACKEND_ROOT))
-from app.services.address.features import FEATURE_VERSION, LABELS, sent2features  # noqa: E402
-from app.services.address.lexicon import get_lexicon  # noqa: E402
-from app.services.address.parser import FIELDS, _rule_labels, fields_from_labels  # noqa: E402
-from app.services.address.text import normalize_text, tokenize  # noqa: E402
+from regmail.services.address.features import FEATURE_VERSION, LABELS, sent2features  # noqa: E402
+from regmail.services.address.lexicon import get_lexicon  # noqa: E402
+from regmail.services.address.parser import FIELDS, _rule_labels, fields_from_labels  # noqa: E402
+from regmail.services.address.text import normalize_text, tokenize  # noqa: E402
 
 DATA = PROCESSED / "address_tagging"
 OUT_REPORT = REPORTS / "address_parser"

@@ -74,7 +74,7 @@ VS Code: install the **Flutter** extension. Android Studio: **Plugins → Flutte
 cd "C:\Users\CYBORG 15\OneDrive\Desktop\Research\J26-IT-372"
 powershell -ExecutionPolicy Bypass -File backend\tools\start_all.ps1
 ```
-(or only the API: `backend\.venv\Scripts\python -m uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port 8000`)
+(or only the API: `backend\.venv\Scripts\python -m uvicorn regmail.main:app --app-dir backend --host 0.0.0.0 --port 8000`)
 
 Check it in a browser on the laptop: <http://localhost:8000/api/health> → `{"status":"ok", ...}`.
 
@@ -186,7 +186,7 @@ flutter test             # 32 unit + widget tests (tracking-ID check characters,
 **Contract test against a real backend** (registers a letter, then hub/postman scans through the offline queue,
 duplicate replay, wrong-role rejection, public tracking, postmaster endpoints). Use a separate database so your demo
 data stays clean: start a second backend on port 8001 with `MONGODB_DB=postassist_mobile_contract_test`
-(`cd backend`, `$env:MONGODB_DB='postassist_mobile_contract_test'`, `.venv\Scripts\python -m uvicorn app.main:app --port 8001`). Then:
+(`cd backend`, `$env:MONGODB_DB='postassist_mobile_contract_test'`, `.venv\Scripts\python -m uvicorn regmail.main:app --port 8001`). Then:
 ```powershell
 flutter test test/backend_contract_test.dart --dart-define=PA_SERVER=http://127.0.0.1:8001 --dart-define=PA_PASSWORD=<DEMO_PASSWORD>
 ```

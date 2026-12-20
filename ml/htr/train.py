@@ -12,7 +12,7 @@
   Tamil in a validation font). The test sets are only read after training.
 
 Artefacts:
-  backend/models/htr.onnx, backend/models/htr.meta.json
+  backend/regmail/models/htr.onnx, backend/regmail/models/htr.meta.json
   ml/reports/htr/metrics.json, training_log.txt
 """
 from __future__ import annotations

@@ -27,7 +27,7 @@ from common.paths import BACKEND_ROOT, HTR_DATA  # noqa: E402
 from common.textrender import render_line  # noqa: E402
 
 sys.path.insert(0, str(BACKEND_ROOT))
-from app.services.ocr.htr import prepare_line, to_target  # noqa: E402
+from regmail.services.ocr.htr import prepare_line, to_target  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from sinhala_glyphs import ABOVE, BELOW, BOTH, CLUSTER, form_of, spell  # noqa: E402

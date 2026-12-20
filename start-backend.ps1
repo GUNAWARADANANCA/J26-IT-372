@@ -26,7 +26,7 @@ $ip = (Get-NetIPConfiguration -ErrorAction SilentlyContinue |
 "API:        http://localhost:$Port      (docs: http://localhost:$Port/docs)"
 if ($ip) { "Mobile app: http://${ip}:$Port   (or http://127.0.0.1:$Port over USB after 'adb reverse')" }
 ''
-$uvicornArgs = @('-m', 'uvicorn', 'app.main:app', '--host', '0.0.0.0', '--port', "$Port")
+$uvicornArgs = @('-m', 'uvicorn', 'regmail.main:app', '--host', '0.0.0.0', '--port', "$Port")
 if ($Reload) { $uvicornArgs += '--reload' }
 Push-Location $backend
 try { & $python @uvicornArgs } finally { Pop-Location }

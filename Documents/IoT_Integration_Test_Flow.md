@@ -11,7 +11,7 @@
 ```
 
 The board on the bench runs a **pull sketch**: it only answers requests on its own address and reports grams,
-nothing else. `backend/tools/device_bridge.py` polls it and speaks the normal device protocol to the backend, so
+nothing else. `backend/regmail/tools/device_bridge.py` polls it and speaks the normal device protocol to the backend, so
 the web app behaves exactly as with the push firmware in `iot/postassist_scale_cam/`. Only the laptop opens
 connections, so the Windows firewall and the network profile do not matter for the scale.
 

@@ -2,7 +2,7 @@
 
     ml/.venv/Scripts/python ml/htr/evaluate.py [--iam-lines 400]
 
-* Handwriting model: backend/models/htr.onnx through ``HandwritingRecognizer`` (ONNX Runtime, CPU).
+* Handwriting model: backend/regmail/models/htr.onnx through ``HandwritingRecognizer`` (ONNX Runtime, CPU).
 * Baseline: Tesseract on the same lines, one line per call (``--psm 7``), Sinhala lines with
   ``sin+eng`` and English lines with ``eng`` - the language packs the P1 pipeline would choose.
   It is run twice: on the line image as scanned, and on the cleaned ink image the model gets, so the
@@ -30,8 +30,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common.paths import BACKEND_ROOT, HTR_DATA, REPORTS  # noqa: E402
 
 sys.path.insert(0, str(BACKEND_ROOT))
-from app.services.ocr.htr import HandwritingRecognizer, ink_map, text_box, to_target  # noqa: E402
-from app.services.ocr.pipeline import tesseract_info  # noqa: E402
+from regmail.services.ocr.htr import HandwritingRecognizer, ink_map, text_box, to_target  # noqa: E402
+from regmail.services.ocr.pipeline import tesseract_info  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_cache import clean_text  # noqa: E402

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" preserveAspectRatio="xMidYMid slice">
+  <!-- City extraction: an envelope photo with handwritten address lines, a scan frame, the scan line and the city found. -->
+  <rect width="800" height="480" fill="#eef4fb"/>
+  <circle cx="660" cy="80" r="190" fill="#d9e8f7"/>
+  <g transform="translate(150 90) rotate(-4)">
+    <rect width="440" height="290" rx="16" fill="#fffaf0" stroke="#e5d6b5" stroke-width="4"/>
+    <rect x="356" y="22" width="60" height="70" rx="4" fill="#fdecea" stroke="#e53935" stroke-width="3" stroke-dasharray="6 4"/>
+    <!-- handwritten address -->
+    <g fill="none" stroke="#1f3b66" stroke-width="5" stroke-linecap="round">
+      <path d="M150 140 c 10 -12, 20 12, 30 0 s 20 12, 30 0 s 20 12, 30 0 s 20 12, 30 0 s 20 12, 30 0"/>
+      <path d="M150 180 c 10 -12, 20 12, 30 0 s 20 12, 30 0 s 20 12, 30 0 s 20 12, 30 0"/>
+      <path d="M150 220 c 10 -12, 20 12, 30 0 s 20 12, 30 0 s 20 12, 30 0 s 20 12, 30 0 s 20 12, 30 0 s 20 12, 30 0"/>
+    </g>
+    <!-- scan frame around the city line -->
+    <g fill="none" stroke="#1677d2" stroke-width="8" stroke-linecap="round">
+      <path d="M128 196 L128 176 L148 176"/><path d="M352 176 L372 176 L372 196"/>
+      <path d="M128 236 L128 256 L148 256"/><path d="M352 256 L372 256 L372 236"/>
+    </g>
+    <rect x="122" y="212" width="256" height="6" rx="3" fill="#1677d2" opacity="0.75"/>
+    <rect x="122" y="200" width="256" height="30" fill="#1677d2" opacity="0.12"/>
+  </g>
+  <!-- the city that was read -->
+  <g transform="translate(470 360)">
+    <rect width="230" height="64" rx="32" fill="#0b1f3a"/>
+    <circle cx="34" cy="32" r="16" fill="#1677d2"/><path d="M26 32 L32 38 L43 26" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="62" y="41" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#ffffff">KADUWELA</text>
+  </g>
+  <!-- camera -->
+  <g transform="translate(70 330)">
+    <rect width="120" height="84" rx="14" fill="#0b1f3a"/><rect x="30" y="-14" width="44" height="20" rx="6" fill="#0b1f3a"/>
+    <circle cx="60" cy="44" r="26" fill="#1677d2"/><circle cx="60" cy="44" r="12" fill="#dcebf9"/>
+  </g>
+</svg>

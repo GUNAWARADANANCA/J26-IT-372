@@ -33,8 +33,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common.paths import BACKEND_ROOT, HTR_DATA, PROCESSED, REFERENCE, ensure  # noqa: E402
 
 sys.path.insert(0, str(BACKEND_ROOT))
-from app.services.address.text import primary_script  # noqa: E402
-from app.services.ocr.htr import ink_map, text_box, to_target  # noqa: E402
+from regmail.services.address.text import primary_script  # noqa: E402
+from regmail.services.ocr.htr import ink_map, text_box, to_target  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from data import CACHE, STORE_H, Packed  # noqa: E402

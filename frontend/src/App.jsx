@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
-import { Navigate, Outlet, Route, Routes, useParams } from 'react-router-dom'
+import { Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { ThemeProvider } from '@mui/material/styles'
 import CssBaseline from '@mui/material/CssBaseline'
 import Box from '@mui/material/Box'
@@ -7,25 +7,26 @@ import CircularProgress from '@mui/material/CircularProgress'
 import Typography from '@mui/material/Typography'
 import Alert from '@mui/material/Alert'
 import { useAuth } from './auth.jsx'
-import Layout from './components/Layout.jsx'
-import { Spinner } from './components/ui.jsx'
-import Audit from './pages/Audit.jsx'
-import CounterHome from './pages/CounterHome.jsx'
-import Dashboard from './pages/Dashboard.jsx'
-import Devices from './pages/Devices.jsx'
-import IntakeWizard from './pages/IntakeWizard.jsx'
-import ItemDetail from './pages/ItemDetail.jsx'
-import Items from './pages/Items.jsx'
-import LabelPrint from './pages/LabelPrint.jsx'
-import Login from './pages/Login.jsx'
-import Notifications from './pages/Notifications.jsx'
-import OfficeScan from './pages/OfficeScan.jsx'
-import PostalNetwork from './pages/PostalNetwork.jsx'
-import Integrations from './pages/Integrations.jsx'
-import Reports from './pages/Reports.jsx'
-import ReviewQueue from './pages/ReviewQueue.jsx'
-import ScanEvent from './pages/ScanEvent.jsx'
-import Track from './pages/Track.jsx'
+import Layout from './components/regmail/Layout.jsx'
+import { Spinner } from './components/regmail/ui.jsx'
+import Audit from './pages/regmail/Audit.jsx'
+import CounterHome from './pages/regmail/CounterHome.jsx'
+import Dashboard from './pages/regmail/Dashboard.jsx'
+import Devices from './pages/regmail/Devices.jsx'
+import Home from './pages/Home.jsx'
+import IntakeWizard from './pages/regmail/IntakeWizard.jsx'
+import ItemDetail from './pages/regmail/ItemDetail.jsx'
+import Items from './pages/regmail/Items.jsx'
+import LabelPrint from './pages/regmail/LabelPrint.jsx'
+import Login from './pages/regmail/Login.jsx'
+import Notifications from './pages/regmail/Notifications.jsx'
+import OfficeScan from './pages/regmail/OfficeScan.jsx'
+import PostalNetwork from './pages/regmail/PostalNetwork.jsx'
+import Integrations from './pages/regmail/Integrations.jsx'
+import Reports from './pages/regmail/Reports.jsx'
+import ReviewQueue from './pages/regmail/ReviewQueue.jsx'
+import ScanEvent from './pages/regmail/ScanEvent.jsx'
+import Track from './pages/regmail/Track.jsx'
 import DeskLayout from './admin/layout/DeskLayout'
 import frappeTheme from './admin/theme'
 import { AuthProvider as KpiAuthProvider, useAuth as useKpiAuth } from './admin/data/auth'
@@ -56,8 +57,10 @@ const EntitlementPage = lazy(() => import('./entitlements/EntitlementPage'))
 
 function Protected({ children }) {
   const { user, loading } = useAuth()
+  const location = useLocation()
   if (loading) return <div className="grid h-full place-items-center"><Spinner /></div>
-  if (!user) return <Navigate to="/login" replace />
+  // after signing in, the staff member returns to the page they asked for
+  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
   return children
 }
 
@@ -212,8 +215,10 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/track/:trackingId" element={<Track />} />
       <Route path="/items/:trackingId/print" element={<Protected><LabelPrint /></Protected>} />
+      {/* the first page of the system: the four PostAssist components, before any sign-in */}
+      <Route index element={<Home />} />
       <Route element={<Protected><Layout /></Protected>}>
-        <Route index element={<Dashboard />} />
+        <Route path="dashboard" element={<Dashboard />} />
         <Route path="counter" element={<CounterHome />} />
         <Route path="counter/:draftId" element={<IntakeWizard />} />
         <Route path="items" element={<Items />} />

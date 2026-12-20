@@ -31,7 +31,7 @@ Datasets/
 │   ├── name_seed_list.csv        ← common Sri Lankan given/family names in EN/SI/TA
 │   └── tariff_slpost_domestic_2026-02-09.json  ← tariff transcribed from the official PDF
 ├── processed/
-│   ├── reference/                ← clean tables (also copied to backend/app/reference/)
+│   ├── reference/                ← clean tables (also copied to backend/regmail/reference/)
 │   ├── address_tagging/          ← train/val/test.jsonl for the address-field CRF + stats.json
 │   ├── script_id/                ← rendered text-line images for the script classifier (*.npz, not in git)
 │   └── synthetic_envelopes/      ← 360 synthetic envelope photos + annotations.jsonl (images not in git)
@@ -97,7 +97,7 @@ Line format (`*.jsonl`):
  "labels": ["NAME","NAME","NAME","NAME","HOUSE","HOUSE","STREET","STREET","CITY","POSTCODE"],
  "source": "synthetic", "script": "si", "group": "town:moratuwa", "noisy": false}
 ```
-`labels` align one-to-one with `backend/app/services/address/text.py::tokenize(text)`.
+`labels` align one-to-one with `backend/regmail/services/address/text.py::tokenize(text)`.
 
 ### 3.2 Script identification (CNN) – `processed/script_id/`
 Classifies a text-line image as **Sinhala / Tamil / Latin** so P1 can choose the Tesseract language pack.
@@ -131,7 +131,7 @@ dev/val/test split grouped by font ("writer") and base address.
 | `person_names.csv` | 1,323 | name vocabulary for synthetic data |
 | `tariff_slpost_domestic_2026-02-09.json` | 21 bands | tariff engine (loaded into MongoDB at first start) |
 
-`build_reference_data.py` copies the runtime files into `backend/app/reference/`.
+`build_reference_data.py` copies the runtime files into `backend/regmail/reference/`.
 
 ### 3.5 The 2026 tariff (curated from the official notice)
 | Item in notice | Meaning | Value used |
@@ -143,7 +143,7 @@ dev/val/test split grouped by font ("writer") and base address.
 
 **Built-in cross-check:** item 05 of the same notice lists *postage + registration* for government mail; for
 all 21 bands it equals item 01 + Rs 60, which independently confirms the transcription
-(`backend/tests/test_units.py::test_transcription_matches_item05_cross_check`). The file is marked
+(`backend/regmail/tests/test_units.py::test_transcription_matches_item05_cross_check`). The file is marked
 `approval_status: "transcribed"` until a postal officer confirms it against the counter price chart.
 
 ## 4. Curated resources (please review)
@@ -171,7 +171,7 @@ Run from the repository root in Git Bash with the ML environment (`ml/.venv`, se
 | Step | Command | Output | Time |
 |---|---|---|---|
 | 1 | `ml/.venv/Scripts/python ml/datasets/fetch_public_datasets.py` | `raw/` + `MANIFEST.json` | 1–3 min (Overpass/Wikidata may need a retry) |
-| 2 | `ml/.venv/Scripts/python ml/datasets/build_reference_data.py` | `processed/reference/`, `backend/app/reference/` | seconds |
+| 2 | `ml/.venv/Scripts/python ml/datasets/build_reference_data.py` | `processed/reference/`, `backend/regmail/reference/` | seconds |
 | 3 | `ml/.venv/Scripts/python ml/address_parser/build_corpus.py` | `processed/address_tagging/` | seconds |
 | 4 | `ml/.venv/Scripts/python ml/address_parser/train_crf.py` | `backend/models/address_crf.*`, `ml/reports/address_parser/` | ~5 min (CPU) |
 | 5 | `ml/.venv/Scripts/python ml/script_id/render_dataset.py` | `processed/script_id/*.npz` | ~3 min |

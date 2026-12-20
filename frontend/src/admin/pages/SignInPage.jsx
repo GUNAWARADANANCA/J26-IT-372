@@ -20,7 +20,7 @@ export default function SignInPage() {
   const { login, logout, user, ready } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const from = location.state?.from || '/employee'
+  const from = location.state?.from || '/'   // the PostAssist home page lists every service
 
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')

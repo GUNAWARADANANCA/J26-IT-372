@@ -6,7 +6,7 @@
     backend/.venv/Scripts/python ml/next_office/train_next_office.py --export decisions.csv
 
 What it learns: for a letter at office A going to final office F, which office staff send it to next.
-The model (backend/app/services/postal/next_office.py) counts staff decisions per from-office at three levels
+The model (backend/regmail/services/postal/next_office.py) counts staff decisions per from-office at three levels
 of the final office - the office itself, its mail-closing division, its district - and suggests the most
 frequent one at the most specific level that has data. "Straight to the delivery office" is learned as DIRECT.
 
@@ -34,11 +34,11 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
 sys.path.insert(0, str(ROOT / "ml"))
 
-from app.services.postal.next_office import NextOfficeModel  # noqa: E402
+from regmail.services.postal.next_office import NextOfficeModel  # noqa: E402
 from common.paths import REPORTS, ensure  # noqa: E402
 
 OUT = REPORTS / "next_office"
-OFFICE_CSV = ROOT / "backend" / "app" / "reference" / "postal" / "postal_offices.csv"
+OFFICE_CSV = ROOT / "backend" / "regmail" / "reference" / "postal" / "postal_offices.csv"
 
 
 def offices_from_directory() -> dict[str, dict]:
@@ -147,8 +147,8 @@ def main() -> None:
     if args.csv:
         decisions = from_csv(args.csv)
     else:
-        from app.db import get_db
-        from app.services.postal.next_office import dispatch_decisions
+        from regmail.db import get_db
+        from regmail.services.postal.next_office import dispatch_decisions
         db = get_db()
         decisions = dispatch_decisions(db)
     print(f"{len(decisions)} dispatch decisions")
@@ -165,9 +165,9 @@ def main() -> None:
     print(json.dumps(report.get("evaluation") or {"note": report.get("note")}, indent=2))
     if args.apply:
         if db is None:
-            from app.db import get_db
+            from regmail.db import get_db
             db = get_db()
-        from app.services.postal.next_office import rebuild_stats
+        from regmail.services.postal.next_office import rebuild_stats
         print(f"live model rebuilt: {rebuild_stats(db, decisions)} count rows")
     print(f"report: {args.out / 'next_office_model.md'}")
 

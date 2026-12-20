@@ -31,8 +31,8 @@ from common.paths import BACKEND_ROOT, PROCESSED, REFERENCE, ensure  # noqa: E40
 from common.textrender import render_line  # noqa: E402
 
 sys.path.insert(0, str(BACKEND_ROOT))
-from app.services.address.text import dominant_script, primary_script  # noqa: E402
-from app.services.ocr.script_id import CLASSES, INPUT_H, INPUT_W, prepare_line  # noqa: E402
+from regmail.services.address.text import dominant_script, primary_script  # noqa: E402
+from regmail.services.ocr.script_id import CLASSES, INPUT_H, INPUT_W, prepare_line  # noqa: E402
 
 OUT = PROCESSED / "script_id"
 

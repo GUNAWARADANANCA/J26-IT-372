@@ -23,7 +23,7 @@ from pymongo import MongoClient
 
 _client: MongoClient | None = None
 _mock_client = None
-_lock = threading.Lock()
+_lock = threading.RLock()   # re-entrant: connect() calls disconnect() while holding it
 _last_failed_connect_time: float = 0.0
 
 # Check whether to use in-memory database (default true for local offline/development stability)
@@ -268,8 +268,10 @@ def _get_mock_client():
     try:
         import mongomock
         client = mongomock.MongoClient()
-        _seed_mock_db(client["postassist"])
+        # set before seeding: the seed functions call get_db() themselves, and must reach this same client
+        # (otherwise every call starts a new in-memory database and seeds it again, without end)
         _mock_client = client
+        _seed_mock_db(client["postassist"])
         return _mock_client
     except Exception as exc:
         print(f"Could not initialize mongomock client: {exc}", flush=True)
@@ -299,13 +301,24 @@ def connect():
             _client = None
 
         try:
-            client = MongoClient(
-                _uri(),
-                serverSelectionTimeoutMS=1000,
-                connectTimeoutMS=1000,
-                socketTimeoutMS=1000,
-                maxIdleTimeMS=45000,
-            )
+            # MongoDB Atlas over a slow or mobile network needs a few seconds for DNS and TLS; with 1 s the desk
+            # never reached Atlas and always fell back to the in-memory database. KPI_DB_TIMEOUT_MS overrides it.
+            timeout_ms = int(os.environ.get("KPI_DB_TIMEOUT_MS", "10000"))
+            from pymongo.errors import ConfigurationError
+            for attempt in range(3):   # the mongodb+srv DNS lookup sometimes fails for a moment on a mobile hotspot
+                try:
+                    client = MongoClient(
+                        _uri(),
+                        serverSelectionTimeoutMS=timeout_ms,
+                        connectTimeoutMS=timeout_ms,
+                        socketTimeoutMS=max(timeout_ms, 20000),
+                        maxIdleTimeMS=45000,
+                    )
+                    break
+                except ConfigurationError:
+                    if attempt == 2:
+                        raise
+                    time.sleep(1 + attempt)
             from pymongo import ReadPreference
             client.admin.command("ping", read_preference=ReadPreference.NEAREST)
             _client = client
@@ -313,7 +326,8 @@ def connect():
         except Exception as exc:
             _last_failed_connect_time = time.time()
             disconnect()
-            print(f"MongoDB Atlas unreachable ({exc}). Falling back to in-memory database.", flush=True)
+            # the message names the error type only: the connection string and cluster address stay confidential
+            print(f"MongoDB Atlas unreachable ({type(exc).__name__}). Falling back to in-memory database.", flush=True)
             return _get_mock_client()
 
 

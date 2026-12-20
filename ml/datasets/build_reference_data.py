@@ -10,7 +10,7 @@ Outputs (Datasets/processed/reference/):
     lk_streets_osm.csv     street names that have Sinhala and/or Tamil names in OpenStreetMap
     person_names.csv       given/family names (Wikidata CC0 + curated seed list)
 
-The files the API needs at runtime are also copied into backend/app/reference/.
+The files the API needs at runtime are also copied into backend/regmail/reference/.
 """
 from __future__ import annotations
 

@@ -16,7 +16,7 @@ Step-by-step assembly, wiring table, calibration, camera mounting and troublesho
 **[../Documents/IoT_Hardware_Setup_Guide.md](../Documents/IoT_Hardware_Setup_Guide.md)**.
 
 A board that runs a different, pull-only sketch (it serves `/weight`, `/tare`, `/calibrate`, `/capture` and does not
-push readings) works with the same backend through `backend/tools/device_bridge.py` – see
+push readings) works with the same backend through `backend/regmail/tools/device_bridge.py` – see
 [../Documents/IoT_Integration_Test_Flow.md](../Documents/IoT_Integration_Test_Flow.md).
 
 Verified build (1.1.0): `arduino-cli compile -b "esp32:esp32:esp32cam:PartitionScheme=huge_app"` with ESP32 core 3.3.12

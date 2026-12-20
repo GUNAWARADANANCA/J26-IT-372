@@ -11,7 +11,7 @@
 * Test: held-out fonts *and* unseen text (see render_dataset.py).
 
 Artefacts:
-  backend/models/script_id.onnx, backend/models/script_id.meta.json
+  backend/regmail/models/script_id.onnx, backend/regmail/models/script_id.meta.json
   ml/reports/script_id/metrics.json, REPORT.md, confusion_matrix.png
 """
 from __future__ import annotations
@@ -33,7 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common.paths import BACKEND_MODELS, BACKEND_ROOT, PROCESSED, REPORTS, ensure  # noqa: E402
 
 sys.path.insert(0, str(BACKEND_ROOT))
-from app.services.ocr.script_id import CLASSES, INPUT_H, INPUT_W  # noqa: E402
+from regmail.services.ocr.script_id import CLASSES, INPUT_H, INPUT_W  # noqa: E402
 
 DATA = PROCESSED / "script_id"
 OUT = REPORTS / "script_id"
