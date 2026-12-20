@@ -43,7 +43,7 @@ export default function ScanEvent() {
   return (
     <div className="max-w-3xl space-y-5">
       <PageHeader title="Record a handover scan" subtitle="Record dispatch, in-transit and arrival scans at a desk. A USB barcode reader can type the tracking ID for you."
-        breadcrumbs={[{ label: 'Dashboard', to: '/' }, { label: 'Record a scan' }]} />
+        breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'Record a scan' }]} />
       <ErrorBox error={error} />
       {result && (
         <Alert tone={result.decision === 'accepted' ? 'green' : 'amber'}

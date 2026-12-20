@@ -22,7 +22,7 @@ export default function Reports() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Reports & settings" breadcrumbs={[{ label: 'Dashboard', to: '/' }, { label: 'Reports & settings' }]}
+      <PageHeader title="Reports & settings" breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'Reports & settings' }]}
         subtitle="Download evaluation data and manage the tariff versions." />
       <ErrorBox error={error} />
       <Card title="Evaluation exports" description="CSV files for analysis. They contain no names or addresses.">

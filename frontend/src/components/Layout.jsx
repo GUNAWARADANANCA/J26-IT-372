@@ -11,7 +11,8 @@ const GROUPS = [
   {
     label: 'Daily work',
     links: [
-      { to: '/', label: 'Dashboard', icon: 'dashboard', roles: ALL },
+      { to: '/', label: 'PostAssist home', icon: 'building', roles: ALL },
+      { to: '/dashboard', label: "Today's work", icon: 'dashboard', roles: ALL },
       { to: '/counter', label: 'Counter intake', icon: 'intake', roles: ['counter_officer', 'postmaster'] },
       { to: '/items', label: 'Registered items', icon: 'search', roles: ALL },
       { to: '/handling', label: 'Receive & dispatch', icon: 'truck', roles: ['counter_officer', 'hub_officer', 'postmaster'] },
@@ -38,7 +39,7 @@ const GROUPS = [
 ]
 
 export default function Layout() {
-  const { user, logout } = useAuth()
+  const { user } = useAuth()
   const navigate = useNavigate()
   const { pathname } = useLocation()
   // Both pop-ups remember the page they were opened on, so they close by themselves on navigation.
@@ -138,7 +139,8 @@ export default function Layout() {
                   <p className="font-semibold text-brand-900">{user.full_name}</p>
                   <p className="text-xs text-slate-600">{roleLabel(user.role)} · {office}</p>
                   <p className="text-xs text-slate-500">Signed in as {user.username}</p>
-                  <button role="menuitem" onClick={logout}
+                  {/* signing out happens on the home page, which needs no sign-in, so it stays there */}
+                  <button role="menuitem" onClick={() => navigate('/', { state: { signOut: true } })}
                     className="mt-3 flex w-full items-center gap-2 rounded-md border border-brand-300 px-3 py-2 font-semibold text-brand-800 hover:bg-brand-50">
                     <Icon name="logout" /> Sign out
                   </button>

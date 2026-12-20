@@ -1,16 +1,17 @@
 import { useState } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth.jsx'
 import Icon from '../components/icons.jsx'
 import { Button, ErrorBox, Field, inputClass } from '../components/ui.jsx'
 
 export default function Login() {
   const { user, login } = useAuth()
+  const location = useLocation()
   const [form, setForm] = useState({ username: '', password: '' })
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
-  // Once signed in, counter officers start at the intake screen.
-  if (user) return <Navigate to={user.role === 'counter_officer' ? '/counter' : '/'} replace />
+  // Once signed in, go to the service chosen on the home page (or back to the home page).
+  if (user) return <Navigate to={location.state?.from || '/'} replace />
 
   async function submit(e) {
     e.preventDefault()
@@ -37,6 +38,9 @@ export default function Login() {
             <p className="text-lg font-bold leading-tight">PostAssist LK</p>
             <p className="text-xs text-brand-200">Smart Registered Mail Intake &amp; Tracking</p>
           </div>
+          <Link to="/" className="ml-auto inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-semibold text-white ring-1 ring-white/30 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+            <Icon name="back" className="h-4 w-4" /> PostAssist home
+          </Link>
         </div>
       </header>
 

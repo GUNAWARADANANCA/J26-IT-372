@@ -61,7 +61,7 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Dashboard"
+      <PageHeader title="Today's work" breadcrumbs={[{ label: 'Home', to: '/' }, { label: "Today's work" }]}
         subtitle={`Registered mail at ${user.office_name || user.office_id} · ${fmtDate()}`}
         actions={counter && <Button icon="plus" onClick={startIntake}>Register a new letter</Button>} />
       <ErrorBox error={error} />

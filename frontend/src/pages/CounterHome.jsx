@@ -46,7 +46,7 @@ export default function CounterHome() {
   return (
     <div className="space-y-6">
       <PageHeader title="Counter intake" subtitle="Register domestic registered letters of 5–500 g, weighed on the IoT scale."
-        breadcrumbs={[{ label: 'Dashboard', to: '/' }, { label: 'Counter intake' }]}
+        breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'Counter intake' }]}
         actions={<Button icon="plus" busy={busy} onClick={start}>Register a new letter</Button>} />
       <ErrorBox error={error} />
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { ChevronDown, LogOut, Mail, Settings as SettingsIcon } from 'lucide-react'
+import { ChevronDown, House, LogOut, Mail, Settings as SettingsIcon } from 'lucide-react'
 import {
   Sidebar,
   SidebarContent,
@@ -147,7 +147,7 @@ function SidebarProfile() {
               onClick={() => {
                 setOpen(false)
                 if (isMobile) setOpenMobile(false)
-                logout().then(() => navigate('/sign-in'))
+                logout().then(() => navigate('/'))   // back to the PostAssist home page
               }}
             >
               <LogOut className="size-3.5 shrink-0" />
@@ -238,11 +238,18 @@ export default function DeskLayout() {
 
           {/* Navigation content */}
           <SidebarContent className="pb-3">
+            {/* POSTASSIST HOME: every service of every component */}
+            <NavGroup
+              label="POSTASSIST"
+              items={[{ to: '/', label: 'PostAssist home', hint: 'Choose another PostAssist component', icon: House, end: true }]}
+              showDivider={false}
+            />
+
             {/* WORKSPACE */}
             <NavGroup
               label="WORKSPACE"
               items={visibleItems(workspaceNav, role)}
-              showDivider={false}
+              showDivider={true}
             />
 
             {/* PLANNING & ANALYTICS */}

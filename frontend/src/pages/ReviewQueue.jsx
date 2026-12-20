@@ -31,7 +31,7 @@ export default function ReviewQueue() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Review queue" breadcrumbs={[{ label: 'Dashboard', to: '/' }, { label: 'Review queue' }]}
+      <PageHeader title="Review queue" breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'Review queue' }]}
         subtitle="Scans that did not pass the automatic checks wait here for a postmaster's decision." />
       <Alert tone="blue" title="What happens when you decide">
         <b>Approve</b> applies the scan: the item status changes and, if the sender asked for updates, they are notified. <b>Reject</b> keeps the item as it is.

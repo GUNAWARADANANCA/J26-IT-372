@@ -9,7 +9,7 @@ export default function Devices() {
   useEffect(() => { api('/api/devices').then(setDevices).catch(setError) }, [])
   return (
     <div className="space-y-4">
-      <PageHeader title="Scale & camera" breadcrumbs={[{ label: 'Dashboard', to: '/' }, { label: 'Scale & camera' }]}
+      <PageHeader title="Scale & camera" breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'Scale & camera' }]}
         subtitle="Live status, zeroing, calibration and weighing trials for the counter's IoT scale (ESP32-CAM OV3660, HX711, 1 kg load cell)." />
       <ErrorBox error={error} />
       {devices.length === 0 && (

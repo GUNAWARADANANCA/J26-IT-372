@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" preserveAspectRatio="xMidYMid slice">
+  <!-- KPI desk and daily accounts: a ledger sheet, a KPI bar and line chart, coins and a staff card. -->
+  <rect width="800" height="480" fill="#edf2f9"/>
+  <circle cx="680" cy="60" r="200" fill="#dde8f6"/>
+  <!-- ledger -->
+  <g transform="translate(60 70)">
+    <rect width="320" height="360" rx="14" fill="#ffffff" stroke="#c7d6ea" stroke-width="4"/>
+    <rect width="320" height="46" rx="14" fill="#0b1f3a"/><rect y="30" width="320" height="16" fill="#0b1f3a"/>
+    <g fill="#ffffff" opacity="0.85"><rect x="20" y="16" width="90" height="12" rx="6"/><rect x="210" y="16" width="90" height="12" rx="6"/></g>
+    <g stroke="#e2e8f0" stroke-width="3"><line x1="0" y1="96" x2="320" y2="96"/><line x1="0" y1="146" x2="320" y2="146"/>
+      <line x1="0" y1="196" x2="320" y2="196"/><line x1="0" y1="246" x2="320" y2="246"/><line x1="0" y1="296" x2="320" y2="296"/>
+      <line x1="200" y1="46" x2="200" y2="360"/></g>
+    <g fill="#b9d7f3"><rect x="20" y="64" width="140" height="12" rx="6"/><rect x="20" y="114" width="110" height="12" rx="6"/>
+      <rect x="20" y="164" width="150" height="12" rx="6"/><rect x="20" y="214" width="100" height="12" rx="6"/><rect x="20" y="264" width="130" height="12" rx="6"/></g>
+    <g fill="#1677d2"><rect x="220" y="64" width="80" height="12" rx="6"/><rect x="230" y="114" width="70" height="12" rx="6"/>
+      <rect x="215" y="164" width="85" height="12" rx="6"/><rect x="240" y="214" width="60" height="12" rx="6"/><rect x="225" y="264" width="75" height="12" rx="6"/></g>
+    <rect x="200" y="310" width="100" height="30" rx="6" fill="#e53935"/>
+  </g>
+  <!-- KPI chart -->
+  <g transform="translate(430 110)">
+    <rect width="320" height="230" rx="14" fill="#ffffff" stroke="#c7d6ea" stroke-width="4"/>
+    <g fill="#8dbdea"><rect x="30" y="140" width="36" height="60" rx="4"/><rect x="86" y="110" width="36" height="90" rx="4"/>
+      <rect x="142" y="80" width="36" height="120" rx="4"/><rect x="198" y="100" width="36" height="100" rx="4"/></g>
+    <rect x="254" y="50" width="36" height="150" rx="4" fill="#1677d2"/>
+    <path d="M48 120 L104 92 L160 66 L216 82 L272 36" fill="none" stroke="#e53935" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <g fill="#e53935"><circle cx="48" cy="120" r="7"/><circle cx="104" cy="92" r="7"/><circle cx="160" cy="66" r="7"/><circle cx="216" cy="82" r="7"/><circle cx="272" cy="36" r="7"/></g>
+  </g>
+  <!-- coins -->
+  <g transform="translate(470 370)">
+    <ellipse cx="40" cy="60" rx="40" ry="12" fill="#d4a63a"/><rect x="0" y="36" width="80" height="24" fill="#e8bd4c"/><ellipse cx="40" cy="36" rx="40" ry="12" fill="#f3d27a"/>
+    <ellipse cx="120" cy="68" rx="40" ry="12" fill="#d4a63a"/><rect x="80" y="52" width="80" height="16" fill="#e8bd4c"/><ellipse cx="120" cy="52" rx="40" ry="12" fill="#f3d27a"/>
+  </g>
+  <!-- staff card -->
+  <g transform="translate(650 360)">
+    <rect width="120" height="90" rx="10" fill="#ffffff" stroke="#c7d6ea" stroke-width="4"/>
+    <circle cx="34" cy="38" r="16" fill="#1677d2"/><rect x="18" y="60" width="32" height="14" rx="7" fill="#1677d2"/>
+    <g fill="#b9d7f3"><rect x="62" y="26" width="44" height="10" rx="5"/><rect x="62" y="46" width="34" height="10" rx="5"/></g>
+  </g>
+</svg>

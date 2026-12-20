@@ -15,7 +15,7 @@ export default function Audit() {
   }, [f])
   return (
     <div className="space-y-4">
-      <PageHeader title="Audit log" breadcrumbs={[{ label: 'Dashboard', to: '/' }, { label: 'Audit log' }]}
+      <PageHeader title="Audit log" breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'Audit log' }]}
         subtitle="Who did what, to which record, and why." />
       <ErrorBox error={error} />
       <Card>

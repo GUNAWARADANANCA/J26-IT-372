@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <!-- Light page background for the PostAssist home: a pale map of mail routes between post offices, with
+       envelopes, stamps, a pillar box and parcels drawn in soft blue lines. Original artwork. -->
+  <rect width="1600" height="900" fill="#f3f6fb"/>
+
+  <!-- soft colour washes -->
+  <circle cx="1450" cy="120" r="320" fill="#e3eefb"/>
+  <circle cx="120" cy="820" r="300" fill="#e8f1fb"/>
+  <circle cx="820" cy="460" r="260" fill="#eef4fc"/>
+
+  <!-- street grid like a town map -->
+  <g stroke="#dbe6f3" stroke-width="10" fill="none" stroke-linecap="round">
+    <path d="M0 170 H 1600"/><path d="M0 520 H 1600"/><path d="M0 790 H 1600"/>
+    <path d="M260 0 V 900"/><path d="M700 0 V 900"/><path d="M1180 0 V 900"/>
+    <path d="M0 340 C 300 300, 520 420, 820 330 S 1300 260, 1600 360"/>
+  </g>
+
+  <!-- mail routes between offices -->
+  <g fill="none" stroke="#b9d7f3" stroke-width="4" stroke-dasharray="12 14">
+    <path d="M90 120 C 380 40, 560 260, 900 180 S 1380 120, 1540 260"/>
+    <path d="M140 640 C 420 560, 640 760, 980 640 S 1420 560, 1560 720"/>
+  </g>
+  <g fill="#cfe2f6">
+    <circle cx="90" cy="120" r="12"/><circle cx="900" cy="180" r="12"/><circle cx="1540" cy="260" r="12"/>
+    <circle cx="140" cy="640" r="12"/><circle cx="980" cy="640" r="12"/><circle cx="1560" cy="720" r="12"/>
+  </g>
+
+  <!-- envelopes -->
+  <g fill="#ffffff" stroke="#c6dcf2" stroke-width="4" stroke-linejoin="round">
+    <g transform="translate(420 70) rotate(-10)"><rect width="150" height="96" rx="10"/><path d="M0 8 L75 58 L150 8" fill="none"/></g>
+    <g transform="translate(1260 430) rotate(8)"><rect width="170" height="108" rx="10"/><path d="M0 8 L85 64 L170 8" fill="none"/></g>
+    <g transform="translate(560 690) rotate(-6)"><rect width="130" height="84" rx="9"/><path d="M0 7 L65 50 L130 7" fill="none"/></g>
+    <g transform="translate(60 380) rotate(12)"><rect width="120" height="76" rx="8"/><path d="M0 6 L60 44 L120 6" fill="none"/></g>
+  </g>
+
+  <!-- stamps -->
+  <g fill="#fdf1f0" stroke="#f3c6c3" stroke-width="4" stroke-dasharray="7 5">
+    <rect x="1020" y="90" width="80" height="96" rx="6" transform="rotate(10 1060 138)"/>
+    <rect x="300" y="520" width="70" height="84" rx="6" transform="rotate(-8 335 562)"/>
+  </g>
+
+  <!-- pillar box -->
+  <g transform="translate(1470 560)" fill="#fbe9e8" stroke="#f1c2bf" stroke-width="4">
+    <rect x="8" y="36" width="64" height="104" rx="10"/><path d="M4 40 C 4 0, 76 0, 76 40 Z"/>
+    <rect x="20" y="58" width="40" height="7" rx="2"/>
+  </g>
+
+  <!-- parcels -->
+  <g fill="#f5f9ff" stroke="#c6dcf2" stroke-width="4">
+    <g transform="translate(1000 760)"><rect width="110" height="80" rx="6"/><path d="M0 26 H 110 M55 0 V 80" fill="none"/></g>
+    <g transform="translate(860 40)"><rect width="90" height="66" rx="6"/><path d="M0 22 H 90 M45 0 V 66" fill="none"/></g>
+  </g>
+
+  <!-- map pins -->
+  <g fill="#d9e8f8">
+    <path d="M760 300 c -20 -24, -14 -46, 0 -46 s 20 22, 0 46 Z"/>
+    <path d="M1180 600 c -20 -24, -14 -46, 0 -46 s 20 22, 0 46 Z"/>
+    <path d="M330 230 c -20 -24, -14 -46, 0 -46 s 20 22, 0 46 Z"/>
+  </g>
+</svg>

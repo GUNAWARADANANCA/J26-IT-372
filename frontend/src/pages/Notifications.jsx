@@ -23,7 +23,7 @@ export default function Notifications() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Sender messages" breadcrumbs={[{ label: 'Dashboard', to: '/' }, { label: 'Sender messages' }]}
+      <PageHeader title="Sender messages" breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'Sender messages' }]}
         subtitle="Status updates sent to senders by e-mail or SMS. A message is created only after a scan is accepted; retries are limited and duplicates are suppressed." />
       <ErrorBox error={error} />
 

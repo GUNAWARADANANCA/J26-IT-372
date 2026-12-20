@@ -25,7 +25,7 @@ export default function Items() {
   return (
     <div className="space-y-5">
       <PageHeader title="Registered items" subtitle="Find a letter by its tracking ID and open its verified history."
-        breadcrumbs={[{ label: 'Dashboard', to: '/' }, { label: 'Registered items' }]} />
+        breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'Registered items' }]} />
       <ErrorBox error={error} />
       <Card>
         <div className="space-y-4">

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
-import { Navigate, Outlet, Route, Routes, useParams } from 'react-router-dom'
+import { Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { ThemeProvider } from '@mui/material/styles'
 import CssBaseline from '@mui/material/CssBaseline'
 import Box from '@mui/material/Box'
@@ -13,6 +13,7 @@ import Audit from './pages/Audit.jsx'
 import CounterHome from './pages/CounterHome.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import Devices from './pages/Devices.jsx'
+import Home from './pages/Home.jsx'
 import IntakeWizard from './pages/IntakeWizard.jsx'
 import ItemDetail from './pages/ItemDetail.jsx'
 import Items from './pages/Items.jsx'
@@ -56,8 +57,10 @@ const EntitlementPage = lazy(() => import('./entitlements/EntitlementPage'))
 
 function Protected({ children }) {
   const { user, loading } = useAuth()
+  const location = useLocation()
   if (loading) return <div className="grid h-full place-items-center"><Spinner /></div>
-  if (!user) return <Navigate to="/login" replace />
+  // after signing in, the staff member returns to the page they asked for
+  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
   return children
 }
 
@@ -212,8 +215,10 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/track/:trackingId" element={<Track />} />
       <Route path="/items/:trackingId/print" element={<Protected><LabelPrint /></Protected>} />
+      {/* the first page of the system: the four PostAssist components, before any sign-in */}
+      <Route index element={<Home />} />
       <Route element={<Protected><Layout /></Protected>}>
-        <Route index element={<Dashboard />} />
+        <Route path="dashboard" element={<Dashboard />} />
         <Route path="counter" element={<CounterHome />} />
         <Route path="counter/:draftId" element={<IntakeWizard />} />
         <Route path="items" element={<Items />} />
