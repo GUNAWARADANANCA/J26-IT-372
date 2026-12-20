@@ -45,6 +45,7 @@ ROOT = BACKEND.parent
 sys.path.insert(0, str(BACKEND))
 
 PASSWORD = "Check#Workflow1"
+DESK_PASSWORD = "Check#Desk12345"   # the KPI desk's postmaster on this throw-away system
 DEVICE_ID, DEVICE_KEY = "SCALECAM-CHK", "check-device-key-" + secrets.token_hex(6)
 MONGO_PORT = int(os.environ.get("CHECK_MONGODB_PORT", "27019"))
 KDW, MLB, CMX, HOK, JAF = "KDW-PO", "MLB-PO", "COL-CMX", "OF-00628", "JAF-HPO"
@@ -786,17 +787,27 @@ def run_checks(c) -> None:  # noqa: C901 - one linear script, easier to read tha
 
     # ---------------------------------------------------------------- 13 KPI desk
     section("13. KPI desk (teammates' component) - smoke check")
+    desk_h: dict = {}
+
+    def desk_sign_in():
+        r = ok(c.post("/api/auth/login", json={"username": "postmaster", "password": DESK_PASSWORD}))
+        desk_h["X-CSRF-Token"] = r["csrf_token"]
+        me = ok(c.get("/api/auth/me"))   # session cookie, no bearer token
+        assert me["username"] == "postmaster", me
+        return "signed in on the shared /api/auth/login (session cookie + CSRF token)"
+    step("desk", "postmaster signs in to the desk", desk_sign_in)
     step("desk", "list employees", lambda: f"{len(ok(c.get('/api/employee')))} employee(s)")
 
     def employee_cycle():
-        ok(c.post("/api/employee", json={"name": "CHK-EMP-1", "employee_name": "Workflow Check"}), 201)
+        ok(c.post("/api/employee", headers=desk_h, json={"name": "CHK-EMP-1", "employee_name": "Workflow Check"}), (200, 201))
         got = ok(c.get("/api/employee/CHK-EMP-1"))
         assert got["name"] == "CHK-EMP-1"
-        ok(c.delete("/api/employee/CHK-EMP-1"), (200, 204))
+        ok(c.delete("/api/employee/CHK-EMP-1", headers=desk_h), (200, 204))
         return "create, read, delete"
     step("desk", "add, read and delete an employee", employee_cycle)
     step("desk", "field options", lambda: "ok" if ok(c.get("/api/field-options")) is not None else "")
     step("desk", "payroll for a month", lambda: "ok" if ok(c.get("/api/payroll?month=2026-12")) is not None else "")
+    c.cookies.clear()
 
 
 # --------------------------------------------------------------------------- report
@@ -835,6 +846,8 @@ def main() -> int:
         "JWT_SECRET": "check-" + secrets.token_hex(24), "OUTBOX_WORKER_ENABLED": "false", "NOTIFY_EMAIL_ADAPTER": "file",
         "STORAGE_DIR": str(storage), "PUBLIC_BASE_URL": "http://localhost:5173", "ROUTING_NETWORK": "operational",
         "ROUTING_OBJECTIVE": "shortest_distance", "POSTAL_AUTOLOAD": "true", "RESERVE_DESTINATION_REFERENCE": "true",
+        # the KPI desk on its in-memory database, with a known postmaster sign-in (never Atlas)
+        "USE_IN_MEMORY_DB": "1", "KPI_MONGODB_URI": "", "POSTMASTER_USERNAME": "postmaster", "POSTMASTER_PASSWORD": DESK_PASSWORD,
     })
     import logging
     logging.disable(logging.WARNING)

@@ -1,8 +1,8 @@
 # PostAssist LK - whole-workflow check
 
-Run 2026-12-19 16:17 UTC in 53 s on a throw-away local database (the real Atlas database is never used).
+Run 2026-12-20 04:56 UTC in 14 s on a throw-away local database (the real Atlas database is never used).
 
-**113 passed, 0 failed, 0 skipped** out of 113 steps.
+**114 passed, 0 failed, 0 skipped** out of 114 steps.
 
 Run it again with `.\check-workflow.ps1` (or `backend\.venv\Scripts\python backend\tools\workflow_check.py`).
 
@@ -41,7 +41,7 @@ Run it again with `.\check-workflow.ps1` (or `backend\.venv\Scripts\python backe
 | Result | Who | Step | What happened |
 |---|---|---|---|
 | PASS | `counter2` | read capabilities (OCR, models) | OCR available, address model loaded |
-| PASS | `counter2` | start a new letter (draft) | D-C95EC92900 |
+| PASS | `counter2` | start a new letter (draft) | D-382B98E68D |
 | PASS | `counter2` | upload envelope photo and read the address (OCR) | photo stored; OCR read: 'S. Kumar\n12 Hospital Road\nJaffna 40000' |
 | PASS | `counter2` | split typed address into fields (CRF model) | trained parser: city=Jaffna postcode=40000 |
 | PASS | `counter2` | fill sender, recipient and updates | sender, recipient and e-mail updates saved |
@@ -50,9 +50,9 @@ Run it again with `.\check-workflow.ps1` (or `backend\.venv\Scripts\python backe
 | PASS | `counter2` | choose the next office (suggestion: direct) | suggested and chosen: straight to Jaffna |
 | PASS | `counter2` | confirm the checked details | confirmed |
 | PASS | `scale` | IoT scale sends a stable reading (device key) | 18.6 g accepted |
-| PASS | `counter2` | see the live weight | live: {'reading': {'seq': 697079488, 'boot_id': 'check', 'uptime_ms': 1000, 'captured_at': |
+| PASS | `counter2` | see the live weight | live: {'reading': {'seq': 742595172, 'boot_id': 'check', 'uptime_ms': 1000, 'captured_at': |
 | PASS | `counter2` | use the scale weight for this letter | paired |
-| PASS | `counter2` | calculate charge, take payment, register | Rs 130.00 cash; tracking ID PA-DEMO-65Y8FYGQ7HZ (repeat press gives the same letter) |
+| PASS | `counter2` | calculate charge, take payment, register | Rs 130.00 cash; tracking ID PA-DEMO-DYVP55FEQ26 (repeat press gives the same letter) |
 | PASS | `counter2` | build the label | label: QR + barcode, final office Jaffna, next office Jaffna (direct) |
 | PASS | `counter2` | print, reprint with reason, verify label scan | printed; reprint needs a reason; the printed label scans back correctly |
 | PASS | `counter2` | receipt with the sender's tracking link | sender receipt has a private tracking link |
@@ -61,7 +61,7 @@ Run it again with `.\check-workflow.ps1` (or `backend\.venv\Scripts\python backe
 
 | Result | Who | Step | What happened |
 |---|---|---|---|
-| PASS | `counter1` | register a letter to Hokandara (manual weight, next office CMX) | PA-DEMO-VC8VBJXPJ9R: Hokandara resolved, 'Vidyala Junction' kept as a locality; first stop chosen: Central Mail Exchange |
+| PASS | `counter1` | register a letter to Hokandara (manual weight, next office CMX) | PA-DEMO-CP5J1JTXBCS: Hokandara resolved, 'Vidyala Junction' kept as a locality; first stop chosen: Central Mail Exchange |
 | PASS | `counter1` | wrong postcode is caught, reason required, cancel draft | postcode/town conflict detected; choosing needs a reason; draft cancelled |
 
 ## 5. Journey A: Kaduwela -> Central Mail Exchange -> Hokandara -> delivered
@@ -88,7 +88,7 @@ Run it again with `.\check-workflow.ps1` (or `backend\.venv\Scripts\python backe
 | PASS | `postman1` | out for delivery | accepted |
 | PASS | `postman1` | failed delivery without a reason is refused | refused with HTTP 422 |
 | PASS | `postman1` | failed delivery with a reason | accepted |
-| PASS | `pm1` | failed letter is held for collection; early return refused | held for collection until 2026-12-26 (notice N-YGQ7HZ-1); an early return is refused |
+| PASS | `pm1` | failed letter is held for collection; early return refused | held for collection until 2026-12-27 (notice N-5FEQ26-1); an early return is refused |
 | PASS | `pm1` | start an early return to the sender (with the reason) | return started; it goes back to the sender's delivery office (Malabe), worked out from the sender's address |
 | PASS | `hubjaf` | dispatch the return (suggestion: direct to Malabe) | to Malabe Post Office |
 | PASS | `hub2` | receive the returned letter at Malabe | received |
@@ -98,7 +98,7 @@ Run it again with `.\check-workflow.ps1` (or `backend\.venv\Scripts\python backe
 
 | Result | Who | Step | What happened |
 |---|---|---|---|
-| PASS | `counter2` | register a letter for Malabe itself (IoT scale) | PA-DEMO-5NRNES20E79: no next office needed (Malabe delivers it) |
+| PASS | `counter2` | register a letter for Malabe itself (IoT scale) | PA-DEMO-NTPAZ12YSJE: no next office needed (Malabe delivers it) |
 | PASS | `counter2` | dispatch is not needed at the delivery office | refused with HTTP 409 NO_TRANSFER_REQUIRED |
 | PASS | `postman2` | taking it out before hand-over is refused clearly | refused with a clear message: receive it at the delivery office first |
 | PASS | `hub2` | hand over for delivery (Receive) | handed over for delivery (reference HR-0D2S-000003) |
@@ -129,7 +129,7 @@ Run it again with `.\check-workflow.ps1` (or `backend\.venv\Scripts\python backe
 | PASS | `pm2` | resolve the exceptions | 2 exception(s) resolved with a note |
 | PASS | `pm2` | correct the address | new delivery office Athurugiriya; same tracking ID and label; old address kept in history |
 | PASS | `hub2` | send it on to the new delivery office | to Athurugiriya |
-| PASS | `hub2` | closed offices are never suggested | a closed office is not suggested (letter PA-DEMO-STYQ8WQ8BPM unaffected) |
+| PASS | `hub2` | closed offices are never suggested | a closed office is not suggested (letter PA-DEMO-9S4V90NE1E2 unaffected) |
 
 ## 10b. Bags with a dispatch list, and collection at the counter
 
@@ -177,7 +177,7 @@ Run it again with `.\check-workflow.ps1` (or `backend\.venv\Scripts\python backe
 | PASS | `admin` | locality mappings | 2 unresolved |
 | PASS | `admin` | connections and rules | 12 connections, 0 rules |
 | PASS | `pm2` | registered items list | 6 item(s) |
-| PASS | `pmhok` | open one letter's details | PA-DEMO-VC8VBJXPJ9R: delivered, 7 events |
+| PASS | `pmhok` | open one letter's details | PA-DEMO-CP5J1JTXBCS: delivered, 7 events |
 | PASS | `pm2` | sender messages (outbox) | 2 row(s) |
 | PASS | `system` | send queued sender e-mails | 24 e-mail(s) written by the file adapter |
 | PASS | `pm2` | download report intake.csv | 10 row(s) |
@@ -190,7 +190,8 @@ Run it again with `.\check-workflow.ps1` (or `backend\.venv\Scripts\python backe
 
 | Result | Who | Step | What happened |
 |---|---|---|---|
-| PASS | `desk` | list employees | 0 employee(s) |
+| PASS | `desk` | postmaster signs in to the desk | signed in on the shared /api/auth/login (session cookie + CSRF token) |
+| PASS | `desk` | list employees | 7 employee(s) |
 | PASS | `desk` | add, read and delete an employee | create, read, delete |
 | PASS | `desk` | field options | ok |
 | PASS | `desk` | payroll for a month | ok |

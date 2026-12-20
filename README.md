@@ -382,7 +382,7 @@ which is the first step for assigning letters to postmen and for relief assignme
 **Links to the rest of the system:** registered-mail items record the postman who took them out for delivery, and
 postmen scan *out for delivery / delivered* (with the receiver's signature) in the Flutter app (component 1);
 component 2 can read the delivery queue and suggest assignments through `/api/integration/v1`;
-the KPI desk's work-allocation page (component 3, feature branch) plans daily work and cover routes.
+the KPI desk's work-allocation page (component 3) plans daily work and cover routes.
 
 ---
 
@@ -406,7 +406,7 @@ A desk for the postmaster that covers staff, performance, pay and the office's d
 | **Entitlements** | dashboard and pages for leave, holiday pay, overtime, gratuity (5-year minimum), promotions, transfers, family benefits, retirement and loans |
 | **Payroll** | monthly pay from basic salary, late attendance, overtime and contribution rates; EPF and ETF views |
 
-### 7.2 Functions on the feature branch (not yet merged into `main`)
+### 7.2 Functions merged later ([PR #9](https://github.com/GUNAWARADANANCA/J26-IT-372/pull/9), [PR #10](https://github.com/GUNAWARADANANCA/J26-IT-372/pull/10))
 
 | Area | Functions |
 |---|---|
@@ -422,7 +422,7 @@ A desk for the postmaster that covers staff, performance, pay and the office's d
 | **Reporting** | Postal KPI dashboard; six related reporting datasets and an Excel workbook for Power BI; optional Power BI embedding through a service principal (tokens stay on the server) |
 
 Forecasts, coaching and reviews are **monitoring aids only** – they never change pay, warnings or promotions
-without a person's decision. Details: the component's own README on its branch.
+without a person's decision. Details: the component's own README, [README_Intelligent_Ledger_KPI.md](README_Intelligent_Ledger_KPI.md).
 
 ---
 
@@ -491,7 +491,7 @@ the KPI desk uses MUI.
 | Productivity | `/productivity` |
 | Entitlements and payroll | `/entitlements`, `/entitlements/payroll`, `/entitlements/epf`, `/entitlements/etf`, `/entitlements/leave`, `/entitlements/holiday-pay`, `/entitlements/overtime`, `/entitlements/gratuity`, `/entitlements/promotions`, `/entitlements/transfers`, `/entitlements/family-benefits`, `/entitlements/retirement`, `/entitlements/loans` |
 | Settings | `/settings` |
-| Feature branch only | `/kpi-forecasts`, `/forecast-monitoring`, `/kpi-simulator`, `/work-allocation`, `/daily-accounts`, `/postal-kpi-dashboard`, sign-in |
+| KPI desk, merged with PR #9 / #10 | `/kpi-forecasts`, `/forecast-monitoring`, `/kpi-simulator`, `/work-allocation`, `/daily-accounts`, `/postal-kpi-dashboard`, sign-in |
 
 Webcam capture and the door attendance page need `localhost` or HTTPS. Set `VITE_HTTPS=false` in `frontend/.env`
 for plain HTTP.
@@ -551,7 +551,7 @@ worker.
 | `GET/POST/DELETE /api/entitlements/{module}[/{id}]` | entitlement records |
 | `GET /api/productivity/{employee_id}` | next-week KPI estimate |
 
-The feature branch adds `/api/auth/*`, `/api/daily-accounts/*`, `/api/kpi/forecasts*`, `/api/kpi/simulations*`,
+Component 3 also has `/api/auth/*`, `/api/daily-accounts/*`, `/api/kpi/forecasts*`, `/api/kpi/simulations*`,
 `/api/forecast-monitoring`, `/api/productivity/{id}/coach`, `/api/promotion-review`, `/api/allocation`,
 `/api/leave`, `/api/gratuity`, `/api/postal-kpi/dashboard`, `/api/reporting/*` and `/api/powerbi/*`.
 
@@ -566,8 +566,8 @@ The feature branch adds `/api/auth/*`, `/api/daily-accounts/*`, `/api/kpi/foreca
 | 1 | **Handwriting recogniser** (CRNN + CTC, 4.5 M parameters, ONNX) | reads handwritten Sinhala, English and Tamil lines | real Sinhala (SinOCR test) CER **18.1 %** vs Tesseract 91 %; real English (IAM test) CER **9.2 %** vs Tesseract 55 % |
 | 2 | delivery-area classifier (planned) | address text → Ihala Bomiriya / Pahala Bomiriya / Hewagama | dataset ready with grouped train / validation / test splits |
 | 3 | **Weekly KPI model** (`backend/models/weekly_kpi_model.joblib`) | next week's KPI from this week's rates and counts | later weeks of 16 employees (60 test rows): MAE **3.41** vs 3.81 for "same as this week" and 7.93 for the simple baseline; RMSE 4.55 |
-| 3 | Gradient-boosting next-week KPI model (feature branch) | next-week KPI from 26 workload, history and employee features | see the branch's `backend/evaluation/evaluate_next_week_kpi.py` |
-| 3 | GL-code suggestion (feature branch) | GL account for each daily-account transaction | category mapping to the postal chart of accounts with a confidence; low-confidence codes wait for approval |
+| 3 | Gradient-boosting next-week KPI model | next-week KPI from 26 workload, history and employee features | see `backend/evaluation/evaluate_next_week_kpi.py` |
+| 3 | GL-code suggestion | GL account for each daily-account transaction | category mapping to the postal chart of accounts with a confidence; low-confidence codes wait for approval |
 | 4 | Tesseract + fuzzy city matching | city of the recipient address | demonstrated on 8 sample photos |
 
 Training and evaluation for component 1:
@@ -601,7 +601,7 @@ Details: [ml/README.md](ml/README.md) and the reports in `ml/reports/`.
 | 1 | SinOCR handwritten, IAM lines, 454-class Sinhala characters (kept outside the repository) | handwriting recogniser |
 | 1 | templates `envelope_annotation`, `weighing_trials`, `usability_task_log` | field data collection |
 | 2 | `Datasets/kaduwela_postal_dataset_Final.xlsx` – 902 synthetic Kaduwela addresses in 3 delivery areas | delivery-area classification |
-| 3 | research workbook behind the weekly KPI model; synthetic employee-weeks file (30 employees × 52 weeks, feature branch) | KPI models and development data |
+| 3 | research workbook behind the weekly KPI model; synthetic employee-weeks file (30 employees × 52 weeks) | KPI models and development data |
 | 4 | `firmware/test/*.jpeg` – 8 mail photos | city extraction demonstration |
 
 Sources, licences and rebuild steps for component 1: [Datasets/README.md](Datasets/README.md).
@@ -652,7 +652,7 @@ J26-IT-372/
 | Android phone (Android 7.0 / API 24+) or emulator | – | mobile app, door attendance page |
 | Arduino IDE 2 or arduino-cli + ESP32 core 3.x | 3.3.12 | firmware |
 | Ollama + `gemma3:4b` | – | optional LLM normalisation experiment |
-| Power BI workspace + service principal | – | optional desk reporting (feature branch) |
+| Power BI workspace + service principal | – | optional desk reporting |
 
 ### 14.2 Backend (both APIs)
 
@@ -693,7 +693,7 @@ with `-Bridge`.
 | 1 – mobile app | [§5](#5-flutter-staff-mobile-app) |
 | 1 – IoT device | [§4.4](#44-build-and-flash); without hardware: `backend/.venv/Scripts/python backend/tools/device_simulator.py --key "<SEED_DEVICE_KEY>"` |
 | 2 – delivery dataset | open `Datasets/kaduwela_postal_dataset_Final.xlsx`; use `split_group` for train / validation / test |
-| 3 – KPI desk | open `/employee` in the web app; on the feature branch also set `POSTMASTER_USERNAME`, `POSTMASTER_PASSWORD` and `ATTENDANCE_DOOR_SECRET` in `backend/.env` |
+| 3 – KPI desk | open `/employee` in the web app; also set `POSTMASTER_USERNAME`, `POSTMASTER_PASSWORD` and `ATTENDANCE_DOOR_SECRET` in `backend/.env` |
 | 4 – city extraction | [§8](#8-postal-address-city-extraction) |
 
 ### 14.6 Ten-minute registered-mail demonstration
@@ -752,7 +752,7 @@ settings).
 | 1 – backend | `cd backend && .venv/Scripts/python -m pytest -q tests` | 108 tests (postal directory, resolution, next office, handling, bags, integration contract, security; never on Atlas – a throw-away local MongoDB is started); tariff (incl. the official cross-check), office custody check, state machine, tracking-ID check characters, address guard, end-to-end acceptance scenarios T03–T17 (including 1,000 replays of one scan), scale bridge, handwriting pipeline, combined-API route order; end-to-end tests need MongoDB and use a temporary database |
 | 1 – mobile app | `cd mobile_app/flutter_app && flutter analyze && flutter test` | tracking IDs, intake logic, API client, widgets, backend contract tests against an isolated API on port 8001 (its own database, `MONGODB_DB=postassist_mobile_contract_test`) |
 | 1 – firmware | `arduino-cli compile …` ([§4.4](#44-build-and-flash)) and the [IoT integration test flow](Documents/IoT_Integration_Test_Flow.md) | build, device ↔ backend chain on the bench |
-| 3 – KPI desk | `cd backend && .venv/Scripts/python -m pytest -q test_productivity.py` | 4 tests of the weekly KPI forecast; the feature branch adds tests for daily accounts, attendance security, sign-in, entitlements, leave, forecasts, simulator, coach, reporting and Power BI |
+| 3 – KPI desk | `cd backend && .venv/Scripts/python -m pytest -q test_*.py` | the weekly KPI forecast, plus tests for daily accounts, attendance security, sign-in, entitlements, leave, forecasts, simulator, coach, reporting and Power BI |
 | 4 – city extraction | run the notebook on `firmware/test/` | recipient-label text and city per sample photo |
 
 ---
@@ -763,7 +763,7 @@ settings).
 |---|---|---|
 | 1 – Smart Registered Mail Intake and Tracking | `feature/smart_registered_mail_intake_&_tracking` | merged ([PR #5](https://github.com/GUNAWARADANANCA/J26-IT-372/pull/5)) |
 | 2 – Postal Delivery Operations and Relief Assignment | `feature/Postal-Delivery-Operations-and-Relief-Assignment` | dataset merged ([PR #4](https://github.com/GUNAWARADANANCA/J26-IT-372/pull/4)) |
-| 3 – Daily Accounts Reconciliation, Ledger Prediction and Postal KPI Desk | `feature/daily-accounts-reconciliation-ledger-prediction` | KPI desk core merged ([PR #2](https://github.com/GUNAWARADANANCA/J26-IT-372/pull/2)); daily accounts, sign-in, forecasts, simulator, coach, work allocation and reporting still on the branch |
+| 3 – Daily Accounts Reconciliation, Ledger Prediction and Postal KPI Desk | `feature/daily-accounts-reconciliation-ledger-prediction` | merged ([PR #2](https://github.com/GUNAWARADANANCA/J26-IT-372/pull/2), [PR #9](https://github.com/GUNAWARADANANCA/J26-IT-372/pull/9), [PR #10](https://github.com/GUNAWARADANANCA/J26-IT-372/pull/10)) |
 | 4 – Postal Address City Extraction | `feature/firmware` | merged ([PR #3](https://github.com/GUNAWARADANANCA/J26-IT-372/pull/3)) |
 
 ---

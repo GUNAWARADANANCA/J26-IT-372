@@ -126,6 +126,11 @@ os.environ.update({
     "ROUTING_OBJECTIVE": "shortest_distance",
     "RESERVE_DESTINATION_REFERENCE": "true",
     "POSTAL_AUTOLOAD": "true",
+    # the KPI desk (backend/db.py) runs on its in-memory database in tests, with a known postmaster sign-in
+    "USE_IN_MEMORY_DB": "1",
+    "KPI_MONGODB_URI": "",
+    "POSTMASTER_USERNAME": "postmaster",
+    "POSTMASTER_PASSWORD": "Desk#Password1",
 })
 
 DEVICE_HEADERS = {"X-Device-Id": "SCALECAM-T1", "X-Device-Key": "test-device-key-123"}

@@ -20,7 +20,11 @@ httpx==0.28.1
 
 # --- Postal KPI desk (main.py / routes.py: employees, daily KPI, attendance, payroll, productivity)
 python-dotenv
+# db.py's in-memory database (USE_IN_MEMORY_DB=1, the default) and its fallback when MongoDB is unreachable
+mongomock
 openpyxl
+# daily_accounts.py reads old .xls daily-account sheets
+xlrd
 pandas==3.0.6
 # the KPI forecast model (models/weekly_kpi_model.joblib) was saved with scikit-learn 1.6.1;
 # 1.6.1 has no wheels for Python 3.14, so newer versions are allowed there
