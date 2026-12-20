@@ -58,20 +58,28 @@ bash ml/run_all.sh        # downloads → reference data → corpus → CRF → 
 * `build_cache.py` → `train.py` → `evaluate.py` → `backend/models/htr.onnx` + `.meta.json`, report in
   `reports/htr/REPORT.md`.
 
+### 4. Next-office suggestion – `next_office/`
+
+Suggests where a letter goes next (default: straight to the delivery office). A frequency classifier with back-off
+(final office → mail-closing division → district), trained on staff dispatch decisions; the live API also learns
+after every dispatch. `train_next_office.py` evaluates it on the dispatch history (time split, top-1/top-3 vs the
+"always direct" baseline) and `--apply` rebuilds the live counts. Run it with the backend venv:
+`backend/.venv/Scripts/python ml/next_office/train_next_office.py`. Report: `reports/next_office/`.
+No results yet: no dispatches have been recorded (no synthetic data is used).
+
 ## Evaluation scripts – `evaluation/`
 | Script | Objective | Input |
 |---|---|---|
 | `ocr_benchmark.py` | SO1 – B1 vs P1 vs P1+HW (handwriting model allowed to answer): CER, required-field exact match before correction, unsupported digit changes, time; by script × style | any folder with `annotations.jsonl` (synthetic or your real envelopes); needs Tesseract |
 | `weighing_analysis.py` | SO2 – MAE, bias, repeatability, linear fit, expanded uncertainty U (k=2) | trials CSV from the IoT page |
-| `location_policy_simulation.py` | SO3 – false acceptance / unnecessary review of L0, L1, L2 | none (Monte Carlo on the backend's policy code) |
 
-Offline-sync and messaging reliability (SO4) are tested in `backend/tests/test_workflow.py`.
+Office-level custody evidence (SO3) is tested in `backend/tests/test_workflow.py`, `test_postal_routing.py` and the
+whole-workflow check (`check-workflow.ps1`). Offline-sync and messaging reliability (SO4) are tested in `backend/tests/test_workflow.py`.
 
 ## Results (held-out test sets)
 See the generated reports – they are rewritten on every run:
 * [reports/address_parser/REPORT.md](reports/address_parser/REPORT.md)
 * [reports/script_id/REPORT.md](reports/script_id/REPORT.md) and `confusion_matrix.png`
-* [reports/location_policy/REPORT.md](reports/location_policy/REPORT.md)
 * [reports/htr/REPORT.md](reports/htr/REPORT.md) – handwriting model vs Tesseract on held-out handwriting
 
 **Honest reading of the numbers:** most Sinhala/Tamil training and test text is synthetic (built from public
@@ -87,7 +95,7 @@ ml/
 ├── script_id/         render_dataset.py, train.py
 ├── htr/               build_cache.py, data.py, sinhala_glyphs.py, train.py, evaluate.py
 ├── synthetic_envelopes/ generate.py
-├── evaluation/        ocr_benchmark.py, weighing_analysis.py, location_policy_simulation.py
+├── evaluation/        ocr_benchmark.py, weighing_analysis.py
 ├── reports/           generated metrics and reports
 ├── requirements.txt
 └── run_all.sh
