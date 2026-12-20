@@ -12,6 +12,8 @@ python-crfsuite==0.9.12
 pytesseract==0.3.13
 python-barcode==0.16.1
 qrcode==8.2
+# postal directory import tool only (tools/import_postal_directory.py reads the Sri Lanka Post PDFs)
+pdfplumber==0.11.11
 # tests
 pytest==9.1.1
 httpx==0.28.1

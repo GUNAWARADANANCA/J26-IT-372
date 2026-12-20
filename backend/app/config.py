@@ -80,12 +80,28 @@ class Settings:
     seed_device_id: str
     seed_device_key: str
 
-    # Local development: start this computer's MongoDB when the API starts and finds none.
-    mongodb_autostart: bool = True
-    mongod_path: Path = Path.home() / "PostAssist" / "mongodb" / "bin" / "mongod.exe"
-    mongod_dbpath: Path = Path.home() / "PostAssist" / "mongo-data"
+    # Postal directory, routing and office handling
+    routing_network: str = "operational"          # operational | simulation (demonstration links)
+    routing_objective: str = "shortest_distance"  # shortest_distance | fewest_transfers
+    routing_distance_fallback: bool = True         # no distances recorded -> fewest transfers, labelled as such
+    failed_delivery_hold_days: int = 7             # days a letter waits for collection after a failed delivery (confirm with SL Post)
+    login_max_failures: int = 5                    # wrong passwords in a row before the account is locked for a while
+    login_lock_minutes: int = 15
+    reserve_destination_reference: bool = True    # reserve (EXPECTED) a destination handling reference at registration
+    handling_ref_prefix: str = "HR"
+    postal_autoload: bool = True                  # load the sourced office directory at start-up if missing
 
     extras: dict = field(default_factory=dict)
+
+
+def database_name(uri: str) -> str:
+    """MONGODB_DB, else the database named in the connection string (".../<database>"), else the old default."""
+    explicit = os.environ.get("MONGODB_DB", "").strip()
+    if explicit:
+        return explicit
+    hosts_and_path = uri.split("://", 1)[-1].split("@", 1)[-1]
+    path = hosts_and_path.split("/", 1)[1] if "/" in hosts_and_path else ""
+    return path.split("?", 1)[0].strip() or "postassist_registered_mail"
 
 
 @lru_cache(maxsize=1)
@@ -99,7 +115,7 @@ def get_settings() -> Settings:
     storage.mkdir(parents=True, exist_ok=True)
     return Settings(
         mongodb_uri=os.environ.get("MONGODB_URI", "mongodb://127.0.0.1:27017"),
-        mongodb_db=os.environ.get("MONGODB_DB", "postassist_registered_mail"),
+        mongodb_db=database_name(os.environ.get("MONGODB_URI", "mongodb://127.0.0.1:27017")),
         jwt_secret=secret,
         jwt_expire_minutes=int(os.environ.get("JWT_EXPIRE_MINUTES", 720)),
         cors_origins=_list("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"),
@@ -131,7 +147,13 @@ def get_settings() -> Settings:
         demo_password=os.environ.get("DEMO_PASSWORD", "PostAssist#2026"),
         seed_device_id=os.environ.get("SEED_DEVICE_ID", "SCALECAM-01"),
         seed_device_key=os.environ.get("SEED_DEVICE_KEY", ""),
-        mongodb_autostart=_bool("MONGODB_AUTOSTART", True),
-        mongod_path=Path(os.environ.get("MONGOD_PATH", Path.home() / "PostAssist" / "mongodb" / "bin" / "mongod.exe")),
-        mongod_dbpath=Path(os.environ.get("MONGOD_DBPATH", Path.home() / "PostAssist" / "mongo-data")),
+        routing_network=os.environ.get("ROUTING_NETWORK", "operational").lower(),
+        routing_objective=os.environ.get("ROUTING_OBJECTIVE", "shortest_distance").lower(),
+        routing_distance_fallback=_bool("ROUTING_DISTANCE_FALLBACK", True),
+        failed_delivery_hold_days=int(os.environ.get("FAILED_DELIVERY_HOLD_DAYS", "7")),
+        login_max_failures=int(os.environ.get("LOGIN_MAX_FAILURES", "5")),
+        login_lock_minutes=int(os.environ.get("LOGIN_LOCK_MINUTES", "15")),
+        reserve_destination_reference=_bool("RESERVE_DESTINATION_REFERENCE", True),
+        handling_ref_prefix=os.environ.get("HANDLING_REF_PREFIX", "HR").upper(),
+        postal_autoload=_bool("POSTAL_AUTOLOAD", True),
     )

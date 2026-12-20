@@ -1,0 +1,20 @@
+{
+  "_readme": "SIMULATION DATA for demonstrations and tests of the routing workflow. These links are NOT verified Sri Lanka Post operations: no published source says that Kaduwela sends registered mail to the Central Mail Exchange or that the exchange sends it to Hokandara. Distances are unknown (null) and must not be invented. Operational routing never uses this file; set ROUTING_NETWORK=simulation to demonstrate with it. Every route built from it is labelled 'network: simulation'.",
+  "dataset": "simulation",
+  "version": "sim-2026-12-19",
+  "connections": [
+    {"_id": "SIM-KDW-CMX", "from_office_id": "KDW-PO", "to_office_id": "COL-CMX"},
+    {"_id": "SIM-CMX-KDW", "from_office_id": "COL-CMX", "to_office_id": "KDW-PO"},
+    {"_id": "SIM-CMX-HOK", "from_office_id": "COL-CMX", "to_office_id": "OF-00628"},
+    {"_id": "SIM-HOK-CMX", "from_office_id": "OF-00628", "to_office_id": "COL-CMX"},
+    {"_id": "SIM-MLB-CMX", "from_office_id": "MLB-PO", "to_office_id": "COL-CMX"},
+    {"_id": "SIM-CMX-MLB", "from_office_id": "COL-CMX", "to_office_id": "MLB-PO"},
+    {"_id": "SIM-GPO-CMX", "from_office_id": "COL-GPO", "to_office_id": "COL-CMX"},
+    {"_id": "SIM-CMX-GPO", "from_office_id": "COL-CMX", "to_office_id": "COL-GPO"},
+    {"_id": "SIM-CMX-KDY", "from_office_id": "COL-CMX", "to_office_id": "KDY-PC"},
+    {"_id": "SIM-KDY-CMX", "from_office_id": "KDY-PC", "to_office_id": "COL-CMX"},
+    {"_id": "SIM-CMX-JAF", "from_office_id": "COL-CMX", "to_office_id": "JAF-HPO"},
+    {"_id": "SIM-JAF-CMX", "from_office_id": "JAF-HPO", "to_office_id": "COL-CMX"}
+  ],
+  "rules": []
+}

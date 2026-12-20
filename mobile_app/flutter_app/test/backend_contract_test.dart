@@ -79,17 +79,6 @@ Map<String, dynamic> scanEvent(String id, String status, {Map<String, dynamic>? 
       'device_id': 'contract-test',
       'client_version': 'pa-mobile-test',
       'offline': false,
-      // Malabe Post Office trial reference point (backend/app/seed.py), 8 m accuracy
-      'location': {
-        'latitude': 6.91470,
-        'longitude': 79.97290,
-        'accuracy_m': 8.0,
-        'altitude_m': 10.0,
-        'fix_age_s': 1.0,
-        'mock': false,
-        'permission': 'granted',
-        'provider': 'contract-test',
-      },
       'reason': reason,
       'exception_reason': '',
       'notes': '',

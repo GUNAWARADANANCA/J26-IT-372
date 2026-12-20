@@ -1,5 +1,5 @@
-// Postmaster review (FR16): scans held because of location, mock location,
-// clock or missing acknowledgement are approved or rejected with a reason.
+// Postmaster review (FR16): scans held because the recording office did not match the letter's custody,
+// a wrong phone clock or a missing acknowledgement are approved or rejected with a reason.
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -115,8 +115,7 @@ class _EventCard extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final e = (row['event'] as Map?) ?? const {};
-    final a = (e['assessment'] as Map?) ?? const {};
-    final loc = (e['location'] as Map?) ?? const {};
+    final a = e['assessment'] as Map?;
     final ack = e['acknowledgement'] as Map?;
     return SectionCard(
       child: Column(
@@ -136,14 +135,11 @@ class _EventCard extends StatelessWidget {
           Text(formatDateTime(e['captured_at'], locale), style: t.bodySmall),
           const SizedBox(height: 8),
           Wrap(spacing: 6, runSpacing: 6, children: [
-            StatusTag(locationLabel(l, a['result'] as String?), tone: locationTone(a['result'] as String?)),
-            if (loc['mock'] == true) StatusTag(l.mockLocation, tone: Tone.error),
+            StatusTag(officeCheckLabel(l, a), tone: officeCheckTone(a)),
             if (e['offline'] == true) StatusTag(l.offlineScan, tone: Tone.neutral),
           ]),
           const SizedBox(height: 8),
           for (final r in (e['decision_reasons'] as List? ?? const []).cast<Map>()) Text('• ${r['message']}'),
-          if (loc['accuracy_m'] != null) Text(l.locationAccuracy((loc['accuracy_m'] as num).round()), style: t.bodySmall),
-          if (a['distance_m'] != null) Text(l.distanceFromZone((a['distance_m'] as num).round()), style: t.bodySmall),
           if (ack != null)
             Text(l.ackLine(ackTypeLabel(l, ack['type'] as String?), '${ack['recipient_name'] ?? ''}'), style: t.bodySmall),
           if ('${e['exception_reason'] ?? ''}'.isNotEmpty) Text('${l.exceptionReason}: ${e['exception_reason']}'),

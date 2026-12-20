@@ -143,8 +143,6 @@
   "taskAuditHint": "Who did what, and when",
   "taskDevices": "Scale and camera",
   "taskDevicesHint": "IoT scale status, tare, calibrate",
-  "taskOffices": "Offices and zones",
-  "taskOfficesHint": "Reference points for location checks",
   "taskTrack": "Track a letter",
   "taskTrackHint": "The sender's view of an item",
   "stAccepted": "Accepted at counter",
@@ -168,14 +166,6 @@
   "decRejectedAfterReview": "Rejected after review",
   "decDuplicate": "Already recorded",
   "decPending": "Waiting to upload",
-  "locConsistent": "Location matches",
-  "locUncertain": "Location uncertain",
-  "locMismatch": "Location mismatch",
-  "locUnlocated": "No location sent",
-  "locNotAssessed": "Location not checked",
-  "locDenied": "Location permission was refused – the scan was saved without location",
-  "locTimeout": "No location fix in time – the scan was saved without location",
-  "locUnavailable": "Location is switched off or unavailable",
   "obQueued": "Queued",
   "obRetry": "Waiting to retry",
   "obSending": "Sending",
@@ -206,7 +196,7 @@
   "offlineModeBody": "Item details could not be loaded. You can still record the scan; the server checks it when it uploads.",
   "destinationOffice": "Destination office",
   "destinationTown": "Destination town",
-  "assignedPostman": "Assigned postman",
+  "assignedPostman": "Postman who took it out",
   "deliverTo": "Deliver to",
   "nothingToRecordTitle": "Nothing to record",
   "nothingToRecordBody": "You cannot record a new status for this item now.",
@@ -220,33 +210,26 @@
   "reasonRefused": "Recipient refused",
   "reasonUnsafe": "Unsafe access",
   "otherReason": "Reason in your own words",
-  "ackTitle": "Delivery acknowledgement",
-  "ackHint": "Required for a delivered letter: how did the recipient acknowledge it?",
+  "ackTitle": "Receiver's signature",
+  "ackHint": "Required for every delivered letter: the person who receives it signs on this screen.",
   "ackSignature": "Signature",
   "ackNameOnly": "Name only",
   "ackSheet": "Delivery sheet",
   "receivedBy": "Received by (name)",
   "relationship": "Relationship to the addressee",
   "relationshipHint": "For example: self, spouse, security officer",
-  "sheetNumber": "Delivery sheet / page number",
   "signature": "Recipient's signature",
   "signatureHint": "Ask the recipient to sign inside the box.",
   "signatureArea": "Signature area. Draw the signature with one finger.",
   "signHere": "Sign here with a finger",
   "clearSignature": "Clear signature",
-  "noAckPossible": "No acknowledgement possible",
-  "noAckPossibleHint": "Describe the approved exception. The scan will be held for the postmaster.",
   "exceptionReason": "Exception reason",
   "notes": "Notes",
-  "locationNotice": "Your location is read once, when you press Save. The postmaster sees it as evidence quality – it is not proof of delivery.",
   "saveScan": "Save scan",
-  "readingLocation": "Reading location…",
   "errChooseStatus": "Choose the new status",
   "errReasonRequired": "Choose or type a reason",
-  "errExceptionTooShort": "Describe the exception in at least 5 characters",
   "errRecipientNameRequired": "Enter the name of the person who received the letter",
   "errSignatureRequired": "Ask the recipient to sign",
-  "errSheetRequired": "Enter the delivery sheet or page number",
   "outcomeAcceptedTitle": "Accepted",
   "outcomeAcceptedBody": "The server accepted the scan and updated the status.",
   "outcomeDuplicateTitle": "Already recorded",
@@ -258,19 +241,6 @@
   "outcomePendingTitle": "Saved on this phone",
   "outcomePendingBody": "It will upload automatically when the network returns.",
   "statusRecorded": "Status recorded",
-  "locationEvidence": "Location evidence",
-  "locationQuality": "± {metres} m, {seconds} s old",
-  "@locationQuality": {
-    "placeholders": {
-      "metres": {
-        "type": "int"
-      },
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "mockLocationWarning": "The phone reported a simulated (mock) location. The scan will be held for review.",
   "scanNext": "Scan next letter",
   "scanAnother": "Scan another letter",
   "itemNotFoundTitle": "Item not found",
@@ -753,16 +723,6 @@
   "copyId": "Copy tracking ID",
   "idCopied": "Tracking ID copied",
   "recordAScan": "Record a scan",
-  "assignPostman": "Assign postman",
-  "assignedTo": "Assigned to {user}",
-  "@assignedTo": {
-    "placeholders": {
-      "user": {
-        "type": "String"
-      }
-    }
-  },
-  "noPostmenAtOffice": "There is no active postman at the destination office.",
   "details": "Details",
   "byWorker": "By {worker} ({role})",
   "@byWorker": {
@@ -772,22 +732,6 @@
       },
       "role": {
         "type": "String"
-      }
-    }
-  },
-  "locationAccuracy": "Location accuracy ± {metres} m",
-  "@locationAccuracy": {
-    "placeholders": {
-      "metres": {
-        "type": "int"
-      }
-    }
-  },
-  "distanceFromZone": "{metres} m from the reference area",
-  "@distanceFromZone": {
-    "placeholders": {
-      "metres": {
-        "type": "int"
       }
     }
   },
@@ -839,7 +783,7 @@
     }
   },
   "heldIntro": "These scans did not change the status. Check the reasons, then approve or reject each one.",
-  "flaggedIntro": "Accepted scans marked for attention in the last 14 days (for example an uncertain location). No action is needed.",
+  "flaggedIntro": "Accepted scans marked for attention in the last 14 days. No action is needed.",
   "noHeldScans": "No scans waiting for review",
   "noFlaggedScans": "No flagged scans",
   "requestedStatus": "Requested: {status}",
@@ -850,7 +794,6 @@
       }
     }
   },
-  "mockLocation": "Simulated location",
   "offlineScan": "Saved offline",
   "approve": "Approve",
   "reject": "Reject",
@@ -928,35 +871,6 @@
   "wpEmpty": "Nothing on the platform.",
   "wpUnstable": "Reading not stable yet – wait for the letter to settle.",
   "wpNegative": "Negative weight – empty the platform and tare.",
-  "officesIntro": "Each office's reference point and radius are used to check where scans were made.",
-  "referencePoint": "Reference point",
-  "zoneRadius": "Office zone radius (m)",
-  "serviceRadius": "Delivery area radius",
-  "provenance": "Provenance (how the point was measured)",
-  "provenanceHint": "Required. It is stored with the point and logged.",
-  "provenanceDefault": "Measured on site {date} with phone GPS, accuracy ± {metres} m",
-  "@provenanceDefault": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "metres": {
-        "type": "int"
-      }
-    }
-  },
-  "useMyLocation": "Use my location as the reference point",
-  "setReferencePoint": "Set reference point",
-  "setReferencePointBody": "Stand at the entrance of {office}. This position becomes the office's reference point:",
-  "@setReferencePointBody": {
-    "placeholders": {
-      "office": {
-        "type": "String"
-      }
-    }
-  },
-  "poorAccuracy": "The location is not precise. Move outside or near a window and try again.",
-  "officeUpdated": "Office reference point saved",
   "registeredItems": "Registered items",
   "waitingReview": "Waiting for review",
   "openDrafts": "Open drafts",
@@ -1001,7 +915,7 @@
   "prototypeTitle": "Research prototype",
   "prototypeBody": "This is a SLIIT research prototype (project J26-IT-372), not an official Sri Lanka Post service. Do not use it with real customer mail unless the trial is approved.",
   "aboutTitle": "About this app",
-  "aboutBody": "PostAssist LK helps postal staff accept, label and track domestic registered letters. Counter officers register letters with assisted address reading and an IoT scale; postmen and hub officers record each handover with the phone's location; postmasters review exceptions and sender messages.",
+  "aboutBody": "PostAssist LK helps postal staff accept, label and track domestic registered letters. Counter officers register letters with assisted address reading and an IoT scale; each office records when a letter arrives and leaves; postmen record the delivery with the recipient's acknowledgement; postmasters review exceptions and sender messages.",
   "version": "Version {version}",
   "@version": {
     "placeholders": {
@@ -1012,7 +926,7 @@
   },
   "privacyTitle": "Privacy notice",
   "privacyIntro": "What this app collects and why:",
-  "privacyLocation": "Location: read once when you save a scan, with its accuracy, age and whether it is simulated. It is never tracked in the background.",
+  "privacyLocation": "Location: the app does not read or store your phone's location. Each scan is recorded for the office of your account.",
   "privacyCamera": "Camera: used only to scan labels and to photograph envelopes at the counter. Photos are sent to the PostAssist server, not stored in the phone's gallery.",
   "privacyStorage": "On this phone: your sign-in token (encrypted storage) and your scans until they are uploaded, then for 14 days.",
   "privacyServer": "Data is sent only to the PostAssist server address entered at sign-in.",
@@ -1025,5 +939,83 @@
   "a11yTargets": "Buttons and controls are at least 48 × 48 dp.",
   "a11yScreenReader": "Works with TalkBack and VoiceOver: fields, buttons and progress are labelled.",
   "standardsTitle": "Design standards",
-  "standardsBody": "The interface follows the principles of the Sri Lanka Digital Design System (SLDDS, Ministry of Digital Economy, 2026 draft for public consultation): plain language, the three official languages, mobile-first layouts, consistent components and WCAG 2.2 AA accessibility. It has not been formally assessed or approved by a government body."
+  "standardsBody": "The interface follows the principles of the Sri Lanka Digital Design System (SLDDS, Ministry of Digital Economy, 2026 draft for public consultation): plain language, the three official languages, mobile-first layouts, consistent components and WCAG 2.2 AA accessibility. It has not been formally assessed or approved by a government body.",
+  "officeConsistent": "Office matches",
+  "officeMismatch": "Different office – held for review",
+  "officeNotChecked": "Office not checked",
+  "scanOfficeNotice": "This scan is recorded for {office}. The app does not use your phone's location.",
+  "@scanOfficeNotice": {
+    "placeholders": {
+      "office": {
+        "type": "String"
+      }
+    }
+  },
+  "recordedAtOffice": "Recorded at {office}",
+  "@recordedAtOffice": {
+    "placeholders": {
+      "office": {
+        "type": "String"
+      }
+    }
+  },
+  "handlingRef": "Handling reference",
+  "taskHandling": "Receive & dispatch",
+  "taskHandlingHint": "Scan letters arriving at or leaving your office",
+  "modeReceive": "Receive",
+  "modeDispatch": "Dispatch",
+  "receiveHint": "The letter arrived at your office",
+  "dispatchHint": "The letter leaves for the next office",
+  "handlingScan": "Scan the letter's label",
+  "receivedHere": "Received at your office",
+  "alreadyHere": "Your office already has this letter",
+  "dispatchedTo": "Sent to {office}",
+  "@dispatchedTo": {
+    "placeholders": {
+      "office": {
+        "type": "String"
+      }
+    }
+  },
+  "suggestedNext": "Suggested next office",
+  "sendHere": "Send to this office",
+  "directToDelivery": "direct to the delivery office",
+  "deliverFromHere": "Your office delivers this letter – hand it over for delivery.",
+  "handOver": "Hand over for delivery",
+  "notHeldHere": "Your office has not received this letter. Use Receive first.",
+  "nextOfficeLine": "Next: {office}",
+  "@nextOfficeLine": {
+    "placeholders": {
+      "office": {
+        "type": "String"
+      }
+    }
+  },
+  "onTheWayTo": "On the way to {office}",
+  "@onTheWayTo": {
+    "placeholders": {
+      "office": {
+        "type": "String"
+      }
+    }
+  },
+  "journeyTitle": "Journey through the post offices",
+  "receivedAtTime": "Received {time}",
+  "@receivedAtTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "leftAtTime": "Left {time}",
+  "@leftAtTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "hereNow": "Here now",
+  "needsNetwork": "Receive and dispatch need a connection to the server."
 }

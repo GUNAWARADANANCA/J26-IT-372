@@ -3,36 +3,38 @@
 // a blue/grey palette on a 50-900 scale with a separate status set,
 // accessibility by default (WCAG 2.2 AA contrast, 48 dp touch targets, text +
 // colour - never colour alone), plain language and Sinhala/Tamil/English.
-// The navy scale is the same as the counter web app (frontend/src/index.css).
+// Colours follow the PostAssist LK palette shared with the web app and the KPI desk
+// (frontend/src/index.css, frontend/src/admin/theme.js): blue #1677D2, navy #0B1F3A,
+// red accent #E53935, page #F3F6FB, borders #E2E8F0.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 class GovColors {
-  // Primary (navy) scale
-  static const navy950 = Color(0xFF011A34);
-  static const navy900 = Color(0xFF02264A);
-  static const navy800 = Color(0xFF033160);
-  static const navy700 = Color(0xFF063C77);
-  static const navy600 = Color(0xFF0B4C93);
-  static const navy500 = Color(0xFF1D5FA8);
-  static const navy300 = Color(0xFF9DB9DA);
-  static const navy200 = Color(0xFFC6D6EA);
-  static const navy100 = Color(0xFFE3ECF6);
-  static const navy50 = Color(0xFFF1F5FA);
+  // Primary scale: shared blue #1677D2 (600) to shared navy #0B1F3A (900)
+  static const navy950 = Color(0xFF07152A);
+  static const navy900 = Color(0xFF0B1F3A);
+  static const navy800 = Color(0xFF0F4F8F);
+  static const navy700 = Color(0xFF1265B5);
+  static const navy600 = Color(0xFF1677D2);
+  static const navy500 = Color(0xFF2A86DA);
+  static const navy300 = Color(0xFF8DBDEA);
+  static const navy200 = Color(0xFFB9D7F3);
+  static const navy100 = Color(0xFFDCEBF9);
+  static const navy50 = Color(0xFFEEF5FC);
 
   // Neutral (grey) scale
-  static const grey900 = Color(0xFF1B2430);
-  static const grey700 = Color(0xFF3E4C59);
+  static const grey900 = Color(0xFF0B1F3A);
+  static const grey700 = Color(0xFF475569);
   static const grey600 = Color(0xFF52606D);
   static const grey500 = Color(0xFF6B7785);
   static const grey300 = Color(0xFFC3CBD5);
-  static const line = Color(0xFFD8E0EA);
+  static const line = Color(0xFFE2E8F0);
   static const grey100 = Color(0xFFF0F3F7);
   static const page = Color(0xFFF3F6FB);
   static const white = Color(0xFFFFFFFF);
 
-  // Accent: active navigation marker and keyboard focus ring (as on the web app)
-  static const accent = Color(0xFFF5B819);
+  // Accent: active navigation marker (red, as on the web app and the KPI desk)
+  static const accent = Color(0xFFE53935);
 
   /// Header gradient (navy to a brighter blue) used on the sign-in and home heroes and app bars.
   static const heroGradient = LinearGradient(
@@ -68,7 +70,7 @@ class Hue {
   final Color fg;
   final Color tint;
 
-  static const blue = Hue(Color(0xFF1D5FA8), Color(0xFFE3EEFB));
+  static const blue = Hue(Color(0xFF1265B5), Color(0xFFE3EEFB));
   static const teal = Hue(Color(0xFF0F6B63), Color(0xFFDDF3F0));
   static const orange = Hue(Color(0xFFA84A06), Color(0xFFFFEEDB));
   static const purple = Hue(Color(0xFF6531C9), Color(0xFFEFE8FC));
@@ -126,7 +128,7 @@ class GovTheme {
       secondaryContainer: GovColors.navy50,
       onSecondaryContainer: GovColors.navy900,
       tertiary: GovColors.accent,
-      onTertiary: GovColors.grey900,
+      onTertiary: GovColors.white,
       error: GovColors.error,
       onError: GovColors.white,
       errorContainer: GovColors.errorTint,
@@ -170,7 +172,7 @@ class GovTheme {
       fontFamilyFallback: const ['Noto Sans Sinhala', 'Noto Sans Tamil', 'Iskoola Pota', 'Latha', 'Nirmala UI'],
       materialTapTargetSize: MaterialTapTargetSize.padded,
       visualDensity: VisualDensity.standard,
-      focusColor: GovColors.accent.withValues(alpha: 0.35),
+      focusColor: GovColors.navy600.withValues(alpha: 0.35),
       appBarTheme: const AppBarTheme(
         backgroundColor: GovColors.navy900,
         foregroundColor: GovColors.white,

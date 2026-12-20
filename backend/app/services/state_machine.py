@@ -1,7 +1,7 @@
 """Registered-letter state model (proposal section 4.5, figure 6).
 
-Mail status, location assessment and event decision are kept as three separate
-dimensions, so a poor GPS fix is never mistaken for a transport state.
+Mail status, the office check and the event decision are kept as three separate dimensions, so an office
+mismatch is reviewed instead of being mistaken for a transport state. Tracking is at post-office level (no GPS).
 """
 from __future__ import annotations
 

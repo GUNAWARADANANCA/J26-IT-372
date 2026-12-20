@@ -1,5 +1,5 @@
 // Plain-language, translated names for the codes the API returns
-// (mail status, scan decision, location result, message state, roles...).
+// (mail status, scan decision, office check, message state, roles...).
 // Unknown codes fall back to the code itself with underscores removed.
 import 'package:flutter/material.dart';
 
@@ -84,20 +84,16 @@ Tone decisionTone(String? code) => switch (code) {
       _ => Tone.neutral,
     };
 
-String locationLabel(AppLocalizations l, String? code) => switch (code) {
-      'consistent' => l.locConsistent,
-      'uncertain' => l.locUncertain,
-      'mismatch' => l.locMismatch,
-      'unlocated' => l.locUnlocated,
-      'not_assessed' => l.locNotAssessed,
-      null => '—',
-      _ => _plain(code),
+/// Office-level evidence of a scan: did the scanning office match the letter's custody? (No GPS is used.)
+String officeCheckLabel(AppLocalizations l, Map? check) => switch (check?['method'] == 'office' ? check!['result'] : null) {
+      'consistent' => l.officeConsistent,
+      'mismatch' => l.officeMismatch,
+      _ => l.officeNotChecked,
     };
 
-Tone locationTone(String? code) => switch (code) {
+Tone officeCheckTone(Map? check) => switch (check?['method'] == 'office' ? check!['result'] : null) {
       'consistent' => Tone.success,
-      'uncertain' => Tone.warning,
-      'mismatch' => Tone.error,
+      'mismatch' => Tone.warning,
       _ => Tone.neutral,
     };
 

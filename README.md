@@ -41,7 +41,7 @@ scikit-learn and PyTorch → ONNX models · Tesseract OCR · Power BI (optional 
 
 | # | Component | What it does | Main code |
 |---|---|---|---|
-| 1 | **Smart Registered Mail Intake and Tracking** – Senarathna W.L.S.K (IT23324138) | counter acceptance of registered letters with trilingual assisted address reading and an IoT scale and camera, versioned tariff, barcode/QR labels, location-aware tracking scans with offline sync, review, sender notifications, public tracking | `backend/app/`, `frontend/src/pages/`, `frontend/src/components/`, `mobile_app/flutter_app/`, `iot/`, `ml/` |
+| 1 | **Smart Registered Mail Intake and Tracking** – Senarathna W.L.S.K (IT23324138) | counter acceptance of registered letters with trilingual assisted address reading and an IoT scale and camera, versioned tariff, barcode/QR labels, office-level tracking (receive & dispatch, handling references, next office) with offline sync, review, sender notifications, public tracking | `backend/app/`, `frontend/src/pages/`, `frontend/src/components/`, `mobile_app/flutter_app/`, `iot/`, `ml/` |
 | 2 | **Postal Delivery Operations and Relief Assignment** | helps postmen with delivery assignments, delivery locations, routes and delivery progress; starts from a labelled delivery-area dataset for the Kaduwela area | `Datasets/kaduwela_postal_dataset_Final.xlsx` |
 | 3 | **Daily Accounts Reconciliation, Ledger Prediction and Postal KPI Desk** | employee records, daily KPI log, attendance with location and door codes, productivity and next-week KPI forecasts, entitlements and payroll (EPF/ETF), daily-accounts import, cash reconciliation and GL-code suggestions, Power BI reporting | `backend/main.py`, `backend/routes.py`, `backend/attendance.py`, `backend/payroll.py`, `backend/productivity.py`, `frontend/src/admin/`, `frontend/src/attendance/`, `frontend/src/entitlements/` |
 | 4 | **Postal Address City Extraction** | crops the recipient label from a mail photo, reads it with Tesseract in four orientations and picks the most likely city by pattern and fuzzy matching | `firmware/address_extraction.ipynb` |
@@ -71,15 +71,14 @@ flowchart LR
     end
     subgraph Staff["Staff devices"]
         WEB["React web app :5173<br/>registered mail + KPI desk"]
-        APP["Flutter staff app<br/>scan, offline queue, GPS, intake"]
+        APP["Flutter staff app<br/>scan, receive & dispatch,<br/>offline queue, intake"]
         DOOR["Attendance page<br/>(phone at the office door)"]
     end
     subgraph Backend["FastAPI backend :8000"]
         RM["Registered mail API<br/>/api/intake, /api/items, /api/scans,<br/>/api/iot, /api/review, ..."]
         DESK["Postal KPI desk API<br/>/api/employee, /api/attendance,<br/>/api/payroll, /api/productivity, ..."]
     end
-    DB1[("MongoDB<br/>postassist_registered_mail")]
-    DB2[("MongoDB<br/>postassist (desk)")]
+    DB1[("MongoDB Atlas<br/>one database (MONGODB_URI)")]
     ML["Models<br/>CRF · script-ID CNN · handwriting CRNN<br/>weekly KPI model · Tesseract"]
     MAIL["E-mail / SMS adapters"]
     SENDER["Sender<br/>public tracking page"]
@@ -93,7 +92,7 @@ flowchart LR
     APP <--> RM
     DOOR --> DESK
     RM <--> DB1
-    DESK <--> DB2
+    DESK <--> DB1
     RM --- ML
     DESK --- ML
     RM -- "transactional outbox" --> MAIL
@@ -101,7 +100,8 @@ flowchart LR
 ```
 
 The desk's routes are registered after every registered-mail route so that they can never shadow them
-(`backend/tests/test_combined_api.py`). The registered-mail API and the desk keep separate MongoDB databases.
+(`backend/tests/test_combined_api.py`). Both use the one MongoDB Atlas database in `MONGODB_URI`; their collections
+do not overlap.
 
 ---
 
@@ -117,14 +117,16 @@ The desk's routes are registered after every registered-mail route so that they 
    *Use this weight*, the charge is calculated from the tariff in force, the payment is recorded, and a label and
    a receipt are printed. The printed label is scanned back to verify it.
 2. **Dispatch and transit.** Hub officers scan the label (web or phone) to record *dispatched*, *in transit* and
-   *at destination office*. Every scan carries the phone's location evidence.
-3. **Location check.** Each scan is compared with the approved reference zone of the office or delivery area.
-   Clear mismatches, missing locations on arrival, mock locations and delivery exceptions are **held for review**;
-   held scans do not change the status and do not message the sender.
+   *at destination office*, or use *Receive & dispatch*. Every scan is recorded for the office of the signed-in
+   account; the phone's location is not used.
+3. **Office check.** Each scan is compared with the custody record (the office that holds the letter or the office
+   it was sent to). An arrival at an office the letter was not sent to, and delivery exceptions, are **held for
+   review**; held scans do not change the status and do not message the sender.
 4. **Review.** A postmaster reads the reasons and approves or rejects the held scan, giving a reason that is
    audited.
-5. **Delivery.** The postman scans *out for delivery* and then *delivered*, with a signature, the recipient's name
-   or a delivery-sheet reference. This works offline: the scan is queued on the phone and uploaded later with the
+5. **Delivery.** Any postman of the delivery office scans *out for delivery* (nobody assigns letters; the postman
+   who takes it out is recorded) and then *delivered*, with the **receiver's signature** on the phone and the name of
+   the person who signed. This works offline: the scan is queued on the phone and uploaded later with the
    same event id, so it is never duplicated.
 6. **Sender updates.** Each accepted event creates the sender's message (e-mail or SMS, in English, Sinhala or
    Tamil) atomically with the event. The sender follows the letter on a public tracking page that shows office
@@ -145,13 +147,11 @@ The desk's routes are registered after every registered-mail route so that they 
 | **Tariff and charge** | versioned tariff transcribed from the Department of Posts notice of 9 Feb 2026 (letter band + Rs 60 registration; e.g. 20 g → Rs 70 + 60 = **Rs 130.00**); optional advice of delivery (Rs 100) and insurance (Rs 100 per Rs 1,000, max Rs 25,000); if *weight ± U* crosses a band boundary the quote is **reweigh required**; itemised quotes expire after 10 min; missing or overlapping tariffs block quoting |
 | **Acceptance and labels** | exactly one item per draft (idempotent retry returns the same item); payment must equal the quote; opaque tracking IDs `PA-DEMO-` + 10 Crockford base-32 characters + a check character; label with Code 128 + QR + readable ID; receipt with itemised charge and tracking QR; audited reprints with a reason; label verification by scanning (`LABEL_MISMATCH`) |
 | **Tracking scans** | valid transitions only (`INVALID_TRANSITION`); each role sees only the statuses it may record; late offline scans of an earlier stage kept in history without moving the status back; explicit return workflow; *delivered* needs an acknowledgement, *attempted* and *return started* need a reason |
-| **Location policies** | L0 status-only (baseline), L1 fixed radius, **L2 uncertainty-aware** (probability of being inside the zone from the reported accuracy, fix age and a Gaussian error model); every event stores its policy version; admin can switch policies |
-| **Review queue** | held and flagged scans with reasons; approve or reject with an audited reason |
+| **Office custody check** | every scan is stored with the signed-in office and compared with the custody record (holding office or dispatched-to office): *office matches*, *different office* (held for review) or *not checked*; every event stores the rules version `OFFICE-2026.12`; no phone location is collected |
+| **Review queue** | held scans with reasons; approve or reject with an audited reason |
 | **Offline sync** | phone queue in SQLite written *before* upload with a client-generated `event_id`; server is idempotent (1,000 replays → one event, one message); automatic upload in capture order when the network returns |
 | **Sender notifications** | transactional outbox inside the item document; de-duplication key (event + recipient + channel + template version); bounded exponential back-off; *ambiguous* and permanent failures shown for retry or manual resolution; templates in EN/SI/TA; adapters: e-mail to file (default), SMTP, Resend, SMS stub; fault injection for experiments |
 | **Public tracking** | `/track/<ID>#t=<token>` from the receipt; redacted timeline; postmaster can rotate the tracking link |
-| **Recipient location** | a postmaster can set a confirmed recipient location (with mandatory provenance) as the delivery reference point; town or postcode centres are never used |
-| **Offices and zones** | reference points with provenance (OpenStreetMap or measured on site), facility and delivery-area radii, "use my location" |
 | **Reports and experiments** | CSV exports `intake_tasks.csv`, `scan_events.csv`, `notifications.csv`, dashboard summary, weighing trials CSV |
 | **Dashboard** | items needing attention (held scans, failed messages, offline or uncalibrated scale, unfinished drafts) |
 
@@ -185,7 +185,7 @@ Created on the first start when `DEMO_SEED=true`. The password of every account 
 | `postman2` | postman | Malabe Post Office |
 | `pm2` | postmaster | Malabe Post Office |
 | `counter1`, `hub1`, `hubjaf`, `postman1`, `pm1` | – | Kaduwela, Central Mail Exchange, Jaffna (Kaduwela → Colombo → Jaffna journey) |
-| `admin` | administrator | devices, users, tariff approval, location-policy switch |
+| `admin` | administrator | devices, users, tariff approval, postal directory |
 
 ### 3.5 Key design decisions
 
@@ -194,11 +194,11 @@ Created on the first start when `DEMO_SEED=true`. The password of every account 
 * **Idempotency everywhere:** unique `draft_id` (repeated acceptance), unique `weight.placement_key` (no reused
   scale reading), client-generated `event_id` (offline replays), notification de-duplication key.
 * **Explainable decisions:** quotes list their lines and tariff version; scan decisions list their reasons and the
-  location-policy version.
+  office-check rules version.
 * **Suggestions, not decisions:** every OCR or model output is a suggestion that the officer confirms field by field;
   manual entry is always possible when OCR is unavailable.
-* **Location is evidence, not proof:** a missing fix is stored as missing, never invented; uncertain evidence is
-  flagged instead of producing a false accusation or a false confirmation.
+* **Office-level tracking only:** a letter is tracked by the office that holds it and the office it was sent to.
+  No phone location is collected; live GPS tracking belongs to the other components.
 
 ---
 
@@ -323,31 +323,29 @@ the same backend and covers every registered-mail staff role.
 |---|---|
 | Counter officer | registers a letter in 5 steps (envelope photo → address reading → confirm → IoT scale weight → charge and accept), shows the label and receipt with Code 128 + QR, verifies the printed label by scanning it, saved drafts, sender messages, scale and camera |
 | Hub officer | scans labels to record *dispatched / in transit / at destination office* |
-| Postman | scans labels to record *out for delivery / delivery attempted / delivered* with signature, name or delivery-sheet acknowledgement – works **offline** |
-| Postmaster | everything above plus the review queue, summary, audit log, offices and reference zones (set from the phone's GPS) |
+| Postman | scans labels to record *out for delivery / delivery attempted / delivered* with the receiver's signature on the phone – no assignment needed – works **offline** |
+| Counter, hub officer, postmaster | **Receive & dispatch**: scan the label, record receipt, send to the suggested next office in one tap |
+| Postmaster | everything above plus the review queue, summary and audit log |
 | Sender (no sign-in) | tracks a letter by scanning the receipt QR or typing the tracking ID and access code |
 
 * **Offline first:** each scan is written to SQLite with a once-generated `event_id` before any upload and re-sent
   with the same id until the server gives a durable answer (accepted, duplicate, held, rejected). Each queued scan
   remembers who captured it and is uploaded only with that person's sign-in.
-* **Location evidence:** read once when *Save* is pressed, with accuracy, fix age, permission state and Android's
-  mock-location flag.
+* **No location:** the app asks for no location permission; each scan is recorded for the signed-in office.
 * **Tracking-ID check:** the check character is validated on the phone, so a mistyped ID is caught before upload.
 * **Languages:** Sinhala, Tamil and English (ARB files in `lib/l10n/`).
 * **UI:** follows the principles of the Sri Lanka Digital Design System draft and WCAG 2.2 AA (48 dp targets,
   labels above fields, status shown with words and icons, text scaling); it is not formally approved by any
   government body and uses no national emblem or Sri Lanka Post logo.
-* **Libraries:** provider, http, sqflite, mobile_scanner, geolocator, connectivity_plus, barcode_widget,
+* **Libraries:** provider, http, sqflite, mobile_scanner, connectivity_plus, barcode_widget,
   image_picker, shared_preferences, intl.
 
-```bash
-cd mobile_app/flutter_app
-flutter pub get
-flutter run                      # phone over USB or a running emulator
-flutter build apk --release      # build/app/outputs/flutter-apk/app-release.apk
+```powershell
+.\start-mobile.ps1              # from the repository root: USB phone / emulator (adb reverse); -Wifi for Wi-Fi
 ```
 
-Server address at sign-in: `http://<laptop-IP>:8000` on the same Wi-Fi, `http://10.0.2.2:8000` on the Android
+The script builds the app with `--dart-define=POSTASSIST_API=<address>`. Server address at sign-in (still
+editable): `http://<laptop-IP>:8000` on the same Wi-Fi, `http://10.0.2.2:8000` on the Android
 emulator, or `http://127.0.0.1:8000` on a USB-connected phone after `adb reverse tcp:8000 tcp:8000`.
 Full guide: [Documents/Flutter_Mobile_App_Guide.md](Documents/Flutter_Mobile_App_Guide.md).
 
@@ -381,8 +379,9 @@ The dataset supports a model that maps a written address to its delivery area in
 which is the first step for assigning letters to postmen and for relief assignment. The addresses are synthetic
 (see the data dictionary).
 
-**Links to the rest of the system:** registered-mail items already carry an assigned postman
-(`POST /api/items/{id}/assign`) and postmen scan *out for delivery / delivered* in the Flutter app (component 1);
+**Links to the rest of the system:** registered-mail items record the postman who took them out for delivery, and
+postmen scan *out for delivery / delivered* (with the receiver's signature) in the Flutter app (component 1);
+component 2 can read the delivery queue and suggest assignments through `/api/integration/v1`;
 the KPI desk's work-allocation page (component 3, feature branch) plans daily work and cover routes.
 
 ---
@@ -392,7 +391,7 @@ the KPI desk's work-allocation page (component 3, feature branch) plans daily wo
 *Component 3 · branch `feature/daily-accounts-reconciliation-ledger-prediction`*
 
 A desk for the postmaster that covers staff, performance, pay and the office's daily accounts. Its backend is
-`backend/main.py` + `backend/routes.py` (database `KPI_MONGODB_DB`, default `postassist`); its pages live under
+`backend/main.py` + `backend/routes.py` (the same `MONGODB_URI` database, or `KPI_MONGODB_DB` on that cluster); its pages live under
 `frontend/src/admin/`, `frontend/src/attendance/` and `frontend/src/entitlements/`.
 
 ### 7.1 Functions on `main`
@@ -477,8 +476,7 @@ the KPI desk uses MUI.
 | Review queue | `/review` | postmaster |
 | Sender messages (outbox) | `/notifications` | postmaster, counter officer |
 | IoT scale (live status, tare, calibrate, test photo, trials, uncertainty) | `/devices` | counter officer, postmaster |
-| Offices and reference zones | `/offices` | postmaster |
-| Reports (CSV exports, location policy, tariff versions) | `/reports` | postmaster, admin |
+| Reports (CSV exports, office check rules, tariff versions) | `/reports` | postmaster, admin |
 | Audit log | `/audit` | postmaster |
 | Public tracking | `/track/:id` | senders (no sign-in) |
 
@@ -511,15 +509,17 @@ installed, the KPI desk API. Interactive documentation at <http://localhost:8000
 |---|---|---|
 | auth | `/api/auth` | `login`, `me` |
 | intake | `/api/intake` | drafts (create, list, get, patch, cancel), image upload, scale-camera capture, OCR, parse, normalise, address check, confirm fields, weight pair / manual / live, quote, accept, office suggestions, capabilities |
-| items | `/api/items` | search, detail, label, label printed (reprint), label verify, assign postman, recipient location, rotate tracking link |
+| items | `/api/items` | search, detail, label, label printed (reprint), label verify, rotate tracking link |
 | scans | `/api/scans` | record one scan, batch upload (offline), lookup with allowed statuses, status list |
 | review | `/api/review` | held, flagged, decide, audit |
 | notifications | `/api/notifications` | outbox list, preview, retry, resolve |
 | devices | `/api/devices` | list, register, rotate key, live reading, readings, commands, weighing trials (+ CSV), uncertainty |
 | iot (device auth) | `/api/iot` | readings, captures, command results |
 | public | `/api/public` | redacted tracking |
-| admin | `/api/admin` | offices, tariffs + approval, location policy mode, users |
+| admin | `/api/admin` | offices, tariffs + approval, office check rules (read-only), users |
 | reports | `/api/reports` | `intake.csv`, `events.csv`, `notifications.csv`, summary |
+| postal | `/api/postal` | sourced office directory, locality mappings, transfer connections, routing rules, address resolution, route planning |
+| handling | `/api/handling` | lookup (read-only), receive, dispatch, office queue, route versions, reroute, address correction, return, exceptions |
 
 | Service (`app/services/`) | Responsibility |
 |---|---|
@@ -529,13 +529,15 @@ installed, the KPI desk API. Interactive documentation at <http://localhost:8000
 | `tariff.py` | versioned tariff engine with the boundary-uncertainty rule |
 | `weighing.py` | pairing rules for IoT readings |
 | `state_machine.py` | mail states, transitions, role permissions, notification rules |
-| `location.py` | L0/L1/L2 location policies |
+| `custody_check.py` | office custody check (expected office per status) |
 | `scan_events.py` | scan decision pipeline and review |
 | `labels.py`, `tracking_id.py` | Code 128 / QR SVG, opaque IDs with check character |
 | `item_views.py` | staff view vs redacted public timeline |
+| `postal/` | office directory loader, destination resolver, verified-network routing, handling references, receive / dispatch / exceptions ([guide](Documents/Postal_Routing_and_Handling.md)) |
 
-On start-up the API starts a local MongoDB if none is running (`MONGODB_AUTOSTART`), creates the indexes that enforce
-the integrity rules, seeds the demo data and starts the outbox worker.
+On start-up the API connects to the database in `MONGODB_URI` (no local server is started), creates the indexes that
+enforce the integrity rules, seeds the demo data, loads the postal directory when it changed and starts the outbox
+worker.
 
 **Postal KPI desk (component 3)** – `backend/routes.py`, health at `/health`
 
@@ -562,7 +564,6 @@ The feature branch adds `/api/auth/*`, `/api/daily-accounts/*`, `/api/kpi/foreca
 | 1 | **Address-field tagger** (linear-chain CRF) | label tokens as name, house, street, locality, city, region, postcode, country | unseen postal towns: token accuracy 99.7 %, required-field exact match 99.4 % (rule baseline 57.5 %); real-address (Deepparse LK) subset 97.6 % |
 | 1 | **Script identification** (CNN, 0.46 M parameters, ONNX) | Sinhala / Tamil / Latin per text line, chooses the Tesseract language pack | 98.6 % on fonts never seen in training (3 seeds: 97.5 ± 1.4 %); handwriting-style lines 94.1 %; 6.8 ms per line on CPU |
 | 1 | **Handwriting recogniser** (CRNN + CTC, 4.5 M parameters, ONNX) | reads handwritten Sinhala, English and Tamil lines | real Sinhala (SinOCR test) CER **18.1 %** vs Tesseract 91 %; real English (IAM test) CER **9.2 %** vs Tesseract 55 % |
-| 1 | **Location policy simulation** | false acceptance vs unnecessary review for L0/L1/L2 | clearly-outside scans accepted: L0 100 %, L1 0 %, L2 0 %; stale fixes reported consistent: L1 90 %, L2 0 % |
 | 2 | delivery-area classifier (planned) | address text → Ihala Bomiriya / Pahala Bomiriya / Hewagama | dataset ready with grouped train / validation / test splits |
 | 3 | **Weekly KPI model** (`backend/models/weekly_kpi_model.joblib`) | next week's KPI from this week's rates and counts | later weeks of 16 employees (60 test rows): MAE **3.41** vs 3.81 for "same as this week" and 7.93 for the simple baseline; RMSE 4.55 |
 | 3 | Gradient-boosting next-week KPI model (feature branch) | next-week KPI from 26 workload, history and employee features | see the branch's `backend/evaluation/evaluate_next_week_kpi.py` |
@@ -581,8 +582,8 @@ ml/.venv/Scripts/python ml/htr/train.py
 ml/.venv/Scripts/python ml/htr/evaluate.py
 ```
 
-Evaluation scripts: `ml/evaluation/ocr_benchmark.py` (SO1), `weighing_analysis.py` (SO2),
-`location_policy_simulation.py` (SO3); offline sync and messaging (SO4) are covered by `backend/tests/test_workflow.py`.
+Evaluation scripts: `ml/evaluation/ocr_benchmark.py` (SO1), `weighing_analysis.py` (SO2);
+office custody (SO3) is covered by `backend/tests/test_workflow.py`, `test_postal_routing.py` and the whole-workflow check; offline sync and messaging (SO4) are covered by `backend/tests/test_workflow.py`.
 Details: [ml/README.md](ml/README.md) and the reports in `ml/reports/`.
 
 ---
@@ -598,7 +599,7 @@ Details: [ml/README.md](ml/README.md) and the reports in `ml/reports/`.
 | 1 | Google Fonts (SIL OFL) | rendered training lines and synthetic envelopes |
 | 1 | Department of Posts tariff notice, 9 Feb 2026 | versioned tariff |
 | 1 | SinOCR handwritten, IAM lines, 454-class Sinhala characters (kept outside the repository) | handwriting recogniser |
-| 1 | templates `envelope_annotation`, `weighing_trials`, `location_trials`, `usability_task_log` | field data collection |
+| 1 | templates `envelope_annotation`, `weighing_trials`, `usability_task_log` | field data collection |
 | 2 | `Datasets/kaduwela_postal_dataset_Final.xlsx` – 902 synthetic Kaduwela addresses in 3 delivery areas | delivery-area classification |
 | 3 | research workbook behind the weekly KPI model; synthetic employee-weeks file (30 employees × 52 weeks, feature branch) | KPI models and development data |
 | 4 | `firmware/test/*.jpeg` – 8 mail photos | city extraction demonstration |
@@ -615,7 +616,7 @@ J26-IT-372/
 │   ├── app/                  [1] registered-mail API: routers, services, security, audit, seed, reference data
 │   ├── models/               [1] CRF, script-ID and handwriting models · [3] weekly KPI model
 │   ├── tests/                [1] unit and end-to-end acceptance tests (T03–T17), combined-API test
-│   ├── tools/                [1] device_simulator.py, device_bridge.py, start_all.ps1, rename_demo_office.py
+│   ├── tools/                [1] device_simulator.py, device_bridge.py, start_all.ps1, rename_demo_office.py, import_postal_directory.py
 │   ├── main.py, routes.py    [3] Postal KPI desk API
 │   ├── attendance.py, payroll.py, productivity.py, excel_io.py, db.py   [3] desk modules
 │   ├── test_productivity.py  [3] desk test
@@ -645,7 +646,7 @@ J26-IT-372/
 |---|---|---|
 | Python | 3.14 (3.11+ works) | backend, ML, notebook |
 | Node.js | 22 LTS | web app |
-| MongoDB Community Server | 8.2 | database (local service, portable `mongod` or Atlas via `MONGODB_URI`) |
+| MongoDB Atlas cluster | – | the database (`MONGODB_URI` in `backend/.env`); a portable MongoDB 8.2 only for the backend tests |
 | Tesseract OCR 5 + Sinhala and Tamil data | 5.x | address reading (components 1 and 4; component 1 also works by typing) |
 | Flutter SDK | 3.47 (Dart 3.13) | mobile app; install it in a path without spaces, e.g. `C:\src\flutter` |
 | Android phone (Android 7.0 / API 24+) or emulator | – | mobile app, door attendance page |
@@ -659,29 +660,31 @@ J26-IT-372/
 cd backend
 python -m venv .venv
 .venv/Scripts/python -m pip install -r requirements.txt
-cp .env.example .env            # set JWT_SECRET, SEED_DEVICE_KEY, DEMO_PASSWORD, PUBLIC_BASE_URL
-.venv/Scripts/python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+cp .env.example .env            # set MONGODB_URI (Atlas), JWT_SECRET, SEED_DEVICE_KEY, DEMO_PASSWORD, PUBLIC_BASE_URL
+cd ..
+./start-backend.ps1             # API on port 8000;  -Simulation adds the demonstration transfer links
 ```
 
-Start with `--host 0.0.0.0` so that phones and the ESP32 can reach it, and allow port 8000 through the Windows
+The API listens on `0.0.0.0` so that phones and the ESP32 can reach it; Atlas → *Network Access* must allow this
+computer's public IP. Allow port 8000 through the Windows
 firewall on private networks. The KPI desk API can also run on its own with `.venv/Scripts/python main.py`.
 
 ### 14.3 Web app (both UIs)
 
-```bash
-cd frontend
-npm install
-npm run dev                     # https://localhost:5173
+```powershell
+.\start-frontend.ps1            # installs the packages the first time, then https://localhost:5173 (-Http for http://)
 ```
 
-### 14.4 Everything at once (Windows)
+### 14.4 One command each (Windows, repository root)
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File backend\tools\start_all.ps1
+.\start-backend.ps1             # API (MongoDB Atlas from backend/.env)
+.\start-frontend.ps1            # web app
+.\start-mobile.ps1              # Flutter app (USB / emulator; -Wifi for Wi-Fi / hotspot)
 ```
 
-Starts MongoDB, the API, the device bridge (only when `BRIDGE_DEVICE_URL` is set) and the web app, each in its own
-window.
+`backend\tools\start_all.ps1` still opens the API and the web app in separate windows; the old device bridge only
+with `-Bridge`.
 
 ### 14.5 Component-specific steps
 
@@ -716,8 +719,9 @@ E-mails from the default file adapter are written to `backend/storage/outbox_mai
 
 | Variable | Default | Component | Meaning |
 |---|---|---|---|
-| `MONGODB_URI`, `MONGODB_DB` | `mongodb://127.0.0.1:27017`, `postassist_registered_mail` | 1 | database |
-| `MONGODB_AUTOSTART` | `true` | 1 | start a local `mongod` when none is running |
+| `MONGODB_URI` | – | all | the one database: MongoDB Atlas connection string (database = path after the host) |
+| `MONGODB_DB` | from the URI | 1 | optional override of the database name |
+| `POSTAL_AUTOLOAD`, `ROUTING_NETWORK`, `ROUTING_OBJECTIVE`, `RESERVE_DESTINATION_REFERENCE`, `HANDLING_REF_PREFIX` | `true`, `operational`, `shortest_distance`, `true`, `HR` | 1 | postal directory, routing and handling references ([guide](Documents/Postal_Routing_and_Handling.md)) |
 | `JWT_SECRET`, `JWT_EXPIRE_MINUTES` | – , `720` | 1 | sign-in tokens (set a fixed secret) |
 | `CORS_ORIGINS`, `PUBLIC_BASE_URL` | localhost:5173 | 1 | web origins, base of tracking links |
 | `TRACKING_PREFIX` | `PA-DEMO` | 1 | tracking-ID prefix until an official range exists |
@@ -730,7 +734,7 @@ E-mails from the default file adapter are written to `backend/storage/outbox_mai
 | `NOTIFY_EMAIL_ADAPTER` | `file` | 1 | `file`, `smtp` or `resend` (+ `SMTP_*`, `RESEND_*`) |
 | `OUTBOX_WORKER_ENABLED`, `OUTBOX_POLL_SECONDS`, `OUTBOX_MAX_ATTEMPTS` | `true`, 2, 6 | 1 | message delivery worker |
 | `OUTBOX_FAULT_MODE` | `none` | 1 | `fail_first`, `timeout_once`, `permanent` for failure-injection experiments |
-| `KPI_MONGODB_URI`, `KPI_MONGODB_DB` | – , `postassist` | 3 | KPI desk database |
+| `KPI_MONGODB_DB` | the `MONGODB_URI` database | 3 | optional separate database name for the KPI desk on the same cluster |
 | `POSTMASTER_USERNAME`, `POSTMASTER_PASSWORD`, `AUTH_COOKIE_SECURE` | – | 3 (branch) | first postmaster account and cookie security |
 | `ATTENDANCE_DOOR_SECRET`, `ATTENDANCE_TOKEN_SECONDS`, `ATTENDANCE_DUPLICATE_SECONDS` | – , 120, 90 | 3 (branch) | door code for attendance |
 | `POWERBI_TENANT_ID`, `POWERBI_CLIENT_ID`, `POWERBI_CLIENT_SECRET`, `POWERBI_WORKSPACE_ID`, `POWERBI_REPORT_*` | empty | 3 (branch) | optional Power BI embedding |
@@ -745,8 +749,8 @@ settings).
 
 | Component | Command | What is tested |
 |---|---|---|
-| 1 – backend | `cd backend && .venv/Scripts/python -m pytest -q tests` | 71 tests: tariff (incl. the official cross-check), location probability, state machine, tracking-ID check characters, address guard, end-to-end acceptance scenarios T03–T17 (including 1,000 replays of one scan), scale bridge, handwriting pipeline, combined-API route order; end-to-end tests need MongoDB and use a temporary database |
-| 1 – mobile app | `cd mobile_app/flutter_app && flutter analyze && flutter test` | tracking IDs, intake logic, API client, widgets, backend contract tests against an isolated API on port 8001 (launch configuration `backend-mobile-test`) |
+| 1 – backend | `cd backend && .venv/Scripts/python -m pytest -q tests` | 108 tests (postal directory, resolution, next office, handling, bags, integration contract, security; never on Atlas – a throw-away local MongoDB is started); tariff (incl. the official cross-check), office custody check, state machine, tracking-ID check characters, address guard, end-to-end acceptance scenarios T03–T17 (including 1,000 replays of one scan), scale bridge, handwriting pipeline, combined-API route order; end-to-end tests need MongoDB and use a temporary database |
+| 1 – mobile app | `cd mobile_app/flutter_app && flutter analyze && flutter test` | tracking IDs, intake logic, API client, widgets, backend contract tests against an isolated API on port 8001 (its own database, `MONGODB_DB=postassist_mobile_contract_test`) |
 | 1 – firmware | `arduino-cli compile …` ([§4.4](#44-build-and-flash)) and the [IoT integration test flow](Documents/IoT_Integration_Test_Flow.md) | build, device ↔ backend chain on the bench |
 | 3 – KPI desk | `cd backend && .venv/Scripts/python -m pytest -q test_productivity.py` | 4 tests of the weekly KPI forecast; the feature branch adds tests for daily accounts, attendance security, sign-in, entitlements, leave, forecasts, simulator, coach, reporting and Power BI |
 | 4 – city extraction | run the notebook on `firmware/test/` | recipient-label text and city per sample photo |

@@ -9,10 +9,11 @@ from pymongo import DESCENDING
 
 from ..audit import audit
 from ..db import get_db
-from ..schemas import AssignIn, LabelVerifyIn, ReasonIn, RecipientPinIn
+from ..schemas import LabelVerifyIn, ReasonIn
 from ..security import get_current_user, require_roles
 from ..services.item_views import staff_view
 from ..services.labels import code128_svg, qr_svg
+from ..services.postal.handling import next_stop
 from ..services.scan_events import office_label, tracking_link
 from ..services.tracking_id import normalize_tracking_id
 from ..timeutil import local_str, utcnow
@@ -27,7 +28,9 @@ counter = require_roles("counter_officer", "postmaster")
 def _visible(item: dict, user: dict) -> bool:
     if user["role"] in ("admin", "hub_officer"):
         return True
-    return user.get("office_id") in (item["origin_office_id"], item.get("destination_office_id"))
+    # origin, destination, any office on a planned route version, or any office that has handled it
+    return user.get("office_id") in {item["origin_office_id"], item.get("destination_office_id"),
+                                     *(item.get("offices_involved") or [])}
 
 
 def _item(tracking_id: str, user: dict) -> dict:
@@ -44,10 +47,12 @@ def list_items(status: str = "", q: str = "", limit: int = Query(50, le=200), us
     if status:
         query["status"] = status
     if user["role"] not in ("admin", "hub_officer"):
-        query["$or"] = [{"origin_office_id": user.get("office_id")}, {"destination_office_id": user.get("office_id")}]
+        query["$or"] = [{"origin_office_id": user.get("office_id")}, {"destination_office_id": user.get("office_id")},
+                        {"offices_involved": user.get("office_id")}]
     if q:
         query["_id"] = {"$regex": re.escape(normalize_tracking_id(q))}
-    projection = {"events": 0, "outbox": 0, "public_access": 0, "quote": 0}
+    projection = {"events": 0, "outbox": 0, "public_access": 0, "quote": 0, "journal": 0, "address_resolution": 0,
+                  "route.explanation": 0, "destination_confirmations": 0}
     rows = list(get_db().items.find(query, projection).sort("accepted_at", DESCENDING).limit(limit))
     for r in rows:
         r["tracking_id"] = r["_id"]
@@ -62,12 +67,33 @@ def get_item(tracking_id: str, user: dict = Depends(staff)):
     return staff_view(_item(tracking_id, user))
 
 
+def label_route_info(db, item: dict) -> dict:
+    """What the single label prints about offices. The QR/barcode never carries these: they are a
+    snapshot for people; later offices read the live next office from the backend."""
+    route = item.get("route") or {}
+    offices = {o["_id"]: o for o in db.offices.find(
+        {"_id": {"$in": [item["origin_office_id"], item.get("destination_office_id")]}},
+        {"name": 1, "office_code": 1, "postcode": 1})}
+    brief = lambda oid: ({"office_id": oid, "name": offices[oid]["name"], "office_code": offices[oid].get("office_code"),  # noqa: E731
+                          "postcode": offices[oid].get("postcode")} if oid in offices else {"office_id": oid})
+    nxt = next_stop(route)
+    return {"origin": brief(item["origin_office_id"]), "final_delivery_office": brief(item.get("destination_office_id")),
+            "initial_next_office": {k: nxt.get(k) for k in ("office_id", "office_code", "name")} if nxt else None,
+            "no_transfer_required": route.get("status") == "PLANNED" and len(route.get("stops") or []) == 1,
+            "route_status": route.get("status"), "route_version": route.get("version"), "route_network": route.get("network"),
+            "route_objective": route.get("objective_label"),
+            "origin_handling_ref": (item.get("handling") or {}).get("origin_ref"),
+            "reserved_destination_ref": (item.get("handling") or {}).get("reserved_destination_ref"),
+            "notice": "Office codes (PA-) and handling references (HR-) are PostAssist prototype references, "
+                      "not Sri Lanka Post identifiers. Scan the code for the current next office."}
+
+
 @router.get("/{tracking_id}/label")
 def label(tracking_id: str, user: dict = Depends(counter)):
     item = _item(tracking_id, user)
     db = get_db()
     link = tracking_link(item)
-    return {
+    return {"offices": label_route_info(db, item),
         "tracking_id": item["_id"],
         "code128_svg": code128_svg(item["_id"]),
         "qr_svg": qr_svg(item["_id"]),
@@ -96,7 +122,14 @@ def label_printed(tracking_id: str, body: ReasonIn | None = None, user: dict = D
             raise problem("REASON_REQUIRED", "a reprint needs a reason", 422)
         update = {"$inc": {"label.prints": 1}, "$push": {"label.reprints": {"at": now, "by": user["username"],
                                                                              "reason": body.reason}}}
-    get_db().items.update_one({"_id": item["_id"]}, update)
+    db = get_db()
+    snapshot = {**label_route_info(db, item), "tracking_id": item["_id"], "printed_at": now, "printed_by": user["username"]}
+    if item["label"]["prints"] == 0:
+        update["$set"]["label.snapshot"] = snapshot
+    db.items.update_one({"_id": item["_id"]}, update)
+    db.label_snapshots.update_one({"item_id": item["_id"], "print_no": item["label"]["prints"] + 1}, {"$setOnInsert": {
+        "kind": "first_print" if item["label"]["prints"] == 0 else "reprint", "reason": body.reason if body else None,
+        "snapshot": snapshot, "at": now, "by": user["username"]}}, upsert=True)
     audit(user["username"], "label.printed" if item["label"]["prints"] == 0 else "label.reprinted", item["_id"],
           {"reason": body.reason if body else None})
     return {"prints": item["label"]["prints"] + 1}
@@ -116,28 +149,6 @@ def verify_label(tracking_id: str, body: LabelVerifyIn, user: dict = Depends(cou
     if not ok:
         raise problem("LABEL_MISMATCH", f"scanned '{scanned}' but this item is {item['_id']}; reprint the label", 422)
     return {"ok": True, "verified_at": now}
-
-
-@router.post("/{tracking_id}/assign")
-def assign(tracking_id: str, body: AssignIn, user: dict = Depends(postmaster)):
-    item = _item(tracking_id, user)
-    postman = get_db().users.find_one({"username": body.postman_username, "role": "postman"})
-    if not postman or postman.get("office_id") != item.get("destination_office_id"):
-        raise problem("BAD_POSTMAN", "postman not found at the destination office", 422)
-    get_db().items.update_one({"_id": item["_id"]}, {"$set": {"assigned_postman": postman["username"]}})
-    audit(user["username"], "item.assigned", item["_id"], {"postman": postman["username"]})
-    return {"assigned_postman": postman["username"]}
-
-
-@router.post("/{tracking_id}/recipient-pin")
-def recipient_pin(tracking_id: str, body: RecipientPinIn, user: dict = Depends(postmaster)):
-    """Optional confirmed recipient location (FR17). Provenance is mandatory; a town
-    centroid or postcode centre must not be entered here."""
-    item = _item(tracking_id, user)
-    pin = {**body.model_dump(), "set_by": user["username"], "set_at": utcnow()}
-    get_db().items.update_one({"_id": item["_id"]}, {"$set": {"recipient_pin": pin}})
-    audit(user["username"], "item.recipient_pin", item["_id"], {"provenance": body.provenance})
-    return pin
 
 
 @router.post("/{tracking_id}/rotate-link")

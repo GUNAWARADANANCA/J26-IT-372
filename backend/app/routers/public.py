@@ -31,5 +31,8 @@ def track(tracking_id: str, request: Request, x_tracking_token: str = Header(def
         audit("public", "track.denied", tid, {"client": request.client.host if request.client else None},
               severity="security" if item else "info")
         raise problem("NOT_FOUND", "no tracking record for this link", 404)
-    offices = {o["_id"]: o["name"] for o in db.offices.find({}, {"name": 1})}
+    custody = item.get("custody") or {}
+    ids = ({item["origin_office_id"], item.get("destination_office_id"), item.get("return_office_id"),
+            custody.get("office_id"), custody.get("to_office_id")} | {e.get("worker_office_id") for e in item.get("events", [])})
+    offices = {o["_id"]: o["name"] for o in db.offices.find({"_id": {"$in": list(ids - {None})}}, {"name": 1})}
     return public_timeline(item, offices)

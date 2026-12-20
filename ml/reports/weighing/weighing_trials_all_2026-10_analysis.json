@@ -1,0 +1,75 @@
+{
+  "n_trials": 143,
+  "reference_points": 8,
+  "per_reference": [
+    {
+      "reference_g": 10.0,
+      "n": 29,
+      "bias_g": -0.026,
+      "sd_g": 0.016,
+      "max_abs_error_g": 0.06
+    },
+    {
+      "reference_g": 12.0,
+      "n": 12,
+      "bias_g": 1.244,
+      "sd_g": 0.046,
+      "max_abs_error_g": 1.33
+    },
+    {
+      "reference_g": 14.28,
+      "n": 7,
+      "bias_g": 0.067,
+      "sd_g": 0.019,
+      "max_abs_error_g": 0.08
+    },
+    {
+      "reference_g": 15.0,
+      "n": 34,
+      "bias_g": 0.018,
+      "sd_g": 0.115,
+      "max_abs_error_g": 0.29
+    },
+    {
+      "reference_g": 16.56,
+      "n": 12,
+      "bias_g": -0.013,
+      "sd_g": 0.007,
+      "max_abs_error_g": 0.02
+    },
+    {
+      "reference_g": 18.84,
+      "n": 17,
+      "bias_g": -0.032,
+      "sd_g": 0.048,
+      "max_abs_error_g": 0.1
+    },
+    {
+      "reference_g": 20.0,
+      "n": 18,
+      "bias_g": 0.048,
+      "sd_g": 0.012,
+      "max_abs_error_g": 0.06
+    },
+    {
+      "reference_g": 20.94,
+      "n": 14,
+      "bias_g": 0.344,
+      "sd_g": 0.093,
+      "max_abs_error_g": 0.52
+    }
+  ],
+  "mae_g": 0.181,
+  "worst_abs_error_g": 1.33,
+  "linear_fit": {
+    "slope": 0.989744,
+    "intercept_g": 0.3
+  },
+  "mae_by_condition": {
+    "centre": 0.181
+  },
+  "expanded_uncertainty_g_k2": 2.5,
+  "target_mae_g": 1.0,
+  "meets_target": true,
+  "protocol_complete": false
+}

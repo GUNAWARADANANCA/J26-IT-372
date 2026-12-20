@@ -13,7 +13,6 @@ from conftest import DEVICE_HEADERS, requires_mongo
 
 pytestmark = requires_mongo
 
-DEMO = {"lat": 6.91470, "lon": 79.97290}   # MLB-PO (Malabe) trial reference point
 _seq = iter(range(1, 10_000))
 
 
@@ -61,13 +60,14 @@ def accept_item(client, h, *, grams=20.0, placement, notify=True):
     return draft_id, r.json()["item"]
 
 
-def scan(client, h, tid, status, *, lat=DEMO["lat"], lon=DEMO["lon"], acc=8.0, age=3.0, ack=None, event_id=None,
-         captured=None, **extra):
+SIGNED = {"type": "signature", "recipient_name": "K. Sivarajah", "relationship": "addressee",
+          "signature_svg": '<svg xmlns="http://www.w3.org/2000/svg"><path d="M2 20 C 8 2, 14 30, 30 8"/></svg>'}
+
+
+def scan(client, h, tid, status, *, ack=None, event_id=None, captured=None, **extra):
+    """A status scan as the phone app sends it (no GPS: the office comes from the signed-in account)."""
     body = {"event_id": event_id or uuid.uuid4().hex, "item_id": tid, "requested_status": status,
-            "captured_at": (captured or datetime.now(timezone.utc)).isoformat(),
-            "location": {"latitude": lat, "longitude": lon, "accuracy_m": acc, "fix_age_s": age, "permission": "granted",
-                         "mock": False} if lat is not None else {"permission": "denied"},
-            "device_id": "test-phone", **extra}
+            "captured_at": (captured or datetime.now(timezone.utc)).isoformat(), "device_id": "test-phone", **extra}
     if ack:
         body["acknowledgement"] = ack
     return client.post("/api/scans", headers=h, json=body)
@@ -139,7 +139,7 @@ def test_accept_is_idempotent_and_label_reprint_T05_T06(client, tokens):
     assert client.post(f"/api/items/{tid}/label/verify", headers=h, json={"scanned_value": tid.lower()}).status_code == 200
 
 
-def test_full_journey_with_location_review_and_messages(client, tokens):
+def test_full_journey_with_office_review_and_messages(client, tokens):
     h = tokens["counter2"]
     _, item = accept_item(client, h, placement=400)
     tid = item["tracking_id"]
@@ -149,11 +149,16 @@ def test_full_journey_with_location_review_and_messages(client, tokens):
     assert r.status_code == 403
 
     assert scan(client, h, tid, "dispatched").json()["decision"] == "accepted"
-    assert scan(client, tokens["hub1"], tid, "in_transit", lat=6.9325787, lon=79.8515473).json()["decision"] == "accepted"
+    assert scan(client, tokens["hub1"], tid, "in_transit").json()["decision"] == "accepted"
+    # the exchange sends it on to the wrong office by mistake
+    r = client.post("/api/handling/dispatch", headers=tokens["hub1"],
+                    json={"event_id": uuid.uuid4().hex, "tracking_id": tid, "to_office_id": "JAF-HPO"})
+    assert r.status_code == 200, r.text
 
-    # T08: arrival scan clearly outside the destination zone -> held, no status change, no message
-    r = scan(client, tokens["hub2"], tid, "at_destination_office", lat=6.95, lon=79.97)
+    # T08: an arrival recorded by an office the letter was not sent to -> held, no status change, no message
+    r = scan(client, tokens["hub2"], tid, "at_destination_office")
     assert r.status_code == 202 and r.json()["decision"] == "held_for_review"
+    assert r.json()["reasons"][0]["code"] == "OFFICE_MISMATCH"
     held_event = r.json()["event_id"]
     assert client.get(f"/api/items/{tid}", headers=h).json()["status"] == "in_transit"
     queue = client.get("/api/review/held", headers=tokens["pm2"]).json()
@@ -164,14 +169,20 @@ def test_full_journey_with_location_review_and_messages(client, tokens):
 
     assert scan(client, tokens["postman2"], tid, "out_for_delivery").json()["decision"] == "accepted"
 
-    # T10: delivered without acknowledgement is refused
+    # T10: delivered without the receiver's signature is refused (a name alone or an excuse is not enough)
     r = scan(client, tokens["postman2"], tid, "delivered")
-    assert r.status_code == 422 and r.json()["reasons"][0]["code"] == "ACK_REQUIRED"
+    assert r.status_code == 422 and r.json()["reasons"][0]["code"] == "SIGNATURE_REQUIRED"
     r = scan(client, tokens["postman2"], tid, "delivered", ack={"type": "recipient_name", "recipient_name": "K. Sivarajah"})
+    assert r.status_code == 422 and r.json()["reasons"][0]["code"] == "SIGNATURE_REQUIRED"
+    r = scan(client, tokens["postman2"], tid, "delivered", exception_reason="recipient could not sign today")
+    assert r.status_code == 422 and r.json()["reasons"][0]["code"] == "SIGNATURE_REQUIRED"
+    r = scan(client, tokens["postman2"], tid, "delivered", ack={**SIGNED, "recipient_name": ""})
+    assert r.status_code == 422
+    r = scan(client, tokens["postman2"], tid, "delivered", ack=SIGNED)
     assert r.json()["decision"] == "accepted"
 
     # T13: an offline in-transit scan synchronised after delivery is history only
-    late = scan(client, tokens["hub1"], tid, "in_transit", lat=6.9325787, lon=79.8515473,
+    late = scan(client, tokens["hub1"], tid, "in_transit",
                 captured=datetime.now(timezone.utc) - timedelta(hours=5), offline=True)
     assert late.json()["late"] is True and late.json()["applied_to_state"] is False
     detail = client.get(f"/api/items/{tid}", headers=h).json()
@@ -179,8 +190,8 @@ def test_full_journey_with_location_review_and_messages(client, tokens):
 
     # Messages: one per notifying event, all from committed events
     statuses = sorted(e["status_code"] for e in detail["outbox"])
-    assert statuses == sorted(["accepted", "dispatched", "in_transit", "at_destination_office", "out_for_delivery",
-                               "delivered"])
+    assert statuses == sorted(["accepted", "dispatched", "in_transit", "in_transit", "at_destination_office",
+                               "out_for_delivery", "delivered"])   # two transit messages: the exchange, then the wrong dispatch
     assert run_outbox() >= 6
     outbox = client.get(f"/api/items/{tid}", headers=h).json()["outbox"]
     assert {e["status"] for e in outbox} == {"provider_accepted"}
@@ -210,12 +221,16 @@ def test_replay_1000_times_T12(client, tokens):
     assert sum(1 for e in detail["outbox"] if e["event_id"] == event_id) == 1
 
 
-def test_unlocated_arrival_is_held_T09_and_held_events_never_notify_T14(client, tokens):
+def test_office_mismatch_is_held_T09_and_held_events_never_notify_T14(client, tokens):
     h = tokens["counter2"]
     _, item = accept_item(client, h, placement=600)
     tid = item["tracking_id"]
     scan(client, h, tid, "dispatched")
-    r = scan(client, tokens["hub2"], tid, "at_destination_office", lat=None)
+    scan(client, tokens["hub1"], tid, "in_transit")
+    r = client.post("/api/handling/dispatch", headers=tokens["hub1"],
+                    json={"event_id": uuid.uuid4().hex, "tracking_id": tid, "to_office_id": "JAF-HPO"})
+    assert r.status_code == 200, r.text
+    r = scan(client, tokens["hub2"], tid, "at_destination_office")      # Malabe, but it was sent to Jaffna
     assert r.json()["decision"] == "held_for_review"
     detail = client.get(f"/api/items/{tid}", headers=h).json()
     assert not any(e["status_code"] == "at_destination_office" for e in detail["outbox"])
@@ -230,7 +245,9 @@ def test_return_path_T17(client, tokens):
     scan(client, tokens["postman2"], tid, "out_for_delivery")
     assert scan(client, tokens["postman2"], tid, "delivery_attempted").status_code == 422      # reason required
     assert scan(client, tokens["postman2"], tid, "delivery_attempted", reason="house locked").json()["decision"] == "accepted"
-    assert scan(client, tokens["pm2"], tid, "return_started", reason="recipient moved").json()["decision"] == "accepted"
+    assert scan(client, tokens["pm2"], tid, "return_started", reason="recipient moved").json()["reasons"][0]["code"] == "HOLD_NOT_OVER"
+    assert scan(client, tokens["pm2"], tid, "return_started", reason="recipient moved",
+                exception_reason="recipient moved abroad; confirmed by neighbour").json()["decision"] == "accepted"
     assert scan(client, tokens["hub2"], tid, "in_transit").json()["decision"] == "accepted"
     assert scan(client, tokens["pm2"], tid, "returned_to_sender").json()["decision"] == "accepted"
     detail = client.get(f"/api/items/{tid}", headers=h).json()

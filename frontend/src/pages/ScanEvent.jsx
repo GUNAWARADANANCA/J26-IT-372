@@ -1,16 +1,18 @@
 import { useState } from 'react'
 import { api } from '../api.js'
 import Icon from '../components/icons.jsx'
-import { DecisionBadge, LocationBadge } from '../components/StatusBadge.jsx'
+import { useAuth } from '../auth.jsx'
+import { DecisionBadge, OfficeCheckBadge } from '../components/StatusBadge.jsx'
 import { Alert, Button, Card, DescriptionList, ErrorBox, Field, PageHeader, StepNumber, inputClass } from '../components/ui.jsx'
 
 // Desktop scan entry for counter and hub staff (USB barcode readers type the ID).
-// Postmen use the mobile app, which also works offline.
+// Postmen use the mobile app, which also works offline. Scans are recorded for the office of the signed-in
+// account; no location is read.
 export default function ScanEvent() {
+  const { user } = useAuth()
   const [tid, setTid] = useState('')
   const [info, setInfo] = useState(null)
   const [status, setStatus] = useState('')
-  const [useLocation, setUseLocation] = useState(true)
   const [result, setResult] = useState(null)
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -25,23 +27,12 @@ export default function ScanEvent() {
     } catch (err) { setError(err) }
   }
 
-  const position = () => new Promise((resolve) => {
-    if (!useLocation || !navigator.geolocation) return resolve({ permission: 'unavailable' })
-    navigator.geolocation.getCurrentPosition(
-      (p) => resolve({ latitude: p.coords.latitude, longitude: p.coords.longitude, accuracy_m: p.coords.accuracy,
-        fix_age_s: Math.max(0, (Date.now() - p.timestamp) / 1000), permission: 'granted', provider: 'browser' }),
-      (err) => resolve({ permission: err.code === 1 ? 'denied' : err.code === 3 ? 'timeout' : 'unavailable' }),
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
-    )
-  })
-
   async function submit() {
     setBusy(true); setError(null)
     try {
-      const location = await position()
       const res = await api('/api/scans', { method: 'POST', body: {
         event_id: crypto.randomUUID(), item_id: info.tracking_id, requested_status: status,
-        captured_at: new Date().toISOString(), expected_revision: info.revision, device_id: 'web', client_version: 'web-1.0', location,
+        captured_at: new Date().toISOString(), expected_revision: info.revision, device_id: 'web', client_version: 'web-1.0',
       } })
       setResult({ ...res, tracking_id: info.tracking_id })
       setTid(''); setInfo(null)
@@ -57,7 +48,7 @@ export default function ScanEvent() {
       {result && (
         <Alert tone={result.decision === 'accepted' ? 'green' : 'amber'}
           title={result.decision === 'accepted' ? `Scan recorded for ${result.tracking_id}` : `Scan for ${result.tracking_id} is held for review`}>
-          <div className="mt-1 flex flex-wrap gap-2"><DecisionBadge decision={result.decision} /><LocationBadge result={result.location?.result} /></div>
+          <div className="mt-1 flex flex-wrap gap-2"><DecisionBadge decision={result.decision} /><OfficeCheckBadge check={result.office_check} /></div>
           {result.reasons?.map((r) => <p key={r.code} className="mt-1">{r.message}</p>)}
           {result.decision !== 'accepted' && <p className="mt-1">The item status will not change until a postmaster approves it.</p>}
         </Alert>
@@ -96,10 +87,7 @@ export default function ScanEvent() {
                         {info.allowed_statuses.map((s) => <option key={s.status} value={s.status}>{s.label}</option>)}
                       </select>
                     </Field>
-                    <label className="flex items-start gap-2 text-sm">
-                      <input type="checkbox" className="mt-0.5" checked={useLocation} onChange={(e) => setUseLocation(e.target.checked)} />
-                      <span>Attach this computer&apos;s location<span className="block text-xs text-slate-500">A browser estimate, which may be coarse. It is compared with the office&apos;s reference zone.</span></span>
-                    </label>
+                    <p className="text-xs text-slate-600">Recorded for <b>{user.office_name || user.office_id}</b>, the office of your account. If the letter was not sent to your office, the scan waits for a postmaster’s review.</p>
                     <div className="flex flex-wrap gap-2 border-t border-slate-200 pt-4">
                       <Button icon="tick" busy={busy} onClick={submit}>Record scan</Button>
                       <Button tone="secondary" onClick={() => { setInfo(null); setTid('') }}>Cancel</Button>

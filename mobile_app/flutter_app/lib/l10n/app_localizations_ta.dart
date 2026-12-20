@@ -323,13 +323,6 @@ class AppLocalizationsTa extends AppLocalizations {
       'IoT தராசு நிலை, பூஜ்ஜியமாக்கல், அளவுத்திருத்தம்';
 
   @override
-  String get taskOffices => 'அலுவலகங்களும் வலயங்களும்';
-
-  @override
-  String get taskOfficesHint =>
-      'இருப்பிடச் சரிபார்ப்புக்கான குறிப்புப் புள்ளிகள்';
-
-  @override
   String get taskTrack => 'கடிதத்தைக் கண்காணி';
 
   @override
@@ -397,33 +390,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get decPending => 'பதிவேற்றக் காத்திருக்கிறது';
-
-  @override
-  String get locConsistent => 'இருப்பிடம் பொருந்துகிறது';
-
-  @override
-  String get locUncertain => 'இருப்பிடம் உறுதியில்லை';
-
-  @override
-  String get locMismatch => 'இருப்பிடம் பொருந்தவில்லை';
-
-  @override
-  String get locUnlocated => 'இருப்பிடம் அனுப்பப்படவில்லை';
-
-  @override
-  String get locNotAssessed => 'இருப்பிடம் சரிபார்க்கப்படவில்லை';
-
-  @override
-  String get locDenied =>
-      'இருப்பிட அனுமதி மறுக்கப்பட்டது – ஸ்கேன் இருப்பிடம் இல்லாமல் சேமிக்கப்பட்டது';
-
-  @override
-  String get locTimeout =>
-      'உரிய நேரத்தில் இருப்பிடம் கிடைக்கவில்லை – ஸ்கேன் இருப்பிடம் இல்லாமல் சேமிக்கப்பட்டது';
-
-  @override
-  String get locUnavailable =>
-      'இருப்பிடச் சேவை அணைக்கப்பட்டுள்ளது அல்லது கிடைக்கவில்லை';
 
   @override
   String get obQueued => 'வரிசையில்';
@@ -523,7 +489,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get destinationTown => 'சேருமிட நகரம்';
 
   @override
-  String get assignedPostman => 'ஒதுக்கப்பட்ட தபால்காரர்';
+  String get assignedPostman => 'எடுத்துச் சென்ற தபால்காரர்';
 
   @override
   String get deliverTo => 'விநியோகிக்க வேண்டியவர்';
@@ -567,11 +533,11 @@ class AppLocalizationsTa extends AppLocalizations {
   String get otherReason => 'உங்கள் சொந்த வார்த்தைகளில் காரணம்';
 
   @override
-  String get ackTitle => 'விநியோக ஒப்புகை';
+  String get ackTitle => 'பெறுநரின் கையொப்பம்';
 
   @override
   String get ackHint =>
-      'விநியோகிக்கப்பட்ட கடிதத்துக்கு அவசியம்: பெறுநர் எவ்வாறு ஒப்புக்கொண்டார்?';
+      'விநியோகிக்கப்படும் ஒவ்வொரு கடிதத்துக்கும் அவசியம்: பெறுபவர் இந்தத் திரையில் கையொப்பமிடுவார்.';
 
   @override
   String get ackSignature => 'கையொப்பம்';
@@ -593,9 +559,6 @@ class AppLocalizationsTa extends AppLocalizations {
       'உதா: தானே, வாழ்க்கைத் துணை, பாதுகாப்பு அலுவலர்';
 
   @override
-  String get sheetNumber => 'விநியோகத் தாள் / பக்க இலக்கம்';
-
-  @override
   String get signature => 'பெறுநரின் கையொப்பம்';
 
   @override
@@ -612,27 +575,13 @@ class AppLocalizationsTa extends AppLocalizations {
   String get clearSignature => 'கையொப்பத்தை அழி';
 
   @override
-  String get noAckPossible => 'ஒப்புகை பெற முடியவில்லை';
-
-  @override
-  String get noAckPossibleHint =>
-      'அங்கீகரிக்கப்பட்ட விதிவிலக்கை விவரிக்கவும். ஸ்கேன் தபால் அதிபருக்காக நிறுத்திவைக்கப்படும்.';
-
-  @override
   String get exceptionReason => 'விதிவிலக்குக் காரணம்';
 
   @override
   String get notes => 'குறிப்புகள்';
 
   @override
-  String get locationNotice =>
-      'நீங்கள் சேமி என்பதை அழுத்தும்போது மட்டும் உங்கள் இருப்பிடம் ஒருமுறை படிக்கப்படும். தபால் அதிபர் அதைச் சான்றின் தரமாகப் பார்க்கிறார் – அது விநியோகத்துக்கான நிரூபணம் அல்ல.';
-
-  @override
   String get saveScan => 'ஸ்கேனைச் சேமி';
-
-  @override
-  String get readingLocation => 'இருப்பிடம் படிக்கப்படுகிறது…';
 
   @override
   String get errChooseStatus => 'புதிய நிலையைத் தேர்ந்தெடுக்கவும்';
@@ -642,19 +591,11 @@ class AppLocalizationsTa extends AppLocalizations {
       'காரணத்தைத் தேர்ந்தெடுக்கவும் அல்லது தட்டச்சு செய்யவும்';
 
   @override
-  String get errExceptionTooShort =>
-      'விதிவிலக்கைக் குறைந்தது 5 எழுத்துகளில் விவரிக்கவும்';
-
-  @override
   String get errRecipientNameRequired =>
       'கடிதத்தைப் பெற்றவரின் பெயரை உள்ளிடவும்';
 
   @override
   String get errSignatureRequired => 'கையொப்பமிடுமாறு பெறுநரிடம் கேளுங்கள்';
-
-  @override
-  String get errSheetRequired =>
-      'விநியோகத் தாள் அல்லது பக்க இலக்கத்தை உள்ளிடவும்';
 
   @override
   String get outcomeAcceptedTitle => 'ஏற்கப்பட்டது';
@@ -693,18 +634,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get statusRecorded => 'பதிவுசெய்யப்பட்ட நிலை';
-
-  @override
-  String get locationEvidence => 'இருப்பிடச் சான்று';
-
-  @override
-  String locationQuality(int metres, int seconds) {
-    return '± $metres மீ, $seconds வினாடிகள் பழையது';
-  }
-
-  @override
-  String get mockLocationWarning =>
-      'தொலைபேசி போலியான இருப்பிடத்தைத் தெரிவித்தது. ஸ்கேன் மீளாய்வுக்காக நிறுத்திவைக்கப்படும்.';
 
   @override
   String get scanNext => 'அடுத்த கடிதத்தை ஸ்கேன் செய்';
@@ -1607,33 +1536,11 @@ class AppLocalizationsTa extends AppLocalizations {
   String get recordAScan => 'ஸ்கேனைப் பதிவுசெய்';
 
   @override
-  String get assignPostman => 'தபால்காரரை ஒதுக்கு';
-
-  @override
-  String assignedTo(String user) {
-    return '$user க்கு ஒதுக்கப்பட்டது';
-  }
-
-  @override
-  String get noPostmenAtOffice =>
-      'சேருமிட அலுவலகத்தில் செயலிலுள்ள தபால்காரர் இல்லை.';
-
-  @override
   String get details => 'விவரங்கள்';
 
   @override
   String byWorker(String worker, String role) {
     return '$worker ($role)';
-  }
-
-  @override
-  String locationAccuracy(int metres) {
-    return 'இருப்பிடத் துல்லியம் ± $metres மீ';
-  }
-
-  @override
-  String distanceFromZone(int metres) {
-    return 'குறிப்புப் பகுதியிலிருந்து $metres மீ';
   }
 
   @override
@@ -1670,7 +1577,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get flaggedIntro =>
-      'கடந்த 14 நாட்களில் கவனத்துக்காகக் குறிக்கப்பட்ட ஏற்கப்பட்ட ஸ்கேன்கள் (உதா: உறுதியற்ற இருப்பிடம்). நடவடிக்கை தேவையில்லை.';
+      'கடந்த 14 நாட்களில் கவனத்துக்காகக் குறிக்கப்பட்ட ஏற்கப்பட்ட ஸ்கேன்கள். நடவடிக்கை தேவையில்லை.';
 
   @override
   String get noHeldScans => 'மீளாய்வுக்குக் காத்திருக்கும் ஸ்கேன்கள் இல்லை';
@@ -1682,9 +1589,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String requestedStatus(String status) {
     return 'கோரப்பட்டது: $status';
   }
-
-  @override
-  String get mockLocation => 'போலி இருப்பிடம்';
 
   @override
   String get offlineScan => 'இணைப்பின்றிச் சேமிக்கப்பட்டது';
@@ -1883,50 +1787,6 @@ class AppLocalizationsTa extends AppLocalizations {
       'எதிர்மறை நிறை – தளத்தை வெறுமையாக்கிப் பூஜ்ஜியமாக்கவும்.';
 
   @override
-  String get officesIntro =>
-      'ஸ்கேன்கள் எங்கே செய்யப்பட்டன என்பதைச் சரிபார்க்க ஒவ்வொரு அலுவலகத்தின் குறிப்புப் புள்ளியும் ஆரையும் பயன்படுகின்றன.';
-
-  @override
-  String get referencePoint => 'குறிப்புப் புள்ளி';
-
-  @override
-  String get zoneRadius => 'அலுவலக வலய ஆரை (மீ)';
-
-  @override
-  String get serviceRadius => 'விநியோகப் பகுதி ஆரை';
-
-  @override
-  String get provenance => 'மூலம் (புள்ளி எவ்வாறு அளக்கப்பட்டது)';
-
-  @override
-  String get provenanceHint =>
-      'அவசியம். இது புள்ளியுடன் சேமிக்கப்பட்டுப் பதிவுசெய்யப்படும்.';
-
-  @override
-  String provenanceDefault(String date, int metres) {
-    return '$date அன்று இடத்திலேயே தொலைபேசி GPS மூலம் அளக்கப்பட்டது, துல்லியம் ± $metres மீ';
-  }
-
-  @override
-  String get useMyLocation =>
-      'எனது இருப்பிடத்தைக் குறிப்புப் புள்ளியாகப் பயன்படுத்து';
-
-  @override
-  String get setReferencePoint => 'குறிப்புப் புள்ளியை அமை';
-
-  @override
-  String setReferencePointBody(String office) {
-    return '$office இன் நுழைவாயிலில் நிற்கவும். இந்த இருப்பிடம் அலுவலகத்தின் குறிப்புப் புள்ளியாகும்:';
-  }
-
-  @override
-  String get poorAccuracy =>
-      'இருப்பிடம் துல்லியமாக இல்லை. வெளியே அல்லது ஜன்னலுக்கு அருகில் சென்று மீண்டும் முயலவும்.';
-
-  @override
-  String get officeUpdated => 'அலுவலகக் குறிப்புப் புள்ளி சேமிக்கப்பட்டது';
-
-  @override
   String get registeredItems => 'பதிவுசெய்த பொருட்கள்';
 
   @override
@@ -2028,7 +1888,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get aboutBody =>
-      'PostAssist LK உள்நாட்டுப் பதிவுக் கடிதங்களை ஏற்க, லேபலிட, கண்காணிக்க தபால் ஊழியர்களுக்கு உதவுகிறது. கருமபீட அலுவலர்கள் உதவியுடனான முகவரி வாசிப்பு மற்றும் IoT தராசுடன் கடிதங்களைப் பதிவுசெய்கிறார்கள்; தபால்காரர்களும் பரிமாற்ற மைய அலுவலர்களும் தொலைபேசியின் இருப்பிடத்துடன் ஒவ்வொரு கையளிப்பையும் பதிவுசெய்கிறார்கள்; தபால் அதிபர்கள் விதிவிலக்குகளையும் அனுப்புநர் செய்திகளையும் மீளாய்வு செய்கிறார்கள்.';
+      'PostAssist LK உள்நாட்டுப் பதிவுக் கடிதங்களை ஏற்க, லேபலிட, கண்காணிக்க தபால் ஊழியர்களுக்கு உதவுகிறது. கருமபீட அலுவலர்கள் உதவியுடனான முகவரி வாசிப்பு மற்றும் IoT தராசுடன் கடிதங்களைப் பதிவுசெய்கிறார்கள்; ஒவ்வொரு அலுவலகமும் கடிதம் வந்ததையும் புறப்பட்டதையும் பதிவுசெய்கிறது; தபால்காரர்கள் பெறுநரின் ஒப்புதலுடன் விநியோகத்தைப் பதிவுசெய்கிறார்கள்; தபால் அதிபர்கள் விதிவிலக்குகளையும் அனுப்புநர் செய்திகளையும் மீளாய்வு செய்கிறார்கள்.';
 
   @override
   String version(String version) {
@@ -2043,7 +1903,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get privacyLocation =>
-      'இருப்பிடம்: ஸ்கேனைச் சேமிக்கும்போது ஒருமுறை படிக்கப்படும், அதன் துல்லியம், வயது, போலியானதா என்பதுடன். பின்னணியில் ஒருபோதும் கண்காணிக்கப்படாது.';
+      'இருப்பிடம்: செயலி உங்கள் தொலைபேசியின் இருப்பிடத்தைப் படிப்பதோ சேமிப்பதோ இல்லை. ஒவ்வொரு ஸ்கேனும் உங்கள் கணக்கின் அலுவலகத்திற்காகப் பதிவுசெய்யப்படுகிறது.';
 
   @override
   String get privacyCamera =>
@@ -2094,4 +1954,109 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get standardsBody =>
       'இடைமுகம் இலங்கை டிஜிட்டல் வடிவமைப்பு முறைமையின் (SLDDS, டிஜிட்டல் பொருளாதார அமைச்சு, 2026 பொதுமக்கள் கருத்துக்கான வரைவு) கொள்கைகளைப் பின்பற்றுகிறது: எளிய மொழி, மூன்று உத்தியோகபூர்வ மொழிகள், கைபேசி-முதன்மை வடிவமைப்புகள், சீரான கூறுகள், WCAG 2.2 AA அணுகல்தன்மை. இது அரச நிறுவனத்தால் முறையாக மதிப்பிடப்படவோ அங்கீகரிக்கப்படவோ இல்லை.';
+
+  @override
+  String get officeConsistent => 'அலுவலகம் பொருந்துகிறது';
+
+  @override
+  String get officeMismatch => 'வேறு அலுவலகம் – மீளாய்வுக்காக நிறுத்தப்பட்டது';
+
+  @override
+  String get officeNotChecked => 'அலுவலகம் சரிபார்க்கப்படவில்லை';
+
+  @override
+  String scanOfficeNotice(String office) {
+    return 'இந்த ஸ்கேன் $office க்காகப் பதிவுசெய்யப்படுகிறது. செயலி உங்கள் தொலைபேசியின் இருப்பிடத்தைப் பயன்படுத்தாது.';
+  }
+
+  @override
+  String recordedAtOffice(String office) {
+    return '$office இல் பதிவுசெய்யப்பட்டது';
+  }
+
+  @override
+  String get handlingRef => 'கையாளுதல் குறிப்பு';
+
+  @override
+  String get taskHandling => 'பெறுதல் & அனுப்புதல்';
+
+  @override
+  String get taskHandlingHint =>
+      'உங்கள் அலுவலகத்திற்கு வரும் அல்லது புறப்படும் கடிதங்களை ஸ்கேன் செய்யுங்கள்';
+
+  @override
+  String get modeReceive => 'பெறுதல்';
+
+  @override
+  String get modeDispatch => 'அனுப்புதல்';
+
+  @override
+  String get receiveHint => 'கடிதம் உங்கள் அலுவலகத்திற்கு வந்தது';
+
+  @override
+  String get dispatchHint => 'கடிதம் அடுத்த அலுவலகத்திற்குப் புறப்படுகிறது';
+
+  @override
+  String get handlingScan => 'கடிதத்தின் லேபலை ஸ்கேன் செய்யுங்கள்';
+
+  @override
+  String get receivedHere => 'உங்கள் அலுவலகத்தில் பெறப்பட்டது';
+
+  @override
+  String get alreadyHere => 'இந்தக் கடிதம் ஏற்கனவே உங்கள் அலுவலகத்தில் உள்ளது';
+
+  @override
+  String dispatchedTo(String office) {
+    return '$office க்கு அனுப்பப்பட்டது';
+  }
+
+  @override
+  String get suggestedNext => 'பரிந்துரைக்கப்பட்ட அடுத்த அலுவலகம்';
+
+  @override
+  String get sendHere => 'இந்த அலுவலகத்திற்கு அனுப்பவும்';
+
+  @override
+  String get directToDelivery => 'விநியோக அலுவலகத்திற்கு நேரடியாக';
+
+  @override
+  String get deliverFromHere =>
+      'இந்தக் கடிதத்தை உங்கள் அலுவலகமே விநியோகிக்கிறது – விநியோகத்துக்காகக் கையளியுங்கள்.';
+
+  @override
+  String get handOver => 'விநியோகத்துக்காகக் கையளி';
+
+  @override
+  String get notHeldHere =>
+      'உங்கள் அலுவலகம் இந்தக் கடிதத்தைப் பெறவில்லை. முதலில் \'பெறுதல்\' பயன்படுத்தவும்.';
+
+  @override
+  String nextOfficeLine(String office) {
+    return 'அடுத்து: $office';
+  }
+
+  @override
+  String onTheWayTo(String office) {
+    return '$office நோக்கிச் செல்கிறது';
+  }
+
+  @override
+  String get journeyTitle => 'தபால் அலுவலகங்கள் வழியான பயணம்';
+
+  @override
+  String receivedAtTime(String time) {
+    return 'பெறப்பட்டது $time';
+  }
+
+  @override
+  String leftAtTime(String time) {
+    return 'புறப்பட்டது $time';
+  }
+
+  @override
+  String get hereNow => 'இப்போது இங்கே';
+
+  @override
+  String get needsNetwork =>
+      'பெறுதலுக்கும் அனுப்புதலுக்கும் சேவையகத்துடன் இணைப்பு தேவை.';
 }

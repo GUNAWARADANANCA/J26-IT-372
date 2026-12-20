@@ -1,4 +1,4 @@
-"""Unit tests for the deterministic parts: tariff, location, identifiers, address guard."""
+"""Unit tests for the deterministic parts: tariff, office check, identifiers, address guard."""
 from __future__ import annotations
 
 import json
@@ -10,7 +10,7 @@ import pytest
 from app.services import state_machine as sm
 from app.services.address.normalizer import guard, rule_normalize
 from app.services.address.text import dominant_script, tokenize
-from app.services.location import DEFAULT_POLICY, assess, p_inside_circle, sigma_from_accuracy
+from app.services.custody_check import expected_office, office_check
 from app.services.tariff import TariffError, compute_quote, find_band, select_tariff, validate_tariff
 from app.services.tracking_id import ALPHABET, is_valid_tracking_id, new_tracking_id
 
@@ -94,47 +94,39 @@ def test_find_band_exclusive_lower_edge(tariff):
     assert find_band(tariff, Decimal("30"))["max_inclusive_g"] == 30
 
 
-# ------------------------------------------------------------------ location (SO3)
-def test_rayleigh_quantile():
-    sigma = sigma_from_accuracy(10, 0.68)
-    assert p_inside_circle(0, 10, sigma) == pytest.approx(0.68, abs=0.005)
-    assert p_inside_circle(0, 1e9, 5) == pytest.approx(1.0, abs=1e-6)
-    assert p_inside_circle(5000, 100, 10) == pytest.approx(0.0, abs=1e-9)
-    # Far away but inside a huge zone: must not underflow to 0.
-    assert p_inside_circle(5000, 5100, 10) == pytest.approx(1.0, abs=1e-3)
+# ------------------------------------------------------------------ office-level custody check (SO3)
+ITEM = {"origin_office_id": "KDW-PO", "destination_office_id": "OF-00628",
+        "custody": {"state": "in_transit", "office_id": "KDW-PO", "to_office_id": "COL-CMX"}}
 
 
-ZONE = {"type": "office_facility", "id": "X", "label": "Test PO", "latitude": 6.9, "longitude": 79.9, "radius_m": 150}
+def _user(office, role="hub_officer"):
+    return {"username": "u", "role": role, "office_id": office}
 
 
-def _fix(dlat_m=0.0, acc=10, age=5, **kw):
-    return {"latitude": 6.9 + dlat_m / 111_195, "longitude": 79.9, "accuracy_m": acc, "fix_age_s": age, **kw}
+def test_expected_office_follows_custody():
+    assert expected_office(ITEM, "in_transit") == "COL-CMX"                 # where it was sent
+    assert expected_office(ITEM, "at_destination_office") == "COL-CMX"      # still on its way there
+    at_home = {**ITEM, "custody": {"state": "at_office", "office_id": "OF-00628"}}
+    assert expected_office(at_home, "out_for_delivery") == "OF-00628"
+    assert expected_office({**ITEM, "custody": {"state": "at_office", "office_id": "KDW-PO"}}, "dispatched") == "KDW-PO"
 
 
-@pytest.mark.parametrize("fix,expected", [
-    (_fix(0, 10), "consistent"),
-    (_fix(1000, 10), "mismatch"),
-    (_fix(150, 40), "uncertain"),                  # on the edge with a broad fix
-    (_fix(0, 10, age=600), "uncertain"),           # stale (T09)
-    (_fix(0, 900), "uncertain"),                   # imprecise
-    ({"permission": "denied"}, "unlocated"),       # T09
+@pytest.mark.parametrize("office,status,expected", [
+    ("COL-CMX", "in_transit", "consistent"),
+    ("MLB-PO", "in_transit", "mismatch"),          # scanned at an office it was not sent to -> review
+    ("KDW-PO", "dispatched", "consistent"),
 ])
-def test_l2_policy(fix, expected):
-    assert assess(fix, ZONE, DEFAULT_POLICY)["result"] == expected
+def test_office_check(office, status, expected):
+    item = ITEM if status != "dispatched" else {**ITEM, "custody": {"state": "at_office", "office_id": "KDW-PO"}}
+    r = office_check(item, status, _user(office), {"MLB-PO": "Malabe", "COL-CMX": "CMX"})
+    assert r["result"] == expected and r["method"] == "office"
+    if expected == "mismatch":
+        assert "Malabe" in r["reasons"][0] and "CMX" in r["reasons"][0]
 
 
-def test_l1_ignores_accuracy_and_l0_does_not_assess():
-    l1 = {**DEFAULT_POLICY, "mode": "L1"}
-    assert assess(_fix(140, 500), ZONE, l1)["result"] == "consistent"
-    assert assess(_fix(1000, 10), ZONE, {**DEFAULT_POLICY, "mode": "L0"})["result"] == "not_assessed"
-
-
-def test_no_reference_is_never_verified():
-    assert assess(_fix(0, 5), None, DEFAULT_POLICY)["result"] == "uncertain"
-
-
-def test_mock_location_is_reported():
-    assert assess(_fix(0, 5, mock=True), ZONE, DEFAULT_POLICY)["mock_location"] is True
+def test_admin_and_unknown_custody_are_not_checked():
+    assert office_check(ITEM, "in_transit", _user("GPO", role="admin"))["result"] == "not_checked"
+    assert office_check({"origin_office_id": "A"}, "in_transit", _user("B"))["result"] == "not_checked"
 
 
 # ------------------------------------------------------------------ state machine

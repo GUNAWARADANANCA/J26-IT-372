@@ -5,11 +5,8 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <!-- Scan label barcodes / QR codes and photograph envelopes -->
     <uses-permission android:name="android.permission.CAMERA"/>
-    <!-- Location is read once, when a scan is saved (never in the background) -->
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <!-- No location permission: scans are recorded for the office of the signed-in account -->
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
-    <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
 
     <!-- usesCleartextTraffic: the research server runs on a laptop in a closed lab
          network over plain http (the app warns about it). Set it to false and use

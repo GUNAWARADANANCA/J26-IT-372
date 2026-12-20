@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api.js'
 import Icon from '../components/icons.jsx'
-import { LocationBadge, STATUS_LABEL } from '../components/StatusBadge.jsx'
+import { OfficeCheckBadge, STATUS_LABEL } from '../components/StatusBadge.jsx'
 import { Alert, Button, Card, EmptyState, ErrorBox, PageHeader, fmtTime, inputClass } from '../components/ui.jsx'
 
 export default function ReviewQueue() {
@@ -53,7 +53,7 @@ export default function ReviewQueue() {
                     <span className="flex items-center gap-1.5 text-slate-700">
                       {STATUS_LABEL[row.item_status]} <Icon name="arrow" className="h-3.5 w-3.5 text-slate-400" /> <b className="text-slate-900">{STATUS_LABEL[e.requested_status]}</b>
                     </span>
-                    <LocationBadge result={e.assessment?.result} />
+                    <OfficeCheckBadge check={e.assessment} />
                   </div>
                   <p className="text-xs text-slate-600">Scanned by {e.worker} ({e.worker_role?.replaceAll('_', ' ')}) · captured {fmtTime(e.captured_at)} · received {fmtTime(e.received_at)}</p>
                   <div className="rounded-md bg-amber-50 px-3 py-2 text-amber-950">
@@ -76,17 +76,17 @@ export default function ReviewQueue() {
           </ul>
         )}
       </Card>
-      <Card title={`Accepted but flagged – last 14 days (${flagged.length})`} description="These scans were applied, but the location check raised a concern. No action is required." padded={false}>
+      <Card title={`Accepted but flagged – last 14 days (${flagged.length})`} description="These scans were applied, but raised a concern. No action is required." padded={false}>
         {flagged.length === 0 ? <EmptyState icon="check" title="No flagged scans" /> : (
           <div className="overflow-x-auto">
             <table className="rows-hover w-full text-sm">
-              <thead><tr><th>Tracking ID</th><th>Status recorded</th><th>Location</th><th>Scanned by</th><th>Concern</th></tr></thead>
+              <thead><tr><th>Tracking ID</th><th>Status recorded</th><th>Office check</th><th>Scanned by</th><th>Concern</th></tr></thead>
               <tbody>
                 {flagged.map((row) => (
                   <tr key={row.event.event_id} className="border-t">
                     <td><Link className="link font-mono" to={`/items/${row.tracking_id}`}>{row.tracking_id}</Link></td>
                     <td>{STATUS_LABEL[row.event.requested_status]}</td>
-                    <td><LocationBadge result={row.event.assessment?.result} /></td>
+                    <td><OfficeCheckBadge check={row.event.assessment} /></td>
                     <td>{row.event.worker}</td>
                     <td className="text-xs text-slate-600">{row.event.assessment?.reasons?.join('; ')}</td>
                   </tr>

@@ -664,18 +664,6 @@ abstract class AppLocalizations {
   /// **'IoT scale status, tare, calibrate'**
   String get taskDevicesHint;
 
-  /// No description provided for @taskOffices.
-  ///
-  /// In en, this message translates to:
-  /// **'Offices and zones'**
-  String get taskOffices;
-
-  /// No description provided for @taskOfficesHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Reference points for location checks'**
-  String get taskOfficesHint;
-
   /// No description provided for @taskTrack.
   ///
   /// In en, this message translates to:
@@ -813,54 +801,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Waiting to upload'**
   String get decPending;
-
-  /// No description provided for @locConsistent.
-  ///
-  /// In en, this message translates to:
-  /// **'Location matches'**
-  String get locConsistent;
-
-  /// No description provided for @locUncertain.
-  ///
-  /// In en, this message translates to:
-  /// **'Location uncertain'**
-  String get locUncertain;
-
-  /// No description provided for @locMismatch.
-  ///
-  /// In en, this message translates to:
-  /// **'Location mismatch'**
-  String get locMismatch;
-
-  /// No description provided for @locUnlocated.
-  ///
-  /// In en, this message translates to:
-  /// **'No location sent'**
-  String get locUnlocated;
-
-  /// No description provided for @locNotAssessed.
-  ///
-  /// In en, this message translates to:
-  /// **'Location not checked'**
-  String get locNotAssessed;
-
-  /// No description provided for @locDenied.
-  ///
-  /// In en, this message translates to:
-  /// **'Location permission was refused – the scan was saved without location'**
-  String get locDenied;
-
-  /// No description provided for @locTimeout.
-  ///
-  /// In en, this message translates to:
-  /// **'No location fix in time – the scan was saved without location'**
-  String get locTimeout;
-
-  /// No description provided for @locUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Location is switched off or unavailable'**
-  String get locUnavailable;
 
   /// No description provided for @obQueued.
   ///
@@ -1045,7 +985,7 @@ abstract class AppLocalizations {
   /// No description provided for @assignedPostman.
   ///
   /// In en, this message translates to:
-  /// **'Assigned postman'**
+  /// **'Postman who took it out'**
   String get assignedPostman;
 
   /// No description provided for @deliverTo.
@@ -1129,13 +1069,13 @@ abstract class AppLocalizations {
   /// No description provided for @ackTitle.
   ///
   /// In en, this message translates to:
-  /// **'Delivery acknowledgement'**
+  /// **'Receiver\'s signature'**
   String get ackTitle;
 
   /// No description provided for @ackHint.
   ///
   /// In en, this message translates to:
-  /// **'Required for a delivered letter: how did the recipient acknowledge it?'**
+  /// **'Required for every delivered letter: the person who receives it signs on this screen.'**
   String get ackHint;
 
   /// No description provided for @ackSignature.
@@ -1174,12 +1114,6 @@ abstract class AppLocalizations {
   /// **'For example: self, spouse, security officer'**
   String get relationshipHint;
 
-  /// No description provided for @sheetNumber.
-  ///
-  /// In en, this message translates to:
-  /// **'Delivery sheet / page number'**
-  String get sheetNumber;
-
   /// No description provided for @signature.
   ///
   /// In en, this message translates to:
@@ -1210,18 +1144,6 @@ abstract class AppLocalizations {
   /// **'Clear signature'**
   String get clearSignature;
 
-  /// No description provided for @noAckPossible.
-  ///
-  /// In en, this message translates to:
-  /// **'No acknowledgement possible'**
-  String get noAckPossible;
-
-  /// No description provided for @noAckPossibleHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Describe the approved exception. The scan will be held for the postmaster.'**
-  String get noAckPossibleHint;
-
   /// No description provided for @exceptionReason.
   ///
   /// In en, this message translates to:
@@ -1234,23 +1156,11 @@ abstract class AppLocalizations {
   /// **'Notes'**
   String get notes;
 
-  /// No description provided for @locationNotice.
-  ///
-  /// In en, this message translates to:
-  /// **'Your location is read once, when you press Save. The postmaster sees it as evidence quality – it is not proof of delivery.'**
-  String get locationNotice;
-
   /// No description provided for @saveScan.
   ///
   /// In en, this message translates to:
   /// **'Save scan'**
   String get saveScan;
-
-  /// No description provided for @readingLocation.
-  ///
-  /// In en, this message translates to:
-  /// **'Reading location…'**
-  String get readingLocation;
 
   /// No description provided for @errChooseStatus.
   ///
@@ -1264,12 +1174,6 @@ abstract class AppLocalizations {
   /// **'Choose or type a reason'**
   String get errReasonRequired;
 
-  /// No description provided for @errExceptionTooShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Describe the exception in at least 5 characters'**
-  String get errExceptionTooShort;
-
   /// No description provided for @errRecipientNameRequired.
   ///
   /// In en, this message translates to:
@@ -1281,12 +1185,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ask the recipient to sign'**
   String get errSignatureRequired;
-
-  /// No description provided for @errSheetRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter the delivery sheet or page number'**
-  String get errSheetRequired;
 
   /// No description provided for @outcomeAcceptedTitle.
   ///
@@ -1353,24 +1251,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Status recorded'**
   String get statusRecorded;
-
-  /// No description provided for @locationEvidence.
-  ///
-  /// In en, this message translates to:
-  /// **'Location evidence'**
-  String get locationEvidence;
-
-  /// No description provided for @locationQuality.
-  ///
-  /// In en, this message translates to:
-  /// **'± {metres} m, {seconds} s old'**
-  String locationQuality(int metres, int seconds);
-
-  /// No description provided for @mockLocationWarning.
-  ///
-  /// In en, this message translates to:
-  /// **'The phone reported a simulated (mock) location. The scan will be held for review.'**
-  String get mockLocationWarning;
 
   /// No description provided for @scanNext.
   ///
@@ -2944,24 +2824,6 @@ abstract class AppLocalizations {
   /// **'Record a scan'**
   String get recordAScan;
 
-  /// No description provided for @assignPostman.
-  ///
-  /// In en, this message translates to:
-  /// **'Assign postman'**
-  String get assignPostman;
-
-  /// No description provided for @assignedTo.
-  ///
-  /// In en, this message translates to:
-  /// **'Assigned to {user}'**
-  String assignedTo(String user);
-
-  /// No description provided for @noPostmenAtOffice.
-  ///
-  /// In en, this message translates to:
-  /// **'There is no active postman at the destination office.'**
-  String get noPostmenAtOffice;
-
   /// No description provided for @details.
   ///
   /// In en, this message translates to:
@@ -2973,18 +2835,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'By {worker} ({role})'**
   String byWorker(String worker, String role);
-
-  /// No description provided for @locationAccuracy.
-  ///
-  /// In en, this message translates to:
-  /// **'Location accuracy ± {metres} m'**
-  String locationAccuracy(int metres);
-
-  /// No description provided for @distanceFromZone.
-  ///
-  /// In en, this message translates to:
-  /// **'{metres} m from the reference area'**
-  String distanceFromZone(int metres);
 
   /// No description provided for @savedOffline.
   ///
@@ -3031,7 +2881,7 @@ abstract class AppLocalizations {
   /// No description provided for @flaggedIntro.
   ///
   /// In en, this message translates to:
-  /// **'Accepted scans marked for attention in the last 14 days (for example an uncertain location). No action is needed.'**
+  /// **'Accepted scans marked for attention in the last 14 days. No action is needed.'**
   String get flaggedIntro;
 
   /// No description provided for @noHeldScans.
@@ -3051,12 +2901,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Requested: {status}'**
   String requestedStatus(String status);
-
-  /// No description provided for @mockLocation.
-  ///
-  /// In en, this message translates to:
-  /// **'Simulated location'**
-  String get mockLocation;
 
   /// No description provided for @offlineScan.
   ///
@@ -3418,78 +3262,6 @@ abstract class AppLocalizations {
   /// **'Negative weight – empty the platform and tare.'**
   String get wpNegative;
 
-  /// No description provided for @officesIntro.
-  ///
-  /// In en, this message translates to:
-  /// **'Each office\'s reference point and radius are used to check where scans were made.'**
-  String get officesIntro;
-
-  /// No description provided for @referencePoint.
-  ///
-  /// In en, this message translates to:
-  /// **'Reference point'**
-  String get referencePoint;
-
-  /// No description provided for @zoneRadius.
-  ///
-  /// In en, this message translates to:
-  /// **'Office zone radius (m)'**
-  String get zoneRadius;
-
-  /// No description provided for @serviceRadius.
-  ///
-  /// In en, this message translates to:
-  /// **'Delivery area radius'**
-  String get serviceRadius;
-
-  /// No description provided for @provenance.
-  ///
-  /// In en, this message translates to:
-  /// **'Provenance (how the point was measured)'**
-  String get provenance;
-
-  /// No description provided for @provenanceHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Required. It is stored with the point and logged.'**
-  String get provenanceHint;
-
-  /// No description provided for @provenanceDefault.
-  ///
-  /// In en, this message translates to:
-  /// **'Measured on site {date} with phone GPS, accuracy ± {metres} m'**
-  String provenanceDefault(String date, int metres);
-
-  /// No description provided for @useMyLocation.
-  ///
-  /// In en, this message translates to:
-  /// **'Use my location as the reference point'**
-  String get useMyLocation;
-
-  /// No description provided for @setReferencePoint.
-  ///
-  /// In en, this message translates to:
-  /// **'Set reference point'**
-  String get setReferencePoint;
-
-  /// No description provided for @setReferencePointBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Stand at the entrance of {office}. This position becomes the office\'s reference point:'**
-  String setReferencePointBody(String office);
-
-  /// No description provided for @poorAccuracy.
-  ///
-  /// In en, this message translates to:
-  /// **'The location is not precise. Move outside or near a window and try again.'**
-  String get poorAccuracy;
-
-  /// No description provided for @officeUpdated.
-  ///
-  /// In en, this message translates to:
-  /// **'Office reference point saved'**
-  String get officeUpdated;
-
   /// No description provided for @registeredItems.
   ///
   /// In en, this message translates to:
@@ -3673,7 +3445,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutBody.
   ///
   /// In en, this message translates to:
-  /// **'PostAssist LK helps postal staff accept, label and track domestic registered letters. Counter officers register letters with assisted address reading and an IoT scale; postmen and hub officers record each handover with the phone\'s location; postmasters review exceptions and sender messages.'**
+  /// **'PostAssist LK helps postal staff accept, label and track domestic registered letters. Counter officers register letters with assisted address reading and an IoT scale; each office records when a letter arrives and leaves; postmen record the delivery with the recipient\'s acknowledgement; postmasters review exceptions and sender messages.'**
   String get aboutBody;
 
   /// No description provided for @version.
@@ -3697,7 +3469,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyLocation.
   ///
   /// In en, this message translates to:
-  /// **'Location: read once when you save a scan, with its accuracy, age and whether it is simulated. It is never tracked in the background.'**
+  /// **'Location: the app does not read or store your phone\'s location. Each scan is recorded for the office of your account.'**
   String get privacyLocation;
 
   /// No description provided for @privacyCamera.
@@ -3777,6 +3549,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The interface follows the principles of the Sri Lanka Digital Design System (SLDDS, Ministry of Digital Economy, 2026 draft for public consultation): plain language, the three official languages, mobile-first layouts, consistent components and WCAG 2.2 AA accessibility. It has not been formally assessed or approved by a government body.'**
   String get standardsBody;
+
+  /// No description provided for @officeConsistent.
+  ///
+  /// In en, this message translates to:
+  /// **'Office matches'**
+  String get officeConsistent;
+
+  /// No description provided for @officeMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Different office – held for review'**
+  String get officeMismatch;
+
+  /// No description provided for @officeNotChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Office not checked'**
+  String get officeNotChecked;
+
+  /// No description provided for @scanOfficeNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This scan is recorded for {office}. The app does not use your phone\'s location.'**
+  String scanOfficeNotice(String office);
+
+  /// No description provided for @recordedAtOffice.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded at {office}'**
+  String recordedAtOffice(String office);
+
+  /// No description provided for @handlingRef.
+  ///
+  /// In en, this message translates to:
+  /// **'Handling reference'**
+  String get handlingRef;
+
+  /// No description provided for @taskHandling.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive & dispatch'**
+  String get taskHandling;
+
+  /// No description provided for @taskHandlingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan letters arriving at or leaving your office'**
+  String get taskHandlingHint;
+
+  /// No description provided for @modeReceive.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive'**
+  String get modeReceive;
+
+  /// No description provided for @modeDispatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatch'**
+  String get modeDispatch;
+
+  /// No description provided for @receiveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The letter arrived at your office'**
+  String get receiveHint;
+
+  /// No description provided for @dispatchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The letter leaves for the next office'**
+  String get dispatchHint;
+
+  /// No description provided for @handlingScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the letter\'s label'**
+  String get handlingScan;
+
+  /// No description provided for @receivedHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Received at your office'**
+  String get receivedHere;
+
+  /// No description provided for @alreadyHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Your office already has this letter'**
+  String get alreadyHere;
+
+  /// No description provided for @dispatchedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to {office}'**
+  String dispatchedTo(String office);
+
+  /// No description provided for @suggestedNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested next office'**
+  String get suggestedNext;
+
+  /// No description provided for @sendHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to this office'**
+  String get sendHere;
+
+  /// No description provided for @directToDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'direct to the delivery office'**
+  String get directToDelivery;
+
+  /// No description provided for @deliverFromHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Your office delivers this letter – hand it over for delivery.'**
+  String get deliverFromHere;
+
+  /// No description provided for @handOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand over for delivery'**
+  String get handOver;
+
+  /// No description provided for @notHeldHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Your office has not received this letter. Use Receive first.'**
+  String get notHeldHere;
+
+  /// No description provided for @nextOfficeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {office}'**
+  String nextOfficeLine(String office);
+
+  /// No description provided for @onTheWayTo.
+  ///
+  /// In en, this message translates to:
+  /// **'On the way to {office}'**
+  String onTheWayTo(String office);
+
+  /// No description provided for @journeyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Journey through the post offices'**
+  String get journeyTitle;
+
+  /// No description provided for @receivedAtTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Received {time}'**
+  String receivedAtTime(String time);
+
+  /// No description provided for @leftAtTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Left {time}'**
+  String leftAtTime(String time);
+
+  /// No description provided for @hereNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Here now'**
+  String get hereNow;
+
+  /// No description provided for @needsNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive and dispatch need a connection to the server.'**
+  String get needsNetwork;
 }
 
 class _AppLocalizationsDelegate

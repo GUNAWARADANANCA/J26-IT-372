@@ -18,16 +18,13 @@ export function StatusBadge({ status }) {
   return <Badge tone={STATUS_TONE[status] || 'slate'} dot>{STATUS_LABEL[status] || status}</Badge>
 }
 
-const LOC_TONE = { consistent: 'green', uncertain: 'amber', mismatch: 'red', unlocated: 'slate', not_assessed: 'slate' }
-const LOC_LABEL = {
-  consistent: 'Location matches', uncertain: 'Location uncertain', mismatch: 'Location mismatch',
-  unlocated: 'No location sent', not_assessed: 'Location not checked',
-}
-
-// Text + colour, never colour alone (NFR08)
-export function LocationBadge({ result }) {
-  if (!result) return null
-  return <Badge tone={LOC_TONE[result] || 'slate'} title="Scan location compared with the office reference zone">{LOC_LABEL[result] || `Location: ${result.replace('_', ' ')}`}</Badge>
+// Office-level evidence (no GPS): did the office that recorded the scan match the letter's custody?
+// Text + colour, never colour alone (NFR08). Older events from the retired GPS check show nothing.
+export function OfficeCheckBadge({ check, quiet = false }) {
+  if (!check || check.method !== 'office') return null
+  if (check.result === 'mismatch') return <Badge tone="amber" title={check.reasons?.join('; ')}>Different office</Badge>
+  if (check.result === 'consistent' && !quiet) return <Badge tone="green" title="Recorded by the office that holds the letter">Office matches</Badge>
+  return null
 }
 
 const DECISION_TONE = { accepted: 'green', accepted_after_review: 'green', held_for_review: 'amber', rejected_after_review: 'red' }

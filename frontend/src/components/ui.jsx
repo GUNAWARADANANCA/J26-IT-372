@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import Icon from './icons.jsx'
 
 const tones = {
-  primary: 'bg-brand-700 text-white shadow-sm hover:bg-brand-800 disabled:bg-slate-300 disabled:text-slate-600 disabled:shadow-none',
+  primary: 'bg-brand-600 text-white shadow-sm hover:bg-brand-700 disabled:bg-slate-300 disabled:text-slate-600 disabled:shadow-none',
   secondary: 'bg-white text-brand-800 border border-brand-300 hover:bg-brand-50 hover:border-brand-400 disabled:text-slate-400 disabled:border-slate-200 disabled:bg-white',
   danger: 'bg-red-700 text-white shadow-sm hover:bg-red-800 disabled:bg-slate-300 disabled:text-slate-600',
   'danger-outline': 'bg-white text-red-700 border border-red-300 hover:bg-red-50 disabled:text-slate-400 disabled:border-slate-200',
@@ -33,7 +33,7 @@ export function Button({ tone = 'primary', size = 'md', className = '', busy = f
 export function StepNumber({ step, done, current }) {
   const look = done
     ? 'bg-emerald-600 text-white'
-    : current ? 'bg-brand-700 text-white ring-4 ring-brand-100' : 'bg-white text-slate-500 ring-1 ring-inset ring-slate-300'
+    : current ? 'bg-brand-600 text-white ring-4 ring-brand-100' : 'bg-white text-slate-500 ring-1 ring-inset ring-slate-300'
   return (
     <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold ${look}`}>
       {done ? <Icon name="tick" className="h-4 w-4" /> : step}

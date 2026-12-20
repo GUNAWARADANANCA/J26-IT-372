@@ -88,6 +88,7 @@ export default function LabelPrint() {
         <div className="mt-2 [&_svg]:h-16 [&_svg]:w-full" dangerouslySetInnerHTML={{ __html: data.code128_svg }} />
         <p className="text-center font-mono text-xl font-bold tracking-widest">{data.tracking_id}</p>
         <p className="mt-1 text-center text-xs">Prototype identifier – not an official postal number</p>
+        <LabelRouting data={data} />
       </section>
 
       <section className="print-area rounded-lg border border-slate-300 bg-white p-4 text-sm" aria-label="Sender receipt">
@@ -115,6 +116,33 @@ export default function LabelPrint() {
         <p className="mt-2 text-xs">Tariff {data.tariff_version}. Track at: <span className="break-all">{data.tracking_link}</span></p>
         <p className="text-xs">Keep this receipt. Delivery is recorded against the approved acknowledgement procedure.</p>
       </section>
+    </div>
+  )
+}
+
+// Printed snapshot of the offices. The codes above carry only the tracking ID; staff at later offices
+// scan them and read the live next office from the record.
+function LabelRouting({ data }) {
+  const o = data.offices || {}
+  const r = data.recipient
+  const tag = (x) => (x ? `${x.name}${x.office_code ? ` · ${x.office_code}` : ''}${x.postcode ? ` · ${x.postcode}` : ''}` : '—')
+  return (
+    <div className="mt-3 border-t border-black pt-2 text-xs leading-snug">
+      <div className="grid grid-cols-2 gap-x-4 gap-y-1">
+        <div className="col-span-2">
+          <span className="font-semibold">To: </span>{r.name}, {[r.house_number, r.street, r.locality].filter(Boolean).join(', ')}
+          <span className="block text-sm font-bold uppercase">{[r.city, r.postcode].filter(Boolean).join('  ')}</span>
+        </div>
+        <div><span className="font-semibold">Origin office: </span>{tag(o.origin)}</div>
+        <div><span className="font-semibold">Final delivery office: </span>{tag(o.final_delivery_office)}</div>
+        <div><span className="font-semibold">Initial next office: </span>
+          {o.initial_next_office ? tag(o.initial_next_office) : o.no_transfer_required ? 'none – delivered from this office' : 'chosen when it is dispatched'}</div>
+        <div><span className="font-semibold">Weight / charge: </span>{data.weight.grams} g · Rs. {data.quote.total_lkr} ({data.payment.method})</div>
+        {o.origin_handling_ref && <div><span className="font-semibold">Origin handling ref: </span><span className="font-mono">{o.origin_handling_ref}</span></div>}
+        {o.reserved_destination_ref && <div><span className="font-semibold">Destination ref (reserved): </span><span className="font-mono">{o.reserved_destination_ref}</span></div>}
+      </div>
+      {o.route_network === 'simulation' && <p className="mt-1 font-semibold">Route from SIMULATION data – demonstration only.</p>}
+      <p className="mt-1 text-[10px]">{o.notice}</p>
     </div>
   )
 }
