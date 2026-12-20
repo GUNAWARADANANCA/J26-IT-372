@@ -14,8 +14,8 @@ enforces the same rules).
 |---|---|
 | **Counter officer** (`counter2`) | *Register a letter* in 5 steps: ① envelope photo (phone camera, gallery or the IoT scale's ESP32-CAM) → server reads the address (OCR / handwriting model) or you type it ② check the suggested recipient/sender fields (confidence %, low-confidence fields in red, town/postcode check) ③ destination office + sender e-mail/SMS updates, then *confirm* ④ weight from the IoT scale (live, *Use this weight* when stable) or an audited manual weight ⑤ tariff quote → payment → accept. Then **Label & receipt** (Code 128 + QR, sender's tracking QR), *verify the printed label* by scanning it. Also: drafts in progress, sender messages, scale & camera. |
 | **Hub officer** (`hub2`) | Scan label → *Dispatched / In transit / Arrived at destination office*. |
-| **Postman** (`postman2`) | Scan label → *Out for delivery / Delivery attempted (reason) / Delivered* with signature, name only or delivery-sheet number. Works **offline**: scans wait on the phone and upload automatically. |
-| **Postmaster** (`pm2`) | All of the above + **Review queue** (approve/reject held scans with a reason), **Summary**, **Audit log**, **Offices & zones** (set an office's reference point from the phone's GPS), assign a postman to an item. |
+| **Postman** (`postman2`) | Scan label → *Out for delivery / Delivery attempted (reason) / Delivered* with the receiver's name and **signature** on the phone (always required). Any postman of the office can take a letter out – nobody assigns it. Works **offline**: scans wait on the phone and upload automatically. |
+| **Postmaster** (`pm2`) | All of the above + **Review queue** (approve/reject held scans with a reason), **Summary**, **Audit log**, **Receive & dispatch**. |
 | **Sender** (no sign-in) | *Track a letter*: scan the receipt QR (or type tracking ID + access code). |
 
 Every screen is available in **සිංහල, தமிழ் and English** (switch on the sign-in screen or in Settings).
@@ -97,7 +97,7 @@ cd "C:\Users\CYBORG 15\OneDrive\Desktop\Research\J26-IT-372\mobile_app\flutter_a
 flutter pub get
 ```
 
-### Option A – your Android phone (recommended for the demo: real camera + GPS)
+### Option A – your Android phone (recommended for the demo: real camera)
 1. Phone: **Settings → About phone → tap "Build number" 7 times** → Developer options appear.
 2. **Developer options → USB debugging → On.** Connect by USB, accept the *"Allow USB debugging?"* prompt.
 3. ```powershell
@@ -168,8 +168,8 @@ The yellow notice *"This connection is not encrypted (http)"* is expected on the
 3. **Postman** – `postman2` → scan → **Out for delivery** → save. Then switch on **airplane mode**, scan →
    **Delivered** → signature + name → **Save scan** → *"Saved on this phone"*. Switch airplane mode off → it uploads by
    itself (see **My scans**).
-4. **Postmaster** – `pm2` → **Review queue** (scans held for location/mock/no acknowledgement → approve or reject with a
-   reason) → **Summary** → **Registered items** → open the item to show the full timeline with location results.
+4. **Postmaster** – `pm2` → **Review queue** (scans held because the letter was sent to another office, or delivered without acknowledgement → approve or reject
+   with a reason) → **Summary** → **Registered items** → open the item to show the office-by-office journey and timeline.
 5. **Sender** – on the sign-in screen tap **Track a letter → Scan the receipt QR code** (QR on the receipt screen).
 
 ---
@@ -185,8 +185,8 @@ flutter test             # 32 unit + widget tests (tracking-ID check characters,
 
 **Contract test against a real backend** (registers a letter, then hub/postman scans through the offline queue,
 duplicate replay, wrong-role rejection, public tracking, postmaster endpoints). Use a separate database so your demo
-data stays clean – the Claude launch configuration `backend-mobile-test` starts one on port 8001
-(`MONGODB_DB=postassist_mobile_contract_test`). Then:
+data stays clean: start a second backend on port 8001 with `MONGODB_DB=postassist_mobile_contract_test`
+(`cd backend`, `$env:MONGODB_DB='postassist_mobile_contract_test'`, `.venv\Scripts\python -m uvicorn app.main:app --port 8001`). Then:
 ```powershell
 flutter test test/backend_contract_test.dart --dart-define=PA_SERVER=http://127.0.0.1:8001 --dart-define=PA_PASSWORD=<DEMO_PASSWORD>
 ```
@@ -200,8 +200,8 @@ flutter test test/backend_contract_test.dart --dart-define=PA_SERVER=http://127.
 | *"The server did not answer"* | Same Wi-Fi? Laptop IP changed (hotspots give new IPs)? `http://` not `https://`? Port 8000 allowed in Windows Firewall? Test `http://<IP>:8000/api/health` in the phone's browser. |
 | *"Your session has ended"* | The sign-in token expired (`JWT_EXPIRE_MINUTES`) or the backend's `JWT_SECRET` changed. Sign in again – scans saved on the phone are kept and upload under the same user. |
 | Can't sign out | Scans are still waiting to upload. Get network, open **My scans → Upload now**. |
-| Scan **held for review** | Location far from the office zone, simulated (mock) location, or delivered without acknowledgement. The postmaster approves/rejects it. For lab trials set the office point with **Offices & zones → Use my location**. |
-| Camera black / permission | Phone **Settings → Apps → PostAssist LK → Permissions → Camera / Location → Allow**. |
+| Scan **held for review** | The letter was sent to a different office than yours, or it was delivered without acknowledgement. The postmaster approves/rejects it. If the letter really is at your office, record it with **Receive & dispatch → Receive** first. |
+| Camera black / permission | Phone **Settings → Apps → PostAssist LK → Permissions → Camera → Allow**. |
 | *"Address reading is not available"* | Tesseract / handwriting model not installed on the server – type the address instead (see `Documents/Setup_and_Run_Guide.md`). |
 | Scale shows *Needs tare* / *Stale* | Open **Scale and camera → Tare** with the platform empty; check the board is on the same network (`/status` on the board). |
 | Build error *"'C:\Users\CYBORG' is not recognized"* | Flutter SDK or pub cache in a path with a space – keep Flutter in `C:\src\flutter`. |

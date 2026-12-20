@@ -237,7 +237,7 @@ Priority uses MoSCoW (**M**ust, **S**hould, **C**ould). *Verification* lists aut
 | FR11.2 | Location shall be assessed against the event-specific **approved reference area** (origin/destination office facility zone, delivery service area, or a confirmed recipient pin with provenance). | M | A town centroid is never used as a house location. | code, unit tests | `scan_events.reference_zone` |
 | FR11.3 | Policies **L0/L1/L2** shall be selectable; each event stores its policy version. L2 classifies by P(inside zone) from the Gaussian error model. | M | inside/outside/stale/imprecise/missing cases (T08, T09). | `test_l2_policy`, simulation | `services/location.py` |
 | FR11.4 | Mismatch, unlocated arrival, mock location, future clock and delivery exceptions shall **hold** the event for review; uncertain evidence shall **flag** it. | M | Held events do not change status or notify. | `test_unlocated_arrival…`, journey (T08) | `action_for` |
-| FR12.1 | *Delivered* shall require a permitted **acknowledgement** (signature, recipient name or paper-sheet reference) or a documented exception (which is held). | M | No ack → 422 (T10). | journey test | `ingest_scan` |
+| FR12.1 | *Delivered* shall require the **receiver's signature** captured on the postman's phone, with the name of the person who signed (changed 2026-12-19: a name only, a paper-sheet reference or an exception is no longer accepted). | M | No signature → 422 `SIGNATURE_REQUIRED` (T10). | journey test | `ingest_scan` |
 | FR12.2 | *Attempted* and *return started* shall require a reason. | M | 422 without reason. | `test_return_path_T17` | same |
 
 ### 4.6 Offline operation and synchronisation (FR13)
@@ -272,7 +272,7 @@ Priority uses MoSCoW (**M**ust, **S**hould, **C**ould). *Verification* lists aut
 | FR16.4 | Failed/ambiguous notifications shall be **retryable** or **resolvable** with a reason. | M | – | UI | `/api/notifications/...` |
 | FR16.5 | **CSV exports** (intake tasks, scan events, notifications) shall support the evaluation without names or addresses. | M | 403 for non-postmasters. | `test_reports_export` | `routers/reports.py` |
 | FR16.6 | Postmasters shall maintain **office reference zones** with mandatory provenance ("use my location" helper). | M | Provenance required. | UI | `PATCH /api/admin/offices/{id}` |
-| FR16.7 | Postmasters may assign items to postmen and set a confirmed recipient pin (with provenance). | S | – | API | `/assign`, `/recipient-pin` |
+| FR16.7 | ~~Postmasters may assign items to postmen and set a recipient pin.~~ Removed 2026-12-19: tracking is at post-office level – any postman of the delivery office takes a letter out and is recorded automatically; no recipient location is kept. | – | – | – | – |
 
 ### 4.10 Optional features (FR17)
 | ID | Requirement | Pri. | Status |
@@ -411,7 +411,7 @@ adds the English pack for non-English blocks and the officer can set the script 
 |---|---|
 | Auth | `POST /api/auth/login`, `GET /api/auth/me` |
 | Intake | `/api/intake/drafts` (CRUD), `/drafts/{id}/image`, `/capture`, `/ocr`, `/parse/{target}`, `/confirm-fields`, `/weight/pair`, `/weight/manual`, `/weight/live`, `/quote`, `/accept`, `/api/intake/parse`, `/normalize`, `/address-check`, `/capabilities` |
-| Items | `/api/items`, `/{id}`, `/{id}/label`, `/label/printed`, `/label/verify`, `/assign`, `/recipient-pin`, `/rotate-link` |
+| Items | `/api/items`, `/{id}`, `/{id}/label`, `/label/printed`, `/label/verify`, `/rotate-link` |
 | Scans | `POST /api/scans`, `POST /api/scans/batch`, `GET /api/scans/lookup/{id}`, `GET /api/scans/statuses` |
 | Review & audit | `/api/review/held`, `/flagged`, `POST /api/review/{id}/{event}`, `/api/review/audit` |
 | Notifications | `/api/notifications`, `/{id}/{key}/preview`, `/retry`, `/resolve` |
