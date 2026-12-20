@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   ArrowRight, Building, CalendarDays, ChartColumnBig, ChevronDown, CircleCheck, Clock, KeyRound, Landmark, Lock, LogOut,
-  Mail, MailCheck, Route, ScanText, ShieldCheck, SquareArrowOutUpRight, UserCog,
+  Mail, MailCheck, Route, ScanText, ShieldCheck, UserCog,
 } from 'lucide-react'
 import { can, roleLabel, useAuth } from '../auth.jsx'
 import heroImage from '../assets/home/hero-postal.svg'
@@ -57,11 +57,9 @@ const COMPONENTS = [
       : { reason: 'For postmasters and counter staff' }),
   },
   {
-    n: 4, title: 'Postal Address City Extraction', icon: ScanText, image: cityImage,
+    n: 4, title: 'Postal Address City Extraction', icon: ScanText, image: cityImage, soon: true,
     text: 'Extract city information from envelope images and assist with accurate delivery office selection during registration.',
-    open: (user) => (!user ? staffSignIn('/counter')
-      : can(user, 'postmaster', 'counter_officer') ? { to: '/counter', status: 'Opens letter registration', statusIcon: SquareArrowOutUpRight }
-        : { reason: 'Used at the counter' }),
+    open: () => ({ reason: 'Under development' }),
   },
 ]
 
@@ -194,7 +192,7 @@ export default function Home() {
             <div>
               <h2 id="choose" className="text-2xl font-bold text-brand-900">Choose a service</h2>
               <p className="text-sm text-slate-600">
-                {signedIn ? 'Each PostAssist component opens with its own dedicated counter or administrative menu.' : 'You will be asked to sign in to the service you choose.'}
+                {signedIn ? 'Each service opens with its own dedicated counter or administrative menu.' : 'You will be asked to sign in to the service you choose.'}
               </p>
             </div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-800 ring-1 ring-brand-100">
@@ -268,14 +266,12 @@ function ComponentCard({ c, target }) {
         ? 'bg-gradient-to-br from-white/[0.97] via-white/[0.88] to-white/[0.45]'
         : 'bg-gradient-to-br from-slate-100/90 via-slate-100/80 to-slate-200/60 backdrop-blur-[2px]'}`} />
 
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex items-start gap-3">
         <span className={`grid h-12 w-12 place-items-center rounded-xl bg-white shadow-sm ring-1 transition-colors ${enabled
           ? 'text-brand-700 ring-brand-100 group-hover:bg-brand-600 group-hover:text-white'
           : 'text-slate-500 ring-slate-200'}`}>
           <Icon className="h-6 w-6" aria-hidden />
         </span>
-        <span className={`rounded-full px-3 py-1 font-mono text-[11px] font-semibold tracking-wider ring-1 ${enabled
-          ? 'bg-brand-50/90 text-brand-800 ring-brand-100' : 'bg-white/80 text-slate-600 ring-slate-200'}`}>COMPONENT {c.n}</span>
       </div>
       <h3 className={`mt-5 text-lg font-bold leading-snug ${enabled ? 'text-brand-900' : 'text-slate-700'}`}>{c.title}</h3>
       <p className="mt-1.5 flex-1 text-sm leading-relaxed text-slate-600">{c.text}</p>
