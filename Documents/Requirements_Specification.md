@@ -170,7 +170,7 @@ Bill of materials (purchased): ESP32-CAM OV3660 Rs 2,750 · load cell 1 kg Rs 45
 ## 4. Functional requirements
 
 Priority uses MoSCoW (**M**ust, **S**hould, **C**ould). *Verification* lists automated tests
-(`backend/tests/…`) and acceptance scenarios (T-numbers, Appendix A). *Implementation* points to the code.
+(`backend/regmail/tests/…`) and acceptance scenarios (T-numbers, Appendix A). *Implementation* points to the code.
 
 ### 4.1 Access control and security (FR01)
 | ID | Requirement | Pri. | Acceptance criteria | Verification | Implementation |
@@ -382,8 +382,8 @@ Research datasets required (proposal Table 6): 360 consented/synthetic envelope 
 
 | ID | Requirement | Achieved (held-out test) | Artefact |
 |---|---|---|---|
-| ML-01 | A **script-identification** model shall choose Sinhala/Tamil/Latin per text line with ≥ 97 % accuracy on fonts not seen in training, ≤ 20 ms/line on CPU. | Shipped model **98.6 %** on 6 held-out fonts and unseen text (3 seeds: 97.5 % ± 1.4 %); printed fonts 99.5 %; handwriting-style Latin 94.1 % (seeds: 87.5 % ± 7.9 % – the weak spot); 2–7 ms/line (ONNX Runtime, CPU); ECE 0.067 → 0.012 after temperature scaling | `backend/models/script_id.onnx`, `ml/reports/script_id/REPORT.md` |
-| ML-02 | An **address-field tagger** shall reach ≥ 95 % required-field exact match on addresses from towns unseen in training and beat the rule baseline. | **99.4 %** overall (real OSM-derived addresses **97.6 %**, synthetic 99.7 %, with OCR noise 98.7 %) vs. rule baseline 57.5 % | `backend/models/address_crf.crfsuite`, `ml/reports/address_parser/REPORT.md` |
+| ML-01 | A **script-identification** model shall choose Sinhala/Tamil/Latin per text line with ≥ 97 % accuracy on fonts not seen in training, ≤ 20 ms/line on CPU. | Shipped model **98.6 %** on 6 held-out fonts and unseen text (3 seeds: 97.5 % ± 1.4 %); printed fonts 99.5 %; handwriting-style Latin 94.1 % (seeds: 87.5 % ± 7.9 % – the weak spot); 2–7 ms/line (ONNX Runtime, CPU); ECE 0.067 → 0.012 after temperature scaling | `backend/regmail/models/script_id.onnx`, `ml/reports/script_id/REPORT.md` |
+| ML-02 | An **address-field tagger** shall reach ≥ 95 % required-field exact match on addresses from towns unseen in training and beat the rule baseline. | **99.4 %** overall (real OSM-derived addresses **97.6 %**, synthetic 99.7 %, with OCR noise 98.7 %) vs. rule baseline 57.5 % | `backend/regmail/models/address_crf.crfsuite`, `ml/reports/address_parser/REPORT.md` |
 | ML-03 | Field confidence shall be **calibrated** and a review threshold chosen on validation, frozen before testing. | ECE 0.002; threshold 0.974 flags 1.7 % of fields and catches 55 % of errors; un-flagged accuracy 99.7 % | model metadata |
 | ML-04 | Models shall never invent address content; generative output passes the unsupported-change guard. | guard unit tests pass | `normalizer.guard` |
 | ML-05 | Training shall be reproducible from public data with fixed seeds and grouped splits (no town/font leakage). | `run_all.sh`; group overlap = 0 | `ml/` |

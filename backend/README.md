@@ -7,7 +7,7 @@ python -m venv .venv
 .venv/Scripts/python -m pip install -r requirements.txt
 cp .env.example .env                       # set MONGODB_URI (Atlas), JWT_SECRET, SEED_DEVICE_KEY, DEMO_PASSWORD
 ../start-backend.ps1                       # API on port 8000 (-Simulation: demonstration transfer links)
-.venv/Scripts/python -m pytest -q tests    # 93 tests; starts a throw-away local MongoDB, never touches Atlas
+.venv/Scripts/python -m pytest -q regmail/tests    # 93 tests; starts a throw-away local MongoDB, never touches Atlas
 ```
 The database is the one in `MONGODB_URI`; the API does not start a local MongoDB. Postal directory, routing and
 handling: [../Documents/Postal_Routing_and_Handling.md](../Documents/Postal_Routing_and_Handling.md).
@@ -15,7 +15,7 @@ OpenAPI docs: <http://localhost:8000/docs>. Full instructions: [../Documents/Set
 
 ## Layout
 ```
-app/
+regmail/                 component 1 (registered mail); the API is started as regmail.main:app
 ├── main.py              app, CORS, start-up (indexes, demo seed, outbox worker)
 ├── config.py            settings from environment / .env
 ├── db.py                MongoDB client (one MONGODB_URI, redacted in logs) and indexes (integrity rules live here)
@@ -38,12 +38,13 @@ app/
     ├── scan_events.py   scan decision pipeline + review
     ├── labels.py        Code 128 / QR SVG
     └── item_views.py    staff view vs. redacted public timeline
-models/                  trained address CRF, script-ID and handwriting ONNX models (+ metadata)
-tests/                   unit tests and end-to-end acceptance tests (T03–T17)
-tools/device_simulator.py  software stand-in for the ESP32 scale + camera
-tools/device_bridge.py     connects a board running a pull sketch (/weight, /tare, /calibrate, /capture)
-tools/start_all.ps1        starts the API and the web app in separate windows (-Bridge: also the old device bridge)
-tools/import_postal_directory.py  parses the Sri Lanka Post PDFs into app/reference/postal (--download, --load)
+regmail/models/          trained address CRF, script-ID and handwriting ONNX models (+ metadata)
+regmail/tests/           unit tests and end-to-end acceptance tests (T03–T17)
+regmail/tools/device_simulator.py  software stand-in for the ESP32 scale + camera
+regmail/tools/device_bridge.py     connects a board running a pull sketch (/weight, /tare, /calibrate, /capture)
+regmail/tools/import_postal_directory.py  parses the Sri Lanka Post PDFs into regmail/reference/postal (--download, --load)
+tools/start_all.ps1        common: starts the API and the web app in separate windows (-Bridge: also the old device bridge)
+tools/workflow_check.py    common: checks every sign-in and process of every component on a throw-away database
 ```
 
 ## Key design decisions

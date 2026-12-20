@@ -160,7 +160,7 @@ def refused(r, code: int, problem: str | None = None) -> str:
 
 # --------------------------------------------------------------------------- the checks
 def run_checks(c) -> None:  # noqa: C901 - one linear script, easier to read than many small files
-    from app.seed import USERS
+    from regmail.seed import USERS
     H: dict = {}
 
     def h(user):
@@ -237,7 +237,7 @@ def run_checks(c) -> None:  # noqa: C901 - one linear script, easier to read tha
     step("system", "KPI desk health check", lambda: ok(c.get("/health")) and "ok")
 
     def directory_loaded():
-        from app.db import get_db
+        from regmail.db import get_db
         n = get_db().offices.estimated_document_count()
         assert n > 4000, f"only {n} offices loaded"
         return f"{n} offices in the directory"
@@ -262,7 +262,7 @@ def run_checks(c) -> None:  # noqa: C901 - one linear script, easier to read tha
             c.post("/api/auth/login", json={"username": "hubjaf", "password": "guess-" + ev()[:6]})
         r = c.post("/api/auth/login", json={"username": "hubjaf", "password": PASSWORD})
         refused(r, 429)
-        from app.db import get_db
+        from regmail.db import get_db
         get_db().login_failures.delete_many({"_id": "user:hubjaf"})
         return "after 5 wrong passwords the account waits 15 minutes, even for the right password"
     step("anyone", "repeated wrong passwords lock the account for a while", lockout)
@@ -638,7 +638,7 @@ def run_checks(c) -> None:  # noqa: C901 - one linear script, easier to read tha
         ok(dispatch("hub2", need("p_tid"), to="OF-00575"))))
 
     def closed_office():
-        from app.db import get_db
+        from regmail.db import get_db
         db = get_db()
         tid = need("p_tid")
         db.offices.update_one({"_id": "OF-00575"}, {"$set": {"operational_status": "temporarily_closed"}})
@@ -708,7 +708,7 @@ def run_checks(c) -> None:  # noqa: C901 - one linear script, easier to read tha
 
     def c3():
         keys = need("int_keys")
-        from app.timeutil import SRI_LANKA
+        from regmail.timeutil import SRI_LANKA
         day = datetime.now(SRI_LANKA).strftime("%Y-%m-%d")
         t = ok(c.get(f"/api/integration/v1/counter-takings?office_id={KDW}&date={day}", headers=keys["component3"]))
         a = ok(c.get(f"/api/integration/v1/staff-activity?date={day}", headers=keys["component3"]))
@@ -773,8 +773,8 @@ def run_checks(c) -> None:  # noqa: C901 - one linear script, easier to read tha
     step("pm2", "sender messages (outbox)", lambda: f"{len(ok(c.get('/api/notifications', headers=h('pm2'))))} row(s)")
 
     def send_messages():
-        from app.config import get_settings
-        from app.services.notifications.outbox import OutboxWorker
+        from regmail.config import get_settings
+        from regmail.services.notifications.outbox import OutboxWorker
         n = OutboxWorker(get_settings()).run_once()
         assert n > 0, "no messages were sent"
         return f"{n} e-mail(s) written by the file adapter"
@@ -853,7 +853,7 @@ def main() -> int:
     logging.disable(logging.WARNING)
     from fastapi.testclient import TestClient
 
-    from app.main import app
+    from regmail.main import app
     started, t0 = datetime.now(timezone.utc), time.perf_counter()
     print("Loading the demo accounts and the postal directory (about a minute) ...")
     with TestClient(app) as c:
@@ -871,7 +871,7 @@ def main() -> int:
         logging.disable(logging.NOTSET)
         import uvicorn
 
-        from app.db import get_client
+        from regmail.db import get_client
         get_client.cache_clear()   # the check's shutdown closed the shared client; serving needs a fresh one
         os.environ["OUTBOX_WORKER_ENABLED"] = "true"
         print(f"\nTest system running on http://127.0.0.1:{args.serve} with this check's letters.")

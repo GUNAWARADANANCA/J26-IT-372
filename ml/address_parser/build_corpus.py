@@ -37,7 +37,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common.paths import BACKEND_ROOT, CURATED, PROCESSED, RAW, REFERENCE, ensure  # noqa: E402
 
 sys.path.insert(0, str(BACKEND_ROOT))
-from app.services.address.text import dominant_script, tokenize  # noqa: E402
+from regmail.services.address.text import dominant_script, tokenize  # noqa: E402
 
 OUT = PROCESSED / "address_tagging"
 

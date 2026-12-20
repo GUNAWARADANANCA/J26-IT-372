@@ -36,7 +36,7 @@ if (Test-Port 8000) {
     'API        already running'
 } else {
     $sim = if ($Simulation) { "`$env:ROUTING_NETWORK='simulation'; `$env:ROUTING_OBJECTIVE='fewest_transfers'; " } else { '' }
-    Start-Window 'PostAssist - API' $backend "$sim& '$python' -m uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    Start-Window 'PostAssist - API' $backend "$sim& '$python' -m uvicorn regmail.main:app --host 0.0.0.0 --port 8000"
     Wait-Port 8000 'The API'
     'API        started'
 }

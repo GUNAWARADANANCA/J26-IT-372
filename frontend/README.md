@@ -14,8 +14,11 @@ Set `VITE_API_PROXY` in `.env` if the backend runs elsewhere. Sign in with the d
 
 ```
 src/
-├── api.js, auth.jsx         fetch wrapper (JWT, error mapping) and session context
-├── components/              Layout, ui kit, ImagePanel (capture/crop/OCR), AddressBlock, WeightPanel, Timeline, badges
-└── pages/                   CounterHome, IntakeWizard, LabelPrint, Items, ItemDetail, ScanEvent, ReviewQueue,
-                             Notifications, Devices, Offices, Reports, Audit, Dashboard, Login, Track (public)
+├── App.jsx, main.jsx         routes and start-up of the whole web app (common)
+├── api.js, auth.jsx         fetch wrapper (JWT, error mapping) and staff session (common)
+├── pages/Home.jsx           the PostAssist home page with the four components (common)
+├── components/regmail/      [1] Layout, ui kit, ImagePanel (capture/crop/OCR), AddressBlock, WeightPanel, Timeline, badges
+├── pages/regmail/           [1] CounterHome, IntakeWizard, LabelPrint, Items, ItemDetail, ScanEvent, OfficeScan, ReviewQueue,
+│                                Notifications, Devices, PostalNetwork, Reports, Audit, Dashboard, Login, Track (public)
+└── admin/, attendance/, entitlements/, components/ui/, hooks/, lib/   [3] Postal KPI desk
 ```

@@ -39,8 +39,8 @@ from common.paths import BACKEND_ROOT, PROCESSED, ensure  # noqa: E402
 from common.textrender import render_line  # noqa: E402
 
 sys.path.insert(0, str(BACKEND_ROOT))
-from app.services.address.parser import fields_from_labels  # noqa: E402
-from app.services.address.text import normalize_text, tokenize  # noqa: E402
+from regmail.services.address.parser import fields_from_labels  # noqa: E402
+from regmail.services.address.text import normalize_text, tokenize  # noqa: E402
 
 OUT = PROCESSED / "synthetic_envelopes"
 W, H = 1800, 1000  # envelope canvas (C5-like proportions)

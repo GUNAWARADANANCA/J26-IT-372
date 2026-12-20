@@ -35,8 +35,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common.paths import BACKEND_ROOT, PROCESSED, REPORTS, ensure  # noqa: E402
 
 sys.path.insert(0, str(BACKEND_ROOT))
-from app.services.address.text import digits_in  # noqa: E402
-from app.services.ocr.pipeline import run_ocr, tesseract_info  # noqa: E402
+from regmail.services.address.text import digits_in  # noqa: E402
+from regmail.services.ocr.pipeline import run_ocr, tesseract_info  # noqa: E402
 
 REQUIRED = ["name", "house_number", "street", "city", "postcode"]
 CONFIGS = {"B1": {"mode": "B1"}, "P1": {"mode": "P1", "writing": "printed"}, "P1+HW": {"mode": "P1", "writing": "auto"}}

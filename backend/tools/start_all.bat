@@ -32,7 +32,7 @@ if errorlevel 1 (
 rem 2. API
 netstat -ano | findstr /c:":8000 " | findstr LISTENING >nul
 if errorlevel 1 (
-  start "PostAssist - API" /d "%BACKEND%" cmd /k ".venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8000"
+  start "PostAssist - API" /d "%BACKEND%" cmd /k ".venv\Scripts\python.exe -m uvicorn regmail.main:app --host 0.0.0.0 --port 8000"
   timeout /t 4 /nobreak >nul
 ) else (
   echo API already running

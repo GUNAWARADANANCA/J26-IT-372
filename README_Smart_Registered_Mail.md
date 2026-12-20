@@ -76,8 +76,8 @@ needed to demonstrate it. In the integrated system it shares the backend process
 
 | Part | What it does | Code |
 |---|---|---|
-| **Backend API** | intake, address reading, weighing, tariff, labels, scans, office custody checks, review, notifications, public tracking, audit, reports | [`backend/app/`](backend/app) |
-| **Web app** | counter intake wizard, label and receipt printing, scans, review queue, IoT scale page, offices, reports, public tracking | [`frontend/src/pages/`](frontend/src/pages), [`frontend/src/components/`](frontend/src/components) |
+| **Backend API** | intake, address reading, weighing, tariff, labels, scans, office custody checks, review, notifications, public tracking, audit, reports | [`backend/regmail/`](backend/regmail) |
+| **Web app** | counter intake wizard, label and receipt printing, scans, review queue, IoT scale page, offices, reports, public tracking | [`frontend/src/pages/regmail/`](frontend/src/pages/regmail), [`frontend/src/components/regmail/`](frontend/src/components/regmail) |
 | **Flutter staff app** | all staff roles on Android/iOS, offline scan queue, receive & dispatch, signatures, Sinhala/Tamil/English | [`mobile_app/flutter_app/`](mobile_app/flutter_app) |
 | **IoT firmware** | ESP32-CAM that weighs the letter (HX711 + 1 kg load cell) and photographs the envelope | [`iot/postassist_scale_cam/`](iot/postassist_scale_cam) |
 | **Machine learning** | address-field tagger (CRF), script identification (CNN), handwriting recogniser (CRNN-CTC), evaluation scripts | [`ml/`](ml), models in [`backend/models/`](backend/models) |
@@ -112,8 +112,8 @@ Dependable information is lost between the **counter acceptance** of a domestic 
 |---|---|---|---|
 | **SO1 – Assisted trilingual address capture** | ≥ 20 % lower median intake time than manual entry; ≥ 98 % confirmed required-field exact match; handwriting failures reported | intake configuration **B0** (manual) / **B1** (baseline OCR) / **P1** (proposed pipeline) per draft, `intake_tasks.csv`, [`ml/evaluation/ocr_benchmark.py`](ml/evaluation/ocr_benchmark.py), usability template | CRF tagger 99.4 % required-field exact match on unseen towns (rule baseline 57.5 %); handwriting CER 18.1 % Sinhala / 9.2 % English vs Tesseract 91 % / 55 %. The timed comparison with participants is still to be run. |
 | **SO2 – IoT weighing and tariff** | MAE ≤ 1 g over 5–500 g; 100 % tariff agreement including band boundaries; boundary uncertainty never silently rounded | IoT page weighing trials → [`ml/evaluation/weighing_analysis.py`](ml/evaluation/weighing_analysis.py); tariff unit tests | tariff tests pass (official cross-check, band edges, boundary rule). The 10 × 10 weighing-trial analysis is still to be reported. |
-| **SO3 – Office-level custody evidence** | every handover tied to the signed-in office; 100 % of arrivals at an office the letter was not sent to held for review in the scripted scenarios; no duplicate handling references or events under repeated and concurrent scans; no false arrival from a reserved reference | [`backend/app/services/custody_check.py`](backend/app/services/custody_check.py), [`services/postal/handling.py`](backend/app/services/postal/handling.py), `scan_events.csv`, whole-workflow check | wrong-office arrivals held (T08, T09 **pass**); 8 concurrent receives → one handling reference (**pass**); repeated receive/dispatch idempotent (**pass**). A handling trial with postal staff is still to be run. |
-| **SO4 – Offline sync and reliable messaging** | zero duplicate events in 1,000 replays; zero messages from rolled-back or pending events; every durable local event recovered | [`backend/tests/test_workflow.py`](backend/tests/test_workflow.py), outbox fault injection, airplane-mode protocol | 1,000 replays → one event and one message (T12 **pass**); held events send nothing (T14 **pass**); provider timeouts handled (T15 **pass**). |
+| **SO3 – Office-level custody evidence** | every handover tied to the signed-in office; 100 % of arrivals at an office the letter was not sent to held for review in the scripted scenarios; no duplicate handling references or events under repeated and concurrent scans; no false arrival from a reserved reference | [`backend/regmail/services/custody_check.py`](backend/regmail/services/custody_check.py), [`services/postal/handling.py`](backend/regmail/services/postal/handling.py), `scan_events.csv`, whole-workflow check | wrong-office arrivals held (T08, T09 **pass**); 8 concurrent receives → one handling reference (**pass**); repeated receive/dispatch idempotent (**pass**). A handling trial with postal staff is still to be run. |
+| **SO4 – Offline sync and reliable messaging** | zero duplicate events in 1,000 replays; zero messages from rolled-back or pending events; every durable local event recovered | [`backend/regmail/tests/test_workflow.py`](backend/regmail/tests/test_workflow.py), outbox fault injection, airplane-mode protocol | 1,000 replays → one event and one message (T12 **pass**); held events send nothing (T14 **pass**); provider timeouts handled (T15 **pass**). |
 
 ---
 
@@ -316,7 +316,7 @@ stateDiagram-v2
 ```
 
 `in_transit → in_transit` is allowed (several hubs). On the return journey `in_transit` leads to
-`returned_to_sender`. Rules: [`backend/app/services/state_machine.py`](backend/app/services/state_machine.py).
+`returned_to_sender`. Rules: [`backend/regmail/services/state_machine.py`](backend/regmail/services/state_machine.py).
 
 | Role | Statuses it may record | Object rule |
 |---|---|---|
@@ -501,12 +501,12 @@ Target (SO2): MAE ≤ 1 g over 5–500 g.
 
 ### 10.6 Working without the board
 
-* **Simulator:** [`backend/tools/device_simulator.py`](backend/tools/device_simulator.py) speaks the same
+* **Simulator:** [`backend/regmail/tools/device_simulator.py`](backend/regmail/tools/device_simulator.py) speaks the same
   protocol. Type `w 23.5` to place a 23.5 g letter and `r` to remove it. It can also upload an envelope image.
   ```bash
-  backend/.venv/Scripts/python backend/tools/device_simulator.py --key "<SEED_DEVICE_KEY>"
+  backend/.venv/Scripts/python backend/regmail/tools/device_simulator.py --key "<SEED_DEVICE_KEY>"
   ```
-* **Bridge for older boards:** [`backend/tools/device_bridge.py`](backend/tools/device_bridge.py) connects a
+* **Bridge for older boards:** [`backend/regmail/tools/device_bridge.py`](backend/regmail/tools/device_bridge.py) connects a
   board that runs a pull-only sketch (`/weight`, `/tare`, `/calibrate`, `/capture`) through `BRIDGE_DEVICE_URL`.
   * Do not run it while firmware 1.1 reports to the backend itself.
   * `device_bridge.py --check` is still useful as a diagnostic.
@@ -604,7 +604,7 @@ Webcam capture needs `localhost` or HTTPS. Set `VITE_HTTPS=false` in `frontend/.
 
 ## 13. Backend API (FastAPI)
 
-`uvicorn app.main:app` in `backend/` serves the API. Interactive OpenAPI documentation is at
+`uvicorn regmail.main:app` in `backend/` serves the API. Interactive OpenAPI documentation is at
 <http://localhost:8000/docs> and the health check at `/api/health`.
 
 ### 13.1 Routers
@@ -642,7 +642,7 @@ if any module here starts importing another component's code.
 Destination, routing and office handling are described in
 [Postal routing and handling](Documents/Postal_Routing_and_Handling.md).
 
-### 13.2 Services ([`backend/app/services/`](backend/app/services))
+### 13.2 Services ([`backend/regmail/services/`](backend/regmail/services))
 
 | Service | Responsibility |
 |---|---|
@@ -701,9 +701,9 @@ On start-up the API:
 
 | Model | Task | Result on held-out data | Artefact |
 |---|---|---|---|
-| **Address-field tagger** (linear-chain CRF) | label tokens as name, house, street, locality, city, region, postcode, country | towns never seen in training: token accuracy **99.7 %**, required-field exact match **99.4 %** (rule baseline 57.5 %); real-address subset (Deepparse LK) **97.6 %**; with OCR noise 98.7 %; calibration ECE 0.002 | `backend/models/address_crf.crfsuite` |
-| **Script identification** (CNN, 0.46 M parameters) | Sinhala / Tamil / Latin per text line → chooses the Tesseract language pack | fonts never seen in training **98.6 %** (3 seeds: 97.5 ± 1.4 %); printed 99.5 %; handwriting-style lines 94.1 % (3 seeds: 87.5 ± 7.9 %); 6.8 ms per line on CPU; ECE 0.067 → 0.012 after temperature scaling | `backend/models/script_id.onnx` |
-| **Handwriting recogniser** (CRNN + CTC, 4.5 M parameters) | reads handwritten Sinhala, English and Tamil lines | real Sinhala (SinOCR test, 227 lines) CER **18.1 %** vs Tesseract 91 %; real English (IAM test, 400 lines) CER **9.2 %** vs Tesseract 55 %; 13.1 ms per line on CPU | `backend/models/htr.onnx` |
+| **Address-field tagger** (linear-chain CRF) | label tokens as name, house, street, locality, city, region, postcode, country | towns never seen in training: token accuracy **99.7 %**, required-field exact match **99.4 %** (rule baseline 57.5 %); real-address subset (Deepparse LK) **97.6 %**; with OCR noise 98.7 %; calibration ECE 0.002 | `backend/regmail/models/address_crf.crfsuite` |
+| **Script identification** (CNN, 0.46 M parameters) | Sinhala / Tamil / Latin per text line → chooses the Tesseract language pack | fonts never seen in training **98.6 %** (3 seeds: 97.5 ± 1.4 %); printed 99.5 %; handwriting-style lines 94.1 % (3 seeds: 87.5 ± 7.9 %); 6.8 ms per line on CPU; ECE 0.067 → 0.012 after temperature scaling | `backend/regmail/models/script_id.onnx` |
+| **Handwriting recogniser** (CRNN + CTC, 4.5 M parameters) | reads handwritten Sinhala, English and Tamil lines | real Sinhala (SinOCR test, 227 lines) CER **18.1 %** vs Tesseract 91 %; real English (IAM test, 400 lines) CER **9.2 %** vs Tesseract 55 %; 13.1 ms per line on CPU | `backend/regmail/models/htr.onnx` |
 
 Every model has a fallback. If a model file is missing, the rules engine or manual entry takes over, so the
 counter is never blocked.
@@ -801,7 +801,7 @@ Only the files of this component are shown. The repository also holds the other 
 ```
 J26-IT-372/
 ├── backend/
-│   ├── app/
+│   ├── regmail/               component 1 only (the package; started as regmail.main:app)
 │   │   ├── main.py            app, CORS, start-up (indexes, demo seed, outbox worker)
 │   │   ├── config.py          settings from environment / .env
 │   │   ├── db.py              MongoDB client (one MONGODB_URI), indexes (integrity rules)
@@ -811,17 +811,19 @@ J26-IT-372/
 │   │   ├── seed.py            demo offices, users, tariff, device
 │   │   ├── reference/         gazetteer, post offices, vocabulary, 2026 tariff, postal/ (sourced directory)
 │   │   ├── routers/           auth, intake, items, scans, review, notifications, devices, iot, public, admin, reports, postal, handling
-│   │   └── services/          address/, ocr/, notifications/, postal/, tariff, weighing, state machine, custody check, scan events, labels
-│   ├── models/                address_crf.crfsuite, script_id.onnx, htr.onnx (+ .meta.json)
-│   ├── tests/                 unit tests and end-to-end acceptance tests (T03–T17)
-│   ├── tools/                 device_simulator.py, device_bridge.py, start_all.ps1, rename_demo_office.py, import_postal_directory.py
+│   │   ├── services/          address/, ocr/, notifications/, postal/, tariff, weighing, state machine, custody check, scan events, labels
+│   │   ├── models/            address_crf.crfsuite, script_id.onnx, htr.onnx (+ .meta.json)
+│   │   ├── tests/             unit tests and end-to-end acceptance tests (T03–T17)
+│   │   └── tools/             device_simulator.py, device_bridge.py, import_postal_directory.py, load_check.py, purge_personal_data.py, rename_demo_office.py
+│   ├── tools/                 common: start_all.ps1, workflow_check.py (every component), seed_kpi_desk_users.py
 │   ├── requirements.txt
 │   └── .env.example
 ├── frontend/src/
-│   ├── pages/                 Login, Dashboard, CounterHome, IntakeWizard, LabelPrint, Items, ItemDetail,
-│   │                          ScanEvent, OfficeScan, PostalNetwork, ReviewQueue, Notifications, Devices, Offices, Reports, Audit, Track
-│   └── components/            ImagePanel, AddressBlock, WeightPanel, IntakeProgress, Timeline, StatusBadge, Layout,
-│                              DestinationPanel, HandlingPanel, postal
+│   ├── pages/regmail/         Login, Dashboard, CounterHome, IntakeWizard, LabelPrint, Items, ItemDetail, ScanEvent,
+│   │                          OfficeScan, PostalNetwork, Integrations, ReviewQueue, Notifications, Devices, Reports, Audit, Track
+│   ├── components/regmail/    ImagePanel, AddressBlock, WeightPanel, IntakeProgress, Timeline, StatusBadge, Layout, ui, icons,
+│   │                          DestinationPanel, HandlingPanel, Journey, postal
+│   └── (common)               App.jsx, main.jsx, api.js, auth.jsx, pages/Home.jsx, assets/home/
 ├── mobile_app/flutter_app/    Flutter staff app (lib/, test/, android/, ios/)
 ├── iot/postassist_scale_cam/  ESP32-CAM firmware: .ino, device_page.h, camera_pins.h, config.example.h
 ├── ml/
@@ -873,7 +875,7 @@ python -m venv .venv
 .venv/Scripts/python -m pip install -r requirements.txt
 cp .env.example .env            # set MONGODB_URI (Atlas), JWT_SECRET, SEED_DEVICE_KEY, DEMO_PASSWORD, PUBLIC_BASE_URL
 cd ..
-./start-backend.ps1             # or: backend/.venv/Scripts/python -m uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port 8000
+./start-backend.ps1             # or: backend/.venv/Scripts/python -m uvicorn regmail.main:app --app-dir backend --host 0.0.0.0 --port 8000
 ```
 
 * The API listens on `0.0.0.0` so that phones and the ESP32 can reach it.
@@ -994,8 +996,8 @@ E-mails from the default file adapter are written to `backend/storage/outbox_mai
 | Part | Command | What is tested |
 |---|---|---|
 | Whole workflow | `.\check-workflow.ps1` (repository root) | **113 steps**: every sign-in, every process and the refusals, on a throw-away local database; report in `Documents/Workflow_Check_Report.md` |
-| Load | `backend/.venv/Scripts/python backend/tools/load_check.py` | 200 letters, 16 parallel clients over HTTP on a throw-away database; p50/p95/p99 per step (`ml/reports/load/LOAD_CHECK.md`) |
-| Backend | `cd backend && .venv/Scripts/python -m pytest -q tests` | **113 tests** (postal directory, resolution, next office, bags, collection, integration contract, login lock, photo storage, retention); the others: tariff (including the official cross-check), office custody check, state machine, tracking-ID check characters, address guard, end-to-end acceptance scenarios T03–T17 (including 1,000 replays of one scan), scale bridge, handwriting pipeline, combined-API route order |
+| Load | `backend/.venv/Scripts/python backend/regmail/tools/load_check.py` | 200 letters, 16 parallel clients over HTTP on a throw-away database; p50/p95/p99 per step (`ml/reports/load/LOAD_CHECK.md`) |
+| Backend | `cd backend && .venv/Scripts/python -m pytest -q regmail/tests` | **113 tests** (postal directory, resolution, next office, bags, collection, integration contract, login lock, photo storage, retention); the others: tariff (including the official cross-check), office custody check, state machine, tracking-ID check characters, address guard, end-to-end acceptance scenarios T03–T17 (including 1,000 replays of one scan), scale bridge, handwriting pipeline, combined-API route order |
 | Mobile app | `cd mobile_app/flutter_app && flutter analyze && flutter test` | tracking IDs, intake logic, API client, widgets, backend contract tests against an isolated API on port 8001 |
 | Firmware | `arduino-cli compile …` ([§10.4](#104-build-and-flash)) and the [IoT integration test flow](Documents/IoT_Integration_Test_Flow.md) | build; device ↔ backend ↔ web chain on the bench |
 | Models | `ml/htr/evaluate.py`, `ml/evaluation/*.py` | held-out test sets, SO1–SO3 experiments |
@@ -1059,7 +1061,7 @@ Every functional requirement (FR01–FR18) has its acceptance criteria, verifica
 | **Sign-in** | after 5 wrong passwords in a row the account waits 15 minutes (`LOGIN_MAX_FAILURES`, `LOGIN_LOCK_MINUTES`), audited |
 | **Component links** | each other component has its own key and scopes; only the key's SHA-256 is stored; every call is audited |
 | **Stored files** | envelope photos are kept in the shared database (GridFS), not on one server's disk; generated mail and `.env` are git-ignored |
-| **Retention** | `backend/tools/purge_personal_data.py` removes envelope photos and drawn signatures after 90 days (report first, `--apply` to delete) |
+| **Retention** | `backend/regmail/tools/purge_personal_data.py` removes envelope photos and drawn signatures after 90 days (report first, `--apply` to delete) |
 | **Data protection** | data are handled according to Sri Lanka's Personal Data Protection Act No. 9 of 2022. The prototype uses synthetic mail until ethics and Department of Posts approval is obtained. |
 
 ---

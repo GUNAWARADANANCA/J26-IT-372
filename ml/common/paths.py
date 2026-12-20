@@ -27,8 +27,8 @@ REPORTS = ML_ROOT / "reports"
 BACKEND_ROOT = REPO_ROOT / "backend"
 # Trained artefacts are written straight into the backend so the API can load
 # them without a separate copy step.
-BACKEND_MODELS = BACKEND_ROOT / "models"
-BACKEND_REFERENCE = BACKEND_ROOT / "app" / "reference"
+BACKEND_MODELS = BACKEND_ROOT / "regmail" / "models"
+BACKEND_REFERENCE = BACKEND_ROOT / "regmail" / "reference"
 
 
 def ensure(*dirs: Path) -> None:

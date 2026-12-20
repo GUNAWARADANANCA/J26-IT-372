@@ -41,7 +41,7 @@ scikit-learn and PyTorch → ONNX models · Tesseract OCR · Power BI (optional 
 
 | # | Component | What it does | Main code |
 |---|---|---|---|
-| 1 | **Smart Registered Mail Intake and Tracking** – Senarathna W.L.S.K (IT23324138) | counter acceptance of registered letters with trilingual assisted address reading and an IoT scale and camera, versioned tariff, barcode/QR labels, office-level tracking (receive & dispatch, handling references, next office) with offline sync, review, sender notifications, public tracking | `backend/app/`, `frontend/src/pages/`, `frontend/src/components/`, `mobile_app/flutter_app/`, `iot/`, `ml/` |
+| 1 | **Smart Registered Mail Intake and Tracking** – Senarathna W.L.S.K (IT23324138) | counter acceptance of registered letters with trilingual assisted address reading and an IoT scale and camera, versioned tariff, barcode/QR labels, office-level tracking (receive & dispatch, handling references, next office) with offline sync, review, sender notifications, public tracking | `backend/regmail/`, `frontend/src/pages/regmail/`, `frontend/src/components/regmail/`, `mobile_app/flutter_app/`, `iot/`, `ml/` |
 | 2 | **Postal Delivery Operations and Relief Assignment** | helps postmen with delivery assignments, delivery locations, routes and delivery progress; starts from a labelled delivery-area dataset for the Kaduwela area | `Datasets/kaduwela_postal_dataset_Final.xlsx` |
 | 3 | **Daily Accounts Reconciliation, Ledger Prediction and Postal KPI Desk** | employee records, daily KPI log, attendance with location and door codes, productivity and next-week KPI forecasts, entitlements and payroll (EPF/ETF), daily-accounts import, cash reconciliation and GL-code suggestions, Power BI reporting | `backend/main.py`, `backend/routes.py`, `backend/attendance.py`, `backend/payroll.py`, `backend/productivity.py`, `frontend/src/admin/`, `frontend/src/attendance/`, `frontend/src/entitlements/` |
 | 4 | **Postal Address City Extraction** | crops the recipient label from a mail photo, reads it with Tesseract in four orientations and picks the most likely city by pattern and fuzzy matching | `firmware/address_extraction.ipynb` |
@@ -100,7 +100,7 @@ flowchart LR
 ```
 
 The desk's routes are registered after every registered-mail route so that they can never shadow them
-(`backend/tests/test_combined_api.py`). Both use the one MongoDB Atlas database in `MONGODB_URI`; their collections
+(`backend/regmail/tests/test_combined_api.py`). Both use the one MongoDB Atlas database in `MONGODB_URI`; their collections
 do not overlap.
 
 ---
@@ -302,9 +302,9 @@ shifter the HX711 can run at 3.3 V directly (slightly noisier).
 
 ### 4.6 Working without the board, and older boards
 
-* **Simulator:** `backend/tools/device_simulator.py` speaks the same protocol (type `w 23.5` to place a 23.5 g
+* **Simulator:** `backend/regmail/tools/device_simulator.py` speaks the same protocol (type `w 23.5` to place a 23.5 g
   letter, `r` to remove it) and can upload an envelope image.
-* **Bridge:** `backend/tools/device_bridge.py` connects a board that runs a pull-only sketch (`/weight`, `/tare`,
+* **Bridge:** `backend/regmail/tools/device_bridge.py` connects a board that runs a pull-only sketch (`/weight`, `/tare`,
   `/calibrate`, `/capture`) to the backend (`BRIDGE_DEVICE_URL`). Do not run it while firmware 1.1 reports to the
   backend itself; `device_bridge.py --check` remains useful as a diagnostic.
 
@@ -500,10 +500,10 @@ for plain HTTP.
 
 ## 10. Backend API (FastAPI)
 
-One process: `uvicorn app.main:app` in `backend/` serves the registered-mail API and, when its packages are
+One process: `uvicorn regmail.main:app` in `backend/` serves the registered-mail API and, when its packages are
 installed, the KPI desk API. Interactive documentation at <http://localhost:8000/docs>.
 
-**Registered mail (component 1)** – `backend/app/`, health at `/api/health`
+**Registered mail (component 1)** – `backend/regmail/`, health at `/api/health`
 
 | Router | Prefix | Main endpoints |
 |---|---|---|
@@ -583,7 +583,7 @@ ml/.venv/Scripts/python ml/htr/evaluate.py
 ```
 
 Evaluation scripts: `ml/evaluation/ocr_benchmark.py` (SO1), `weighing_analysis.py` (SO2);
-office custody (SO3) is covered by `backend/tests/test_workflow.py`, `test_postal_routing.py` and the whole-workflow check; offline sync and messaging (SO4) are covered by `backend/tests/test_workflow.py`.
+office custody (SO3) is covered by `backend/regmail/tests/test_workflow.py`, `test_postal_routing.py` and the whole-workflow check; offline sync and messaging (SO4) are covered by `backend/regmail/tests/test_workflow.py`.
 Details: [ml/README.md](ml/README.md) and the reports in `ml/reports/`.
 
 ---
@@ -613,17 +613,18 @@ Sources, licences and rebuild steps for component 1: [Datasets/README.md](Datase
 ```
 J26-IT-372/
 ├── backend/
-│   ├── app/                  [1] registered-mail API: routers, services, security, audit, seed, reference data
-│   ├── models/               [1] CRF, script-ID and handwriting models · [3] weekly KPI model
-│   ├── tests/                [1] unit and end-to-end acceptance tests (T03–T17), combined-API test
-│   ├── tools/                [1] device_simulator.py, device_bridge.py, start_all.ps1, rename_demo_office.py, import_postal_directory.py
+│   ├── regmail/              [1] registered-mail API (routers, services, security, audit, seed, reference data),
+│   │                             with its own models/ (CRF, script ID, handwriting), tests/ and tools/
+│   ├── models/               [3] weekly KPI model
+│   ├── tools/                common: start_all.ps1, workflow_check.py (every component), seed_kpi_desk_users.py
 │   ├── main.py, routes.py    [3] Postal KPI desk API
 │   ├── attendance.py, payroll.py, productivity.py, excel_io.py, db.py   [3] desk modules
 │   ├── test_productivity.py  [3] desk test
 │   └── requirements.txt, .env.example
 ├── frontend/
 │   └── src/
-│       ├── pages/, components/            [1] registered-mail pages and components
+│       ├── pages/regmail/, components/regmail/   [1] registered-mail pages and components
+│       ├── pages/Home.jsx, api.js, auth.jsx      common: the home page and the staff sign-in
 │       ├── admin/, attendance/, entitlements/   [3] KPI desk
 │       └── App.jsx                        routes of both
 ├── mobile_app/
@@ -691,7 +692,7 @@ with `-Bridge`.
 | Component | Steps |
 |---|---|
 | 1 – mobile app | [§5](#5-flutter-staff-mobile-app) |
-| 1 – IoT device | [§4.4](#44-build-and-flash); without hardware: `backend/.venv/Scripts/python backend/tools/device_simulator.py --key "<SEED_DEVICE_KEY>"` |
+| 1 – IoT device | [§4.4](#44-build-and-flash); without hardware: `backend/.venv/Scripts/python backend/regmail/tools/device_simulator.py --key "<SEED_DEVICE_KEY>"` |
 | 2 – delivery dataset | open `Datasets/kaduwela_postal_dataset_Final.xlsx`; use `split_group` for train / validation / test |
 | 3 – KPI desk | open `/employee` in the web app; also set `POSTMASTER_USERNAME`, `POSTMASTER_PASSWORD` and `ATTENDANCE_DOOR_SECRET` in `backend/.env` |
 | 4 – city extraction | [§8](#8-postal-address-city-extraction) |
@@ -749,7 +750,7 @@ settings).
 
 | Component | Command | What is tested |
 |---|---|---|
-| 1 – backend | `cd backend && .venv/Scripts/python -m pytest -q tests` | 108 tests (postal directory, resolution, next office, handling, bags, integration contract, security; never on Atlas – a throw-away local MongoDB is started); tariff (incl. the official cross-check), office custody check, state machine, tracking-ID check characters, address guard, end-to-end acceptance scenarios T03–T17 (including 1,000 replays of one scan), scale bridge, handwriting pipeline, combined-API route order; end-to-end tests need MongoDB and use a temporary database |
+| 1 – backend | `cd backend && .venv/Scripts/python -m pytest -q regmail/tests` | 108 tests (postal directory, resolution, next office, handling, bags, integration contract, security; never on Atlas – a throw-away local MongoDB is started); tariff (incl. the official cross-check), office custody check, state machine, tracking-ID check characters, address guard, end-to-end acceptance scenarios T03–T17 (including 1,000 replays of one scan), scale bridge, handwriting pipeline, combined-API route order; end-to-end tests need MongoDB and use a temporary database |
 | 1 – mobile app | `cd mobile_app/flutter_app && flutter analyze && flutter test` | tracking IDs, intake logic, API client, widgets, backend contract tests against an isolated API on port 8001 (its own database, `MONGODB_DB=postassist_mobile_contract_test`) |
 | 1 – firmware | `arduino-cli compile …` ([§4.4](#44-build-and-flash)) and the [IoT integration test flow](Documents/IoT_Integration_Test_Flow.md) | build, device ↔ backend chain on the bench |
 | 3 – KPI desk | `cd backend && .venv/Scripts/python -m pytest -q test_*.py` | the weekly KPI forecast, plus tests for daily accounts, attendance security, sign-in, entitlements, leave, forecasts, simulator, coach, reporting and Power BI |

@@ -373,7 +373,7 @@ Response: `{"server_time": "...", "commands": [{"id": "CMD-…", "type": "captur
 
 ## Working without the hardware (simulator)
 
-`backend/tools/device_simulator.py` speaks exactly the same protocol, so you can demonstrate and test the counter workflow before the circuit is built:
+`backend/regmail/tools/device_simulator.py` speaks exactly the same protocol, so you can demonstrate and test the counter workflow before the circuit is built:
 ```bash
 cd backend
 .venv/Scripts/python tools/device_simulator.py --key <device key> --image ../Datasets/processed/synthetic_envelopes/images/SYN-SI-001.jpg

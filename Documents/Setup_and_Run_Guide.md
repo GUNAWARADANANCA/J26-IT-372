@@ -48,7 +48,7 @@ Edit `backend/.env` at least:
 
 Run it (listening on all interfaces so the phone and the ESP32 can reach it):
 ```bash
-.venv/Scripts/python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+.venv/Scripts/python -m uvicorn regmail.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 * API docs: <http://localhost:8000/docs> · health: <http://localhost:8000/api/health>
 * On first start the API creates indexes and the **demo data**: offices, the 2026 tariff, the IoT device and the accounts below.
@@ -102,7 +102,7 @@ For a stand-alone APK use EAS Build (`npx eas-cli@latest build -p android --prof
 ## 5. IoT scale + camera
 Follow [IoT_Hardware_Setup_Guide.md](IoT_Hardware_Setup_Guide.md), then check the whole chain with
 [IoT_Integration_Test_Flow.md](IoT_Integration_Test_Flow.md). A board that runs a pull sketch (it answers on
-`http://<device-IP>/` but does not push readings) is connected by `backend/tools/device_bridge.py`; set
+`http://<device-IP>/` but does not push readings) is connected by `backend/regmail/tools/device_bridge.py`; set
 `BRIDGE_DEVICE_URL` in `backend/.env`.
 
 One command starts MongoDB, the API, the bridge (when `BRIDGE_DEVICE_URL` is set) and the web app, each in its own window:
@@ -179,9 +179,9 @@ Details: [ml/README.md](../ml/README.md) and [Datasets/README.md](../Datasets/RE
 |---|---|
 | §3.7 address capture B0/B1/P1 | choose the configuration at the top of each intake; `intake_tasks.csv` records time, corrections and configuration; `ml/evaluation/ocr_benchmark.py` scores B1 vs P1 on an annotated image set |
 | §3.8 LLM normalisation | set `LLM_PROVIDER=ollama`; `POST /api/intake/normalize` with `use_llm=true` returns rule vs LLM suggestions with the unsupported-change guard |
-| §3.9 weighing and tariff | IoT page → record trials → `ml/evaluation/weighing_analysis.py`; tariff tests in `backend/tests/test_units.py` |
+| §3.9 weighing and tariff | IoT page → record trials → `ml/evaluation/weighing_analysis.py`; tariff tests in `backend/regmail/tests/test_units.py` |
 | §3.10 office custody evidence (replaces the location policies) | *Receive & dispatch* at each office; `scan_events.csv` (office, office check, expected office, handling reference, hold codes); `.\check-workflow.ps1` for the scripted wrong-office, repeated and concurrent scan cases |
-| §3.11 offline sync and messaging | airplane-mode scans in the field app; `OUTBOX_FAULT_MODE=fail_first|timeout_once|permanent` for failure injection; `backend/tests/test_workflow.py` |
+| §3.11 offline sync and messaging | airplane-mode scans in the field app; `OUTBOX_FAULT_MODE=fail_first|timeout_once|permanent` for failure injection; `backend/regmail/tests/test_workflow.py` |
 
 ## 9. Troubleshooting
 
