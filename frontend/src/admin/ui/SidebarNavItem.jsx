@@ -9,9 +9,6 @@ function isActivePath(pathname, to) {
   if (to === '/kpi-forecasts') {
     return pathname === '/kpi-forecasts' || pathname.startsWith('/kpi-forecasts/') || pathname === '/forecast-monitoring' || pathname.startsWith('/forecast-monitoring/')
   }
-  if (to === '/attendance-log') {
-    return pathname === '/attendance-log' || pathname.startsWith('/attendance-log/') || pathname.startsWith('/attendance-qr')
-  }
   if (to === '/entitlements') {
     return pathname === '/entitlements' || pathname.startsWith('/entitlements/')
   }

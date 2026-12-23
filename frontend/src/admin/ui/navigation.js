@@ -1,7 +1,6 @@
 import {
   ArrowLeftRight,
   BrainCircuit,
-  CalendarCheck,
   CalendarDays,
   ChartNoAxesCombined,
   ClipboardList,
@@ -36,13 +35,6 @@ export const workspaceNav = [
     label: 'AI Productivity Coach',
     hint: 'Smart suggestions for better performance',
     icon: BrainCircuit,
-    group: 'WORKSPACE',
-  },
-  {
-    to: '/attendance-log',
-    label: 'Leave & Attendance',
-    hint: 'Time-bound door tokens & verified attendance logs',
-    icon: CalendarCheck,
     group: 'WORKSPACE',
   },
   {
