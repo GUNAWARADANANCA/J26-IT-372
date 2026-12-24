@@ -38,8 +38,6 @@ const EmployeeForm = lazy(() => import('./admin/pages/EmployeeForm'))
 const DailyAttendancePage = lazy(() => import('./admin/pages/DailyAttendancePage'))
 const DailyKpiList = lazy(() => import('./admin/pages/DailyKpiList'))
 const DailyKpiForm = lazy(() => import('./admin/pages/DailyKpiForm'))
-const AttendanceLogList = lazy(() => import('./admin/pages/AttendanceLogList'))
-const AttendanceLogForm = lazy(() => import('./admin/pages/AttendanceLogForm'))
 const SettingsPage = lazy(() => import('./admin/pages/SettingsPage'))
 const AttendanceQrPage = lazy(() => import('./attendance/AttendanceQrPage'))
 const ProductivityPage = lazy(() => import('./admin/pages/ProductivityPage'))
@@ -80,12 +78,6 @@ function DailyKpiFormRoute({ onSaved }) {
   const { id } = useParams()
   const isNew = id === 'new'
   return <DailyKpiForm name={isNew ? null : decodeURIComponent(id)} isNew={isNew} onSaved={onSaved} />
-}
-
-function AttendanceLogFormRoute({ onSaved }) {
-  const { id } = useParams()
-  const isNew = id === 'new'
-  return <AttendanceLogForm name={isNew ? null : decodeURIComponent(id)} isNew={isNew} onSaved={onSaved} />
 }
 
 function PageLoadingFallback() {
@@ -245,8 +237,6 @@ export default function App() {
           <Route path="daily-kpi-log" element={<DailyKpiList refreshKey={refreshKey} />} />
           <Route path="daily-kpi-log/:id" element={<DailyKpiFormRoute onSaved={bump} />} />
           <Route path="daily-attendance" element={<DailyAttendancePage refreshKey={refreshKey} />} />
-          <Route path="attendance-log" element={<AttendanceLogList refreshKey={refreshKey} />} />
-          <Route path="attendance-log/:id" element={<AttendanceLogFormRoute onSaved={bump} />} />
           <Route path="settings" element={<SettingsPage />} />
           <Route path="productivity" element={<ProductivityPage />} />
           <Route path="kpi-simulator" element={<KpiSimulatorPage />} />
