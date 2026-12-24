@@ -877,8 +877,8 @@ export default function WorkAllocationPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-white space-y-6 pb-8">
-      {/* ── 1. Modern Page Header ────────────────────────────────────── */}
-      <div className="bg-gradient-to-r from-blue-600 to-sky-500 shadow-xl">
+      {/* ── 1. Dark Blue Header ────────────────────────────────────── */}
+      <div className="bg-gradient-to-r from-blue-900 via-blue-800 to-blue-900 shadow-xl">
         <div className="mx-auto px-6 py-8">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
@@ -927,7 +927,7 @@ export default function WorkAllocationPage() {
                 type="button"
                 disabled={!isPostmaster || loading || autoBalancing}
                 onClick={() => openCreateDrawerFor(null)}
-                className="inline-flex h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-5 text-sm font-bold text-white shadow-xl transition-all hover:from-emerald-600 hover:to-teal-600 hover:shadow-2xl disabled:opacity-50"
+                className="inline-flex h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 px-5 text-sm font-bold text-white shadow-xl transition-all hover:from-emerald-700 hover:to-emerald-800 hover:shadow-2xl disabled:opacity-50"
               >
                 <Plus className="size-5" />
                 Create Allocation
@@ -1008,10 +1008,10 @@ export default function WorkAllocationPage() {
         <LoadingState label="Loading employee workload distribution and route allocations..." />
       ) : (
         <>
-          {/* ── 2. Modern KPI Summary Cards ──────────────────────────────────── */}
+          {/* ── 2. Dark Blue KPI Summary Cards ──────────────────────────────────── */}
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-5">
             {/* Card 1: Total Employees */}
-            <div className="group relative rounded-2xl bg-gradient-to-br from-blue-500 to-sky-500 p-6 shadow-xl hover:shadow-2xl transition-all overflow-hidden">
+            <div className="group relative rounded-2xl bg-gradient-to-br from-blue-600 to-blue-700 p-6 shadow-xl hover:shadow-2xl transition-all overflow-hidden">
               <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-10 transition-opacity" />
               <div className="relative">
                 <div className="flex items-center justify-between mb-4">
@@ -1028,7 +1028,7 @@ export default function WorkAllocationPage() {
             </div>
 
             {/* Card 2: Assigned Tasks */}
-            <div className="group relative rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-500 p-6 shadow-xl hover:shadow-2xl transition-all overflow-hidden">
+            <div className="group relative rounded-2xl bg-gradient-to-br from-blue-700 to-blue-800 p-6 shadow-xl hover:shadow-2xl transition-all overflow-hidden">
               <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-10 transition-opacity" />
               <div className="relative">
                 <div className="flex items-center justify-between mb-4">
@@ -1037,15 +1037,15 @@ export default function WorkAllocationPage() {
                   </div>
                 </div>
                 <p className="text-4xl font-black text-white mb-2">{summary.totalAssignedTasks}</p>
-                <p className="text-sm font-bold text-indigo-100">Assigned Tasks</p>
-                <p className="text-xs text-indigo-200 mt-1">
+                <p className="text-sm font-bold text-blue-100">Assigned Tasks</p>
+                <p className="text-xs text-blue-200 mt-1">
                   {summary.totalCompletedTasks} completed
                 </p>
               </div>
             </div>
 
             {/* Card 3: Unassigned / Pending Tasks */}
-            <div className="group relative rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 p-6 shadow-xl hover:shadow-2xl transition-all overflow-hidden">
+            <div className="group relative rounded-2xl bg-gradient-to-br from-blue-500 to-blue-600 p-6 shadow-xl hover:shadow-2xl transition-all overflow-hidden">
               <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-10 transition-opacity" />
               <div className="relative">
                 <div className="flex items-center justify-between mb-4">
@@ -1054,15 +1054,15 @@ export default function WorkAllocationPage() {
                   </div>
                 </div>
                 <p className="text-4xl font-black text-white mb-2">{summary.unassignedTasks}</p>
-                <p className="text-sm font-bold text-amber-100">Unassigned Tasks</p>
-                <p className="text-xs text-amber-200 mt-1">
+                <p className="text-sm font-bold text-blue-100">Unassigned Tasks</p>
+                <p className="text-xs text-blue-200 mt-1">
                   Pending clearance
                 </p>
               </div>
             </div>
 
             {/* Card 4: Balanced Workloads */}
-            <div className="group relative rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 p-6 shadow-xl hover:shadow-2xl transition-all overflow-hidden">
+            <div className="group relative rounded-2xl bg-gradient-to-br from-blue-800 to-blue-900 p-6 shadow-xl hover:shadow-2xl transition-all overflow-hidden">
               <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-10 transition-opacity" />
               <div className="relative">
                 <div className="flex items-center justify-between mb-4">
@@ -1071,15 +1071,15 @@ export default function WorkAllocationPage() {
                   </div>
                 </div>
                 <p className="text-4xl font-black text-white mb-2">{summary.balancedWorkloads}</p>
-                <p className="text-sm font-bold text-emerald-100">Balanced</p>
-                <p className="text-xs text-emerald-200 mt-1">
+                <p className="text-sm font-bold text-blue-100">Balanced</p>
+                <p className="text-xs text-blue-200 mt-1">
                   {summary.nearCapacityCount} near capacity
                 </p>
               </div>
             </div>
 
             {/* Card 5: Overloaded Officers */}
-            <div className="group relative rounded-2xl bg-gradient-to-br from-rose-500 to-red-500 p-6 shadow-xl hover:shadow-2xl transition-all overflow-hidden">
+            <div className="group relative rounded-2xl bg-gradient-to-br from-blue-900 to-slate-900 p-6 shadow-xl hover:shadow-2xl transition-all overflow-hidden">
               <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-10 transition-opacity" />
               <div className="relative">
                 <div className="flex items-center justify-between mb-4">
@@ -1088,17 +1088,17 @@ export default function WorkAllocationPage() {
                   </div>
                 </div>
                 <p className="text-4xl font-black text-white mb-2">{summary.overloadedOfficers}</p>
-                <p className="text-sm font-bold text-rose-100">Overloaded</p>
-                <p className="text-xs text-rose-200 mt-1">
+                <p className="text-sm font-bold text-blue-100">Overloaded</p>
+                <p className="text-xs text-blue-200 mt-1">
                   {summary.underutilizedOfficers} underutilized
                 </p>
               </div>
             </div>
           </div>
 
-          {/* ── Improved Attendance Verification Banner ────────── */}
+          {/* ── Dark Blue Attendance Verification Banner ────────── */}
           {unrecordedOfficers.length > 0 && (
-            <div className="rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 p-6 shadow-2xl">
+            <div className="rounded-2xl bg-gradient-to-r from-blue-600 to-blue-700 p-6 shadow-2xl border border-blue-800">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-start gap-4">
                   <div className="rounded-xl bg-white/20 backdrop-blur-sm p-3">
@@ -1109,11 +1109,11 @@ export default function WorkAllocationPage() {
                       <h3 className="text-lg font-black text-white">
                         Attendance Verification Required
                       </h3>
-                      <span className="rounded-full bg-white px-3 py-1 text-xs font-black text-amber-600">
+                      <span className="rounded-full bg-white px-3 py-1 text-xs font-black text-blue-600">
                         {unrecordedOfficers.length} Unrecorded
                       </span>
                     </div>
-                    <p className="text-sm text-amber-50 leading-relaxed max-w-2xl">
+                    <p className="text-sm text-blue-50 leading-relaxed max-w-2xl">
                       Attendance has not been recorded for <strong className="text-white">{unrecordedOfficers.length}</strong> officer{unrecordedOfficers.length === 1 ? '' : 's'} on <strong className="text-white">{selectedDate}</strong>.
                       Officers must be authorized by Postmaster to receive task allocations.
                     </p>
@@ -1126,7 +1126,7 @@ export default function WorkAllocationPage() {
                       type="button"
                       disabled={authorizingAttendance}
                       onClick={handleQuickAuthorizeAll}
-                      className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-amber-600 shadow-xl hover:bg-amber-50 transition-all disabled:opacity-50"
+                      className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-blue-600 shadow-xl hover:bg-blue-50 transition-all disabled:opacity-50"
                     >
                       <Zap className="size-4" />
                       {authorizingAttendance ? 'Authorizing...' : 'Quick Authorize All'}
