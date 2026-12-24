@@ -9,7 +9,7 @@ from fastapi import HTTPException
 from starlette.requests import Request
 
 from auth import bootstrap_postmaster, cookie_settings, hash_password, login, logout, password_help, require_postmaster
-from auth import _failures
+from auth import _employee_id_for_user, _failures
 from productivity import simulate_productivity
 from routes import read_forecast_monitoring, read_payroll, save_employee_forecast
 
@@ -20,15 +20,18 @@ class _Collection:
 
     def find_one(self, query):
         wanted = query.get("_id")
+        employee_id = query.get("employee_id")
         role = query.get("role")
         for doc in self.docs:
             if wanted is not None and doc.get("_id") != wanted:
                 continue
+            if employee_id is not None and doc.get("employee_id") != employee_id:
+                continue
             if role is not None and doc.get("role") != role:
                 continue
-            if wanted is None and role is None:
+            if wanted is None and employee_id is None and role is None:
                 return doc
-            if wanted is not None or role is not None:
+            if wanted is not None or employee_id is not None or role is not None:
                 return doc
         return None
 
@@ -143,6 +146,18 @@ class AuthTests(unittest.TestCase):
             login("postmaster", "wrong-password")
         self.assertEqual(caught.exception.status_code, 401)
         self.assertEqual(caught.exception.detail, "Sign-in failed.")
+
+    def test_employee_identity_requires_explicit_or_exact_username_match(self):
+        self.assertEqual(_employee_id_for_user({"username": "EMP1"}), "EMP1")
+        self.assertEqual(
+            _employee_id_for_user({"username": "clerk", "employee_id": "EMP1"}),
+            "EMP1",
+        )
+        self.assertEqual(_employee_id_for_user({"username": "clerk"}), "")
+        self.assertEqual(
+            _employee_id_for_user({"username": "EMP1", "employee_id": "MISSING"}),
+            "",
+        )
 
     def test_forecasts_require_a_postmaster_session(self):
         with self.assertRaises(HTTPException) as missing:

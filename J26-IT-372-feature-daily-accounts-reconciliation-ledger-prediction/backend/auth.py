@@ -60,6 +60,7 @@ def _init_in_memory_auth():
         "role": ROLE_CLERK,
         "full_name": "Amila Silva",
         "office_id": "PO-COLOMBO-CENTRAL",
+        "employee_id": "EMP001",  # Link to test employee
     }
 
 
@@ -272,6 +273,20 @@ def _session_user(session_id: str | None) -> tuple[dict, dict]:
     return session, user
 
 
+def _employee_id_for_user(user: dict) -> str:
+    """Resolve an employee only from an explicit link or an exact username match."""
+    candidate = str(user.get("employee_id") or user.get("username") or "").strip()
+    if not candidate:
+        return ""
+    employees = get_db()["employee"]
+    employee = employees.find_one({"employee_id": candidate})
+    if employee is None:
+        employee = employees.find_one({"_id": candidate})
+    if employee is None:
+        return ""
+    return str(employee.get("employee_id") or employee.get("_id") or "")
+
+
 def require_postmaster(request: Request) -> dict:
     """Reject missing sessions with 401 and any other signed-in role with 403."""
     session_id = request.cookies.get(COOKIE)
@@ -291,6 +306,7 @@ def current_user(request: Request) -> dict:
     return {
         "username": user["username"],
         "role": user.get("role") or "",
+        "employee_id": _employee_id_for_user(user),
         "csrf_token": session.get("csrf_token") or "",
         "expires_at": session.get("expires_at") or "",
     }
@@ -316,5 +332,6 @@ def require_clerk_or_postmaster(request: Request) -> dict:
         "role": role,
         "office_id": user.get("office_id", "PO-COLOMBO-CENTRAL"),
         "full_name": user.get("full_name", user["username"]),
+        "employee_id": _employee_id_for_user(user),
     }
 

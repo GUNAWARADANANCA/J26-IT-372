@@ -20,6 +20,7 @@ httpx==0.28.1
 python-dotenv
 openpyxl
 pandas==3.0.6
+mongomock  # For testing without MongoDB connection
 # the KPI forecast model (models/weekly_kpi_model.joblib) was saved with scikit-learn 1.6.1;
 # 1.6.1 has no wheels for Python 3.14, so newer versions are allowed there
 scikit-learn==1.6.1; python_version < "3.14"

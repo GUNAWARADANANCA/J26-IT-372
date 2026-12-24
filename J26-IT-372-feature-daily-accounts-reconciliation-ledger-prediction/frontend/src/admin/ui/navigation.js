@@ -24,24 +24,10 @@ import {
 // ── WORKSPACE ──────────────────────────────────────────────────────────────
 export const workspaceNav = [
   {
-    to: '/employee',
-    label: 'Employee Overview',
-    hint: "Overall view of your team's performance",
-    icon: LayoutDashboard,
-    group: 'WORKSPACE',
-  },
-  {
-    to: '/productivity',
-    label: 'AI Productivity Coach',
-    hint: 'Smart suggestions for better performance',
-    icon: BrainCircuit,
-    group: 'WORKSPACE',
-  },
-  {
-    to: '/entitlements',
-    label: 'Employee Entitlements',
-    hint: 'Manage employee benefits and allowances',
-    icon: Wallet,
+    to: '/employee-dashboard',
+    label: 'My Dashboard',
+    hint: 'Your personal profile, attendance, leave, tasks, and KPI performance',
+    icon: UserRound,
     group: 'WORKSPACE',
   },
 ]

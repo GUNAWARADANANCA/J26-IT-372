@@ -1,4 +1,5 @@
 from kpi_dashboard_service import get_dashboard_data, export_dashboard_csv
+from employee_dashboard import get_employee_dashboard
 """CRUD, Excel import, and Excel export for the desk collections."""
 
 import asyncio
@@ -569,7 +570,11 @@ def read_leaves(
     start_date: str = "",
     end_date: str = "",
 ):
-    require_clerk_or_postmaster(request)
+    auth = require_clerk_or_postmaster(request)
+    if auth.get("role") != "postmaster":
+        if not auth.get("employee_id"):
+            raise HTTPException(status_code=403, detail="This account is not linked to an employee profile.")
+        employee_id = auth["employee_id"]
     return list_entitlements(
         "leave",
         employee_id=employee_id or None,
@@ -586,13 +591,16 @@ def add_leave_request(request: Request, body: dict):
     auth = require_clerk_or_postmaster(request)
     user_emp_id = auth.get("employee_id")
     req_emp_id = str((body or {}).get("employee_id") or "").strip()
-    if auth.get("role") != "postmaster" and user_emp_id and req_emp_id and req_emp_id != user_emp_id:
-        raise HTTPException(
-            status_code=403,
-            detail="You can only submit leave applications for your own employee account.",
-        )
     body = dict(body or {})
     if auth.get("role") != "postmaster":
+        if not user_emp_id:
+            raise HTTPException(status_code=403, detail="This account is not linked to an employee profile.")
+        if req_emp_id and req_emp_id != user_emp_id:
+            raise HTTPException(
+                status_code=403,
+                detail="You can only submit leave applications for your own employee account.",
+            )
+        body["employee_id"] = user_emp_id
         body["status"] = "Pending"
     return create_entitlement("leave", body, actor=auth)
 
@@ -615,8 +623,11 @@ def edit_leave_request(item_id: str, request: Request, body: dict):
         if not target:
             raise HTTPException(status_code=404, detail="Leave request not found")
         user_emp = auth.get("employee_id")
-        if auth.get("role") != "postmaster" and user_emp and target.get("employee_id") != user_emp:
-            raise HTTPException(status_code=403, detail="You can only cancel your own leave requests.")
+        if auth.get("role") != "postmaster":
+            if not user_emp:
+                raise HTTPException(status_code=403, detail="This account is not linked to an employee profile.")
+            if target.get("employee_id") != user_emp:
+                raise HTTPException(status_code=403, detail="You can only cancel your own leave requests.")
     else:
         raise HTTPException(status_code=400, detail="Provide valid status ('Approved', 'Rejected', or 'Cancelled')")
 
@@ -641,7 +652,11 @@ def remove_leave_request(item_id: str, request: Request):
 @router.get("/entitlements/{module}")
 def read_entitlements(module: str, request: Request):
     if module == "leave":
-        require_clerk_or_postmaster(request)
+        auth = require_clerk_or_postmaster(request)
+        if auth.get("role") != "postmaster":
+            if not auth.get("employee_id"):
+                raise HTTPException(status_code=403, detail="This account is not linked to an employee profile.")
+            return list_entitlements(module, employee_id=auth["employee_id"])
     else:
         require_postmaster(request)
     return list_entitlements(module)
@@ -759,6 +774,42 @@ def sign_out(request: Request, response: Response):
 @router.get("/auth/me")
 def who_am_i(request: Request):
     return current_user(request)
+
+
+@router.get("/employee/me/dashboard")
+def read_employee_self_dashboard(
+    request: Request,
+    year: int | None = None,
+    month: int | None = None,
+):
+    auth = require_clerk_or_postmaster(request)
+    employee_id = auth.get("employee_id")
+    
+    # Fallback: Try username as employee_id if not explicitly linked
+    if not employee_id:
+        username = auth.get("username", "")
+        db = get_db()
+        
+        # Check if username matches an employee_id directly
+        emp_doc = db["employee"].find_one({"$or": [{"employee_id": username}, {"_id": username}]})
+        if emp_doc:
+            employee_id = emp_doc.get("employee_id") or emp_doc.get("_id")
+        
+        # If still no match, check if there's a test employee we can use for demo
+        if not employee_id:
+            # For postmaster/admin demo, try to find any employee record
+            if auth.get("role") == "postmaster":
+                sample_emp = db["employee"].find_one({})
+                if sample_emp:
+                    employee_id = sample_emp.get("employee_id") or sample_emp.get("_id")
+    
+    if not employee_id:
+        raise HTTPException(
+            status_code=403,
+            detail="This account is not linked to an employee profile. Ask your postmaster to link an employee ID or sign in with your employee ID.",
+        )
+    
+    return get_employee_dashboard(employee_id, year=year, month=month)
 
 
 @router.post("/productivity/{employee_id}/forecasts")

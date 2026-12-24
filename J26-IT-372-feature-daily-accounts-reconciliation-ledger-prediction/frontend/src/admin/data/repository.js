@@ -520,6 +520,14 @@ export function getLeaveRequests() {
   return request('/api/entitlements/leave')
 }
 
+export function getEmployeeDashboard({ year, month } = {}) {
+  const params = new URLSearchParams()
+  if (year) params.set('year', year)
+  if (month) params.set('month', month)
+  const query = params.toString()
+  return request(`/api/employee/me/dashboard${query ? `?${query}` : ''}`)
+}
+
 export function applyLeaveRequest(data) {
   return request('/api/entitlements/leave', {
     method: 'POST',

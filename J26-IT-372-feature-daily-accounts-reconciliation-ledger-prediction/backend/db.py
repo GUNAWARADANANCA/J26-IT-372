@@ -16,8 +16,8 @@ _mock_client = None
 _lock = threading.Lock()
 _last_failed_connect_time: float = 0.0
 
-# Check whether to use in-memory database (default true for local offline/development stability)
-USE_IN_MEMORY = os.environ.get("USE_IN_MEMORY_DB", "1").strip().lower() in ("1", "true", "yes")
+# Check whether to use in-memory database (default FALSE - try MongoDB first)
+USE_IN_MEMORY = os.environ.get("USE_IN_MEMORY_DB", "0").strip().lower() in ("1", "true", "yes")
 
 
 def _seed_mock_db(db):
@@ -70,7 +70,7 @@ def _seed_mock_db(db):
         )
 
         mock_employees = [
-            {"_id": "EMP1137", "employee_id": "EMP1137", "employee_name": "Nuwan Priyantha Fernando", "post_office": "Kaduwela", "designation": "Counter Clerk", "work_category": "Postal Operations", "department": "Postal Operations", "employment_type": "Permanent", "years_of_experience": 6.0},
+            {"_id": "EMP1137", "employee_id": "EMP1137", "employee_name": "Nuwan Priyantha Fernando", "post_office": "Kaduwela", "designation": "Counter Clerk", "work_category": "Postal Operations", "department": "Postal Operations", "employment_type": "Permanent", "years_of_experience": 6.0, "profile_image": "https://randomuser.me/api/portraits/men/32.jpg"},
             {"_id": "EMP1138", "employee_id": "EMP1138", "employee_name": "Sunil Chaminda Perera", "post_office": "Kaduwela", "designation": "Postal Officer", "work_category": "Delivery", "department": "Delivery", "employment_type": "Permanent", "years_of_experience": 8.0},
             {"_id": "EMP1139", "employee_id": "EMP1139", "employee_name": "Kamal Wickramasinghe", "post_office": "Kaduwela", "designation": "Senior Postman", "work_category": "Delivery", "department": "Delivery", "employment_type": "Permanent", "years_of_experience": 12.0},
             {"_id": "EMP1140", "employee_id": "EMP1140", "employee_name": "Anura Kumara Silva", "post_office": "Kaduwela", "designation": "Mail Sorter", "work_category": "Sorting", "department": "Sorting", "employment_type": "Permanent", "years_of_experience": 5.0},
