@@ -30,13 +30,6 @@ export const workspaceNav = [
     icon: UserRound,
     group: 'WORKSPACE',
   },
-  {
-    to: '/employee-profile',
-    label: 'Profile',
-    hint: 'View and manage your personal information',
-    icon: UserRound,
-    group: 'WORKSPACE',
-  },
 ]
 
 // ── PLANNING & ANALYTICS ───────────────────────────────────────────────────
