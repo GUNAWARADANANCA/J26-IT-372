@@ -4,12 +4,11 @@ import {
   Eye,
   EyeOff,
   Lock,
-  Mail,
   User,
   Loader2,
   AlertCircle,
-  ShieldCheck,
   Building2,
+  ArrowRight,
 } from 'lucide-react'
 import { useAuth } from '../data/auth'
 
@@ -17,168 +16,150 @@ export default function LoginPage() {
   const navigate = useNavigate()
   const { login } = useAuth()
   
-  const [employeeId, setEmployeeId] = useState('')
+  const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
-  const [rememberMe, setRememberMe] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [fieldErrors, setFieldErrors] = useState({})
-
-  const validateForm = () => {
-    const errors = {}
-    
-    if (!employeeId.trim()) {
-      errors.employeeId = 'Employee ID is required'
-    }
-    
-    if (!password) {
-      errors.password = 'Password is required'
-    } else if (password.length < 6) {
-      errors.password = 'Password must be at least 6 characters'
-    }
-    
-    setFieldErrors(errors)
-    return Object.keys(errors).length === 0
-  }
+  const [showWelcome, setShowWelcome] = useState(false)
+  const [userName, setUserName] = useState('')
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
-    setFieldErrors({})
 
-    if (!validateForm()) {
+    if (!username.trim()) {
+      setError('Please enter your username')
+      return
+    }
+
+    if (!password) {
+      setError('Please enter your password')
       return
     }
 
     setLoading(true)
 
     try {
-      const result = await login(employeeId.trim(), password)
+      const result = await login(username.trim(), password)
       
       if (result.success) {
-        // Store remember me preference
-        if (rememberMe) {
-          localStorage.setItem('rememberedEmployee', employeeId)
-        } else {
-          localStorage.removeItem('rememberedEmployee')
-        }
-
-        // Redirect based on role
-        if (result.user.role === 'postmaster') {
-          navigate('/kpi-dashboard')
-        } else if (result.user.role === 'admin') {
-          navigate('/employee')
-        } else {
-          navigate('/employee-dashboard')
-        }
+        // Show welcome screen
+        setUserName(result.user.name || username)
+        setShowWelcome(true)
+        
+        // Wait 2 seconds then redirect to profile
+        setTimeout(() => {
+          navigate('/employee-profile')
+        }, 2000)
       } else {
-        setError(result.message || 'Invalid credentials. Please try again.')
+        setError('Invalid username or password. Please try again.')
       }
     } catch (err) {
-      setError(err.message || 'Login failed. Please check your credentials and try again.')
+      setError('Login failed. Please check your credentials.')
     } finally {
       setLoading(false)
     }
   }
 
-  // Load remembered employee ID on mount
-  useState(() => {
-    const remembered = localStorage.getItem('rememberedEmployee')
-    if (remembered) {
-      setEmployeeId(remembered)
-      setRememberMe(true)
-    }
-  }, [])
+  // Welcome Screen
+  if (showWelcome) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-900 via-blue-800 to-blue-900 flex items-center justify-center p-4">
+        <div className="text-center animate-fade-in">
+          <div className="inline-flex items-center justify-center w-24 h-24 rounded-full bg-white/20 backdrop-blur-lg mb-6 animate-bounce">
+            <User className="size-12 text-white" />
+          </div>
+          <h1 className="text-5xl font-black text-white mb-4">
+            Welcome, {userName}! 👋
+          </h1>
+          <p className="text-xl text-blue-200 font-semibold mb-8">
+            Taking you to your dashboard...
+          </p>
+          <div className="flex justify-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-4 border-white"></div>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
+  // Login Screen
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-900 via-blue-800 to-slate-900 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-blue-900 via-blue-800 to-blue-900 flex items-center justify-center p-4">
       {/* Background Pattern */}
-      <div className="absolute inset-0 opacity-10">
+      <div className="absolute inset-0 opacity-5">
         <div className="absolute inset-0" style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
+          backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
         }} />
       </div>
 
       <div className="relative w-full max-w-md">
-        {/* Logo and Header */}
+        {/* Logo */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-500 to-sky-400 shadow-2xl mb-4">
-            <Building2 className="size-10 text-white" />
+          <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-white shadow-2xl mb-4">
+            <Building2 className="size-10 text-blue-600" />
           </div>
           <h1 className="text-3xl font-black text-white mb-2">
             Sri Lanka Post Office
           </h1>
-          <p className="text-blue-200 font-medium">
-            Employee Performance & Operations Management
+          <p className="text-blue-200 font-semibold text-lg">
+            Employee Login
           </p>
         </div>
 
         {/* Login Card */}
-        <div className="bg-white rounded-3xl shadow-2xl p-8">
+        <div className="bg-white rounded-3xl shadow-2xl p-8 backdrop-blur-lg">
           <div className="mb-6">
-            <h2 className="text-2xl font-black text-slate-900 mb-2">
-              Welcome Back
+            <h2 className="text-3xl font-black text-slate-900 mb-2">
+              Sign In
             </h2>
             <p className="text-slate-600 font-medium">
-              Sign in to access your employee dashboard
+              Enter your credentials to continue
             </p>
           </div>
 
-          {/* Global Error Message */}
+          {/* Error Message */}
           {error && (
             <div className="mb-6 rounded-xl bg-red-50 border-2 border-red-200 p-4 flex items-start gap-3">
               <AlertCircle className="size-5 text-red-600 flex-shrink-0 mt-0.5" />
-              <div>
-                <p className="text-sm font-bold text-red-900">Authentication Failed</p>
-                <p className="text-sm text-red-700 mt-1">{error}</p>
-              </div>
+              <p className="text-sm font-bold text-red-900">{error}</p>
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-5">
-            {/* Employee ID Field */}
+            {/* Username Field */}
             <div>
-              <label htmlFor="employeeId" className="block text-sm font-bold text-slate-700 mb-2">
-                Employee ID / Username
+              <label htmlFor="username" className="block text-sm font-bold text-slate-900 mb-2">
+                Username
               </label>
               <div className="relative">
-                <div className="absolute left-3 top-1/2 -translate-y-1/2">
+                <div className="absolute left-4 top-1/2 -translate-y-1/2">
                   <User className="size-5 text-slate-400" />
                 </div>
                 <input
-                  id="employeeId"
+                  id="username"
                   type="text"
-                  value={employeeId}
+                  value={username}
                   onChange={(e) => {
-                    setEmployeeId(e.target.value)
-                    setFieldErrors({ ...fieldErrors, employeeId: '' })
+                    setUsername(e.target.value)
                     setError('')
                   }}
-                  placeholder="Enter your employee ID"
-                  className={`w-full h-12 pl-11 pr-4 rounded-xl border-2 ${
-                    fieldErrors.employeeId
-                      ? 'border-red-300 focus:border-red-500'
-                      : 'border-slate-200 focus:border-blue-500'
-                  } focus:ring-4 focus:ring-blue-100 focus:outline-none transition-all text-slate-900 placeholder:text-slate-400`}
+                  placeholder="Enter your username"
+                  className="w-full h-14 pl-12 pr-4 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 focus:outline-none transition-all text-slate-900 text-lg font-semibold placeholder:text-slate-400 placeholder:font-normal"
                   disabled={loading}
+                  autoFocus
                 />
               </div>
-              {fieldErrors.employeeId && (
-                <p className="mt-2 text-sm text-red-600 font-medium flex items-center gap-1">
-                  <AlertCircle className="size-4" />
-                  {fieldErrors.employeeId}
-                </p>
-              )}
             </div>
 
             {/* Password Field */}
             <div>
-              <label htmlFor="password" className="block text-sm font-bold text-slate-700 mb-2">
+              <label htmlFor="password" className="block text-sm font-bold text-slate-900 mb-2">
                 Password
               </label>
               <div className="relative">
-                <div className="absolute left-3 top-1/2 -translate-y-1/2">
+                <div className="absolute left-4 top-1/2 -translate-y-1/2">
                   <Lock className="size-5 text-slate-400" />
                 </div>
                 <input
@@ -187,21 +168,16 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => {
                     setPassword(e.target.value)
-                    setFieldErrors({ ...fieldErrors, password: '' })
                     setError('')
                   }}
                   placeholder="Enter your password"
-                  className={`w-full h-12 pl-11 pr-12 rounded-xl border-2 ${
-                    fieldErrors.password
-                      ? 'border-red-300 focus:border-red-500'
-                      : 'border-slate-200 focus:border-blue-500'
-                  } focus:ring-4 focus:ring-blue-100 focus:outline-none transition-all text-slate-900 placeholder:text-slate-400`}
+                  className="w-full h-14 pl-12 pr-14 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 focus:outline-none transition-all text-slate-900 text-lg font-semibold placeholder:text-slate-400 placeholder:font-normal"
                   disabled={loading}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 hover:bg-slate-100 rounded-lg transition-colors"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 p-1 hover:bg-slate-100 rounded-lg transition-colors"
                   disabled={loading}
                 >
                   {showPassword ? (
@@ -211,77 +187,67 @@ export default function LoginPage() {
                   )}
                 </button>
               </div>
-              {fieldErrors.password && (
-                <p className="mt-2 text-sm text-red-600 font-medium flex items-center gap-1">
-                  <AlertCircle className="size-4" />
-                  {fieldErrors.password}
-                </p>
-              )}
-            </div>
-
-            {/* Remember Me and Forgot Password */}
-            <div className="flex items-center justify-between">
-              <label className="flex items-center gap-2 cursor-pointer group">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-2 focus:ring-blue-500 focus:ring-offset-0"
-                  disabled={loading}
-                />
-                <span className="text-sm font-medium text-slate-700 group-hover:text-slate-900">
-                  Remember me
-                </span>
-              </label>
-              <button
-                type="button"
-                className="text-sm font-bold text-blue-600 hover:text-blue-700 hover:underline"
-                disabled={loading}
-              >
-                Forgot Password?
-              </button>
             </div>
 
             {/* Login Button */}
             <button
               type="submit"
               disabled={loading}
-              className="w-full h-12 rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 text-white font-bold shadow-lg hover:shadow-xl hover:from-blue-700 hover:to-blue-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
+              className="w-full h-14 rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 text-white text-lg font-black shadow-xl hover:shadow-2xl hover:from-blue-700 hover:to-blue-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-3 mt-6"
             >
               {loading ? (
                 <>
-                  <Loader2 className="size-5 animate-spin" />
+                  <Loader2 className="size-6 animate-spin" />
                   <span>Signing in...</span>
                 </>
               ) : (
                 <>
-                  <ShieldCheck className="size-5" />
-                  <span>Sign In</span>
+                  <span>Login</span>
+                  <ArrowRight className="size-6" />
                 </>
               )}
             </button>
           </form>
 
           {/* Demo Credentials */}
-          <div className="mt-6 p-4 rounded-xl bg-blue-50 border border-blue-200">
-            <p className="text-xs font-bold text-blue-900 mb-2">Demo Credentials:</p>
-            <div className="space-y-1 text-xs text-blue-700">
-              <p><strong>Employee:</strong> clerk / Clerk@123456</p>
-              <p><strong>Postmaster:</strong> postmaster / YourStrongDemoPassword123!</p>
+          <div className="mt-6 p-4 rounded-xl bg-gradient-to-r from-blue-50 to-sky-50 border border-blue-200">
+            <p className="text-xs font-black text-blue-900 mb-2 uppercase tracking-wide">Demo Accounts:</p>
+            <div className="space-y-1.5 text-sm">
+              <div className="flex items-center justify-between">
+                <span className="text-slate-600 font-medium">Username:</span>
+                <code className="font-mono font-bold text-blue-700 bg-white px-2 py-1 rounded">clerk</code>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-slate-600 font-medium">Password:</span>
+                <code className="font-mono font-bold text-blue-700 bg-white px-2 py-1 rounded">Clerk@123456</code>
+              </div>
             </div>
           </div>
         </div>
 
         {/* Footer */}
         <div className="text-center mt-6">
-          <p className="text-sm text-blue-200 font-medium">
-            © 2024 Sri Lanka Post Office. All rights reserved.
-          </p>
-          <p className="text-xs text-blue-300 mt-1">
-            Postal Employee Performance & Operations Management System
+          <p className="text-sm text-blue-200 font-semibold">
+            © 2024 Sri Lanka Post Office
           </p>
         </div>
       </div>
+
+      <style>{`
+        @keyframes fade-in {
+          from {
+            opacity: 0;
+            transform: translateY(20px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        .animate-fade-in {
+          animation: fade-in 0.5s ease-out;
+        }
+      `}</style>
     </div>
   )
 }
