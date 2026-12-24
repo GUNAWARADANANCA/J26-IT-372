@@ -876,101 +876,112 @@ export default function WorkAllocationPage() {
   const selectedFormIsDelivery = Boolean(TASK_ROLE_FIT[allocationForm.task_type]?.isDelivery)
 
   return (
-    <div className="space-y-5">
-      {/* ── 1. Page Header & Breadcrumb ────────────────────────────────────── */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-[#DFE8F2] bg-white p-5 shadow-xs lg:flex-row lg:items-center lg:justify-between">
-        <div>
-          <nav aria-label="Breadcrumb" className="mb-1 flex items-center gap-1.5 text-[11px] font-medium text-[#64748B]">
-            <span>Dashboard</span>
-            <span>/</span>
-            <span>Operations</span>
-            <span>/</span>
-            <span className="font-semibold text-[#1677D2]">Work Allocation</span>
-          </nav>
-          <h1 className="text-xl font-bold tracking-tight text-[#0B1F3A] sm:text-2xl">
-            Work Allocation
-          </h1>
-          <p className="mt-0.5 text-xs text-[#64748B]">
-            Plan daily assignments and balance employee workloads fairly.
-          </p>
-        </div>
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-white space-y-6 pb-8">
+      {/* ── 1. Modern Page Header ────────────────────────────────────── */}
+      <div className="bg-gradient-to-r from-blue-600 to-sky-500 shadow-xl">
+        <div className="mx-auto px-6 py-8">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+              <div className="flex items-center gap-3 mb-2">
+                <div className="rounded-xl bg-white/20 backdrop-blur-sm p-2.5">
+                  <Briefcase className="size-6 text-white" />
+                </div>
+                <div>
+                  <h1 className="text-3xl font-black text-white tracking-tight">
+                    Work Allocation
+                  </h1>
+                  <p className="text-sm text-blue-100 font-medium mt-0.5">
+                    Plan and balance employee workload
+                  </p>
+                </div>
+              </div>
+            </div>
 
-        {/* Date Selector + Primary & Secondary Action Buttons */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex items-center gap-2 rounded-xl border border-[#DFE8F2] bg-[#F8FAFC] px-3 py-1.5">
-            <Calendar className="size-4 text-[#1677D2]" />
-            <label htmlFor="alloc-date-picker" className="text-[11px] font-semibold text-[#64748B]">
-              Allocation Date:
-            </label>
-            <input
-              id="alloc-date-picker"
-              type="date"
-              value={selectedDate}
-              onChange={(e) => setSelectedDate(e.target.value)}
-              className="bg-transparent text-xs font-bold text-[#0B1F3A] focus:outline-none"
-            />
+            {/* Date Selector + Action Buttons */}
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex items-center gap-2 rounded-xl bg-white/95 backdrop-blur-sm shadow-lg px-4 py-2.5">
+                <Calendar className="size-5 text-blue-600" />
+                <label htmlFor="alloc-date-picker" className="text-xs font-bold text-slate-700">
+                  Date:
+                </label>
+                <input
+                  id="alloc-date-picker"
+                  type="date"
+                  value={selectedDate}
+                  onChange={(e) => setSelectedDate(e.target.value)}
+                  className="bg-transparent text-sm font-bold text-slate-900 focus:outline-none"
+                />
+              </div>
+
+              <button
+                type="button"
+                disabled={!isPostmaster || loading || autoBalancing}
+                onClick={handleRunAutoBalance}
+                className="inline-flex h-11 items-center gap-2 rounded-xl bg-white/95 backdrop-blur-sm shadow-lg px-5 text-sm font-bold text-blue-600 transition-all hover:bg-white hover:shadow-xl disabled:opacity-50"
+              >
+                <Scale className="size-5" />
+                {autoBalancing ? 'Balancing...' : 'Auto-Balance'}
+              </button>
+
+              <button
+                type="button"
+                disabled={!isPostmaster || loading || autoBalancing}
+                onClick={() => openCreateDrawerFor(null)}
+                className="inline-flex h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-5 text-sm font-bold text-white shadow-xl transition-all hover:from-emerald-600 hover:to-teal-600 hover:shadow-2xl disabled:opacity-50"
+              >
+                <Plus className="size-5" />
+                Create Allocation
+              </button>
+            </div>
           </div>
-
-          <button
-            type="button"
-            disabled={!isPostmaster || loading || autoBalancing}
-            onClick={handleRunAutoBalance}
-            className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#1677D2] bg-blue-50/70 px-4 text-xs font-bold text-[#1677D2] shadow-2xs transition-colors hover:bg-blue-100 disabled:opacity-50"
-          >
-            <Scale className="size-4" />
-            {autoBalancing ? 'Balancing Workload...' : 'Auto-Balance Workload'}
-          </button>
-
-          <button
-            type="button"
-            disabled={!isPostmaster || loading || autoBalancing}
-            onClick={() => openCreateDrawerFor(null)}
-            className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#1677D2] px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#125ea7] disabled:opacity-50"
-          >
-            <Plus className="size-4" />
-            + Create Allocation
-          </button>
         </div>
       </div>
 
-      {/* Quick Recorded Dates Bar + Baseline Info Notice */}
+      <div className="mx-auto px-6 space-y-6">
+
+      {/* Quick Recorded Dates Bar */}
       {recordedLogDates.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DFE8F2] bg-white px-4 py-2.5 text-xs shadow-2xs">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="font-semibold text-[#64748B]">Recent Logged Dates:</span>
-            <button
-              type="button"
-              onClick={() => setSelectedDate(todayIso())}
-              className={`rounded-md px-2 py-0.5 text-[11px] font-semibold transition-colors ${
-                selectedDate === todayIso()
-                  ? 'bg-[#0B1F3A] text-white'
-                  : 'bg-slate-100 text-[#172B4D] hover:bg-blue-50 hover:text-[#1677D2]'
-              }`}
-            >
-              Today ({todayIso()})
-            </button>
-            {recordedLogDates.slice(0, 6).map((d) => (
+        <div className="rounded-2xl border border-slate-200 bg-white px-6 py-4 shadow-lg">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm font-bold text-slate-700 flex items-center gap-2">
+                <Clock className="size-4 text-blue-600" />
+                Recent Dates:
+              </span>
               <button
-                key={d}
                 type="button"
-                onClick={() => setSelectedDate(d)}
-                className={`rounded-md px-2 py-0.5 text-[11px] font-medium transition-colors ${
-                  selectedDate === d
-                    ? 'bg-[#1677D2] text-white'
-                    : 'bg-slate-100 text-[#172B4D] hover:bg-blue-50 hover:text-[#1677D2]'
+                onClick={() => setSelectedDate(todayIso())}
+                className={`rounded-xl px-4 py-2 text-xs font-bold transition-all shadow-sm ${
+                  selectedDate === todayIso()
+                    ? 'bg-gradient-to-r from-slate-900 to-slate-700 text-white shadow-lg'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
-                {d}
+                Today
               </button>
-            ))}
-          </div>
+              {recordedLogDates.slice(0, 5).map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  onClick={() => setSelectedDate(d)}
+                  className={`rounded-xl px-3 py-2 text-xs font-semibold transition-all ${
+                    selectedDate === d
+                      ? 'bg-gradient-to-r from-blue-600 to-sky-500 text-white shadow-lg'
+                      : 'bg-slate-100 text-slate-600 hover:bg-blue-50 hover:text-blue-700'
+                  }`}
+                >
+                  {d.slice(5)}
+                </button>
+              ))}
+            </div>
 
-          {isSelectedDateUsingBaseline && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-800">
-              <Info className="size-3.5 text-amber-600" />
-              Showing baseline workload from latest recorded logs ({workloadRows[0]?.source_date}). Click &ldquo;+ Create Allocation&rdquo; or &ldquo;Auto-Balance&rdquo; to save {selectedDate} records.
-            </span>
-          )}
+            {isSelectedDateUsingBaseline && (
+              <span className="inline-flex items-center gap-2 rounded-xl bg-amber-50 border border-amber-200 px-4 py-2 text-xs font-semibold text-amber-900">
+                <Info className="size-4" />
+                Showing baseline from {workloadRows[0]?.source_date}
+              </span>
+            )}
+          </div>
         </div>
       )}
 
@@ -997,122 +1008,136 @@ export default function WorkAllocationPage() {
         <LoadingState label="Loading employee workload distribution and route allocations..." />
       ) : (
         <>
-          {/* ── 2. Five KPI Summary Cards ──────────────────────────────────── */}
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
+          {/* ── 2. Modern KPI Summary Cards ──────────────────────────────────── */}
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-5">
             {/* Card 1: Total Employees */}
-            <div className="rounded-2xl border border-[#DFE8F2] bg-white p-4 shadow-xs">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#64748B]">Total Employees</span>
-                <span className="flex size-8 items-center justify-center rounded-lg bg-blue-50 text-[#1677D2]">
-                  <Users className="size-4" />
-                </span>
+            <div className="group relative rounded-2xl bg-gradient-to-br from-blue-500 to-sky-500 p-6 shadow-xl hover:shadow-2xl transition-all overflow-hidden">
+              <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-10 transition-opacity" />
+              <div className="relative">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="rounded-xl bg-white/20 backdrop-blur-sm p-3">
+                    <Users className="size-6 text-white" />
+                  </div>
+                </div>
+                <p className="text-4xl font-black text-white mb-2">{summary.totalEmployees}</p>
+                <p className="text-sm font-bold text-blue-100">Total Employees</p>
+                <p className="text-xs text-blue-200 mt-1">
+                  {workloadRows.filter((r) => !r.on_leave).length} available
+                </p>
               </div>
-              <p className="mt-2 text-2xl font-extrabold text-[#0B1F3A]">{summary.totalEmployees}</p>
-              <p className="mt-1 text-[11px] font-medium text-emerald-700">
-                ● Active roster ({workloadRows.filter((r) => !r.on_leave).length} available)
-              </p>
             </div>
 
             {/* Card 2: Assigned Tasks */}
-            <div className="rounded-2xl border border-[#DFE8F2] bg-white p-4 shadow-xs">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#64748B]">Assigned Tasks</span>
-                <span className="flex size-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
-                  <Briefcase className="size-4" />
-                </span>
+            <div className="group relative rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-500 p-6 shadow-xl hover:shadow-2xl transition-all overflow-hidden">
+              <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-10 transition-opacity" />
+              <div className="relative">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="rounded-xl bg-white/20 backdrop-blur-sm p-3">
+                    <Briefcase className="size-6 text-white" />
+                  </div>
+                </div>
+                <p className="text-4xl font-black text-white mb-2">{summary.totalAssignedTasks}</p>
+                <p className="text-sm font-bold text-indigo-100">Assigned Tasks</p>
+                <p className="text-xs text-indigo-200 mt-1">
+                  {summary.totalCompletedTasks} completed
+                </p>
               </div>
-              <p className="mt-2 text-2xl font-extrabold text-[#0B1F3A]">{summary.totalAssignedTasks}</p>
-              <p className="mt-1 text-[11px] text-[#64748B]">
-                {summary.totalCompletedTasks} completed across {summary.employeesWithAssignedTasks} staff
-              </p>
             </div>
 
             {/* Card 3: Unassigned / Pending Tasks */}
-            <div className="rounded-2xl border border-[#DFE8F2] bg-white p-4 shadow-xs">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#64748B]">Unassigned Tasks</span>
-                <span className="flex size-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
-                  <Clock className="size-4" />
-                </span>
+            <div className="group relative rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 p-6 shadow-xl hover:shadow-2xl transition-all overflow-hidden">
+              <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-10 transition-opacity" />
+              <div className="relative">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="rounded-xl bg-white/20 backdrop-blur-sm p-3">
+                    <Clock className="size-6 text-white" />
+                  </div>
+                </div>
+                <p className="text-4xl font-black text-white mb-2">{summary.unassignedTasks}</p>
+                <p className="text-sm font-bold text-amber-100">Unassigned Tasks</p>
+                <p className="text-xs text-amber-200 mt-1">
+                  Pending clearance
+                </p>
               </div>
-              <p className="mt-2 text-2xl font-extrabold text-[#0B1F3A]">{summary.unassignedTasks}</p>
-              <p className="mt-1 text-[11px] font-medium text-amber-700">
-                Pending clearance / reallocation
-              </p>
             </div>
 
             {/* Card 4: Balanced Workloads */}
-            <div className="rounded-2xl border border-[#DFE8F2] bg-white p-4 shadow-xs">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#64748B]">Balanced Workloads</span>
-                <span className="flex size-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
-                  <CheckCircle2 className="size-4" />
-                </span>
+            <div className="group relative rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 p-6 shadow-xl hover:shadow-2xl transition-all overflow-hidden">
+              <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-10 transition-opacity" />
+              <div className="relative">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="rounded-xl bg-white/20 backdrop-blur-sm p-3">
+                    <CheckCircle2 className="size-6 text-white" />
+                  </div>
+                </div>
+                <p className="text-4xl font-black text-white mb-2">{summary.balancedWorkloads}</p>
+                <p className="text-sm font-bold text-emerald-100">Balanced</p>
+                <p className="text-xs text-emerald-200 mt-1">
+                  {summary.nearCapacityCount} near capacity
+                </p>
               </div>
-              <p className="mt-2 text-2xl font-extrabold text-emerald-700">{summary.balancedWorkloads}</p>
-              <p className="mt-1 text-[11px] text-[#64748B]">
-                Optimal capacity (70%–95%) · {summary.nearCapacityCount} near cap
-              </p>
             </div>
 
             {/* Card 5: Overloaded Officers */}
-            <div className="rounded-2xl border border-[#DFE8F2] bg-white p-4 shadow-xs">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#64748B]">Overloaded Officers</span>
-                <span className="flex size-8 items-center justify-center rounded-lg bg-rose-50 text-rose-600">
-                  <AlertTriangle className="size-4" />
-                </span>
+            <div className="group relative rounded-2xl bg-gradient-to-br from-rose-500 to-red-500 p-6 shadow-xl hover:shadow-2xl transition-all overflow-hidden">
+              <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-10 transition-opacity" />
+              <div className="relative">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="rounded-xl bg-white/20 backdrop-blur-sm p-3">
+                    <AlertTriangle className="size-6 text-white" />
+                  </div>
+                </div>
+                <p className="text-4xl font-black text-white mb-2">{summary.overloadedOfficers}</p>
+                <p className="text-sm font-bold text-rose-100">Overloaded</p>
+                <p className="text-xs text-rose-200 mt-1">
+                  {summary.underutilizedOfficers} underutilized
+                </p>
               </div>
-              <p className="mt-2 text-2xl font-extrabold text-rose-600">{summary.overloadedOfficers}</p>
-              <p className="mt-1 text-[11px] font-medium text-rose-700">
-                {summary.overloadedOfficers > 0
-                  ? `Exceeding 110% threshold · ${summary.underutilizedOfficers} underutilized`
-                  : `0 overloaded · ${summary.underutilizedOfficers} underutilized`}
-              </p>
             </div>
           </div>
 
-          {/* ── Interactive Attendance Verification Required Banner ────────── */}
+          {/* ── Improved Attendance Verification Banner ────────── */}
           {unrecordedOfficers.length > 0 && (
-            <div className="rounded-2xl border border-amber-200 bg-linear-to-r from-amber-50 to-orange-50 p-4 shadow-xs">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-start gap-3">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
-                    <AlertTriangle className="size-5" />
-                  </span>
+            <div className="rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 p-6 shadow-2xl">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-start gap-4">
+                  <div className="rounded-xl bg-white/20 backdrop-blur-sm p-3">
+                    <AlertTriangle className="size-7 text-white" />
+                  </div>
                   <div>
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-sm font-bold text-amber-950">
-                        Staff Attendance Verification Required
+                    <div className="flex items-center gap-3 mb-2">
+                      <h3 className="text-lg font-black text-white">
+                        Attendance Verification Required
                       </h3>
-                      <span className="rounded-full bg-amber-200 px-2 py-0.5 text-[10px] font-extrabold text-amber-900">
-                        {unrecordedOfficers.length} Officer{unrecordedOfficers.length === 1 ? '' : 's'} Unrecorded
+                      <span className="rounded-full bg-white px-3 py-1 text-xs font-black text-amber-600">
+                        {unrecordedOfficers.length} Unrecorded
                       </span>
                     </div>
-                    <p className="mt-0.5 text-xs text-amber-800">
-                      Attendance records have not been recorded for officers on <strong>{selectedDate}</strong>. Under Sri Lanka Postal Department Policy, officers are excluded from daily task allocations until attendance is confirmed or authorized by the Postmaster.
+                    <p className="text-sm text-amber-50 leading-relaxed max-w-2xl">
+                      Attendance has not been recorded for <strong className="text-white">{unrecordedOfficers.length}</strong> officer{unrecordedOfficers.length === 1 ? '' : 's'} on <strong className="text-white">{selectedDate}</strong>.
+                      Officers must be authorized by Postmaster to receive task allocations.
                     </p>
                   </div>
                 </div>
 
                 {isPostmaster && (
-                  <div className="flex shrink-0 items-center gap-2">
+                  <div className="flex shrink-0 items-center gap-3">
                     <button
                       type="button"
                       disabled={authorizingAttendance}
                       onClick={handleQuickAuthorizeAll}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#1677D2] px-3.5 text-xs font-bold text-white shadow-xs hover:bg-[#125ea7] disabled:opacity-50"
+                      className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-amber-600 shadow-xl hover:bg-amber-50 transition-all disabled:opacity-50"
                     >
-                      <Zap className="size-3.5" />
-                      {authorizingAttendance ? 'Authorizing...' : 'Authorize All Active (1-Click)'}
+                      <Zap className="size-4" />
+                      {authorizingAttendance ? 'Authorizing...' : 'Quick Authorize All'}
                     </button>
                     <button
                       type="button"
                       onClick={handleOpenAuthModal}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-amber-300 bg-white px-3.5 text-xs font-semibold text-amber-900 hover:bg-amber-100"
+                      className="inline-flex items-center gap-2 rounded-xl border-2 border-white/30 bg-white/10 backdrop-blur-sm px-5 py-3 text-sm font-bold text-white hover:bg-white/20 transition-all"
                     >
-                      <CheckSquare className="size-3.5" />
-                      Verify & Authorize Staff...
+                      <CheckSquare className="size-4" />
+                      Select Staff
                     </button>
                   </div>
                 )}
@@ -1120,106 +1145,110 @@ export default function WorkAllocationPage() {
             </div>
           )}
 
-          {/* ── 3. Employee Workload Distribution Table ────────────────────── */}
-          <div className="rounded-2xl border border-[#DFE8F2] bg-white p-5 shadow-xs">
-            <div className="flex flex-col gap-3 border-b border-[#DFE8F2] pb-4 lg:flex-row lg:items-center lg:justify-between">
-              <div>
-                <h2 className="text-base font-bold text-[#0B1F3A]">
-                  Employee Workload Distribution
-                </h2>
-                <p className="text-xs text-[#64748B]">
-                  Showing {filteredRows.length} of {workloadRows.length} postal officers · Daily benchmark: {DEFAULT_DAILY_TARGET_TASKS} task batches (100%)
-                </p>
-              </div>
-
-              {/* Search, Post Office, Designation & Status Filters */}
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="relative">
-                  <Search className="pointer-events-none absolute top-2.5 left-2.5 size-3.5 text-[#64748B]" />
-                  <input
-                    type="text"
-                    placeholder="Search ID, name, route..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    aria-label="Search employees"
-                    className="h-8 w-44 rounded-lg border border-[#DFE8F2] bg-[#F8FAFC] pr-2.5 pl-8 text-xs text-[#172B4D] placeholder:text-[#94A3B8] focus:border-[#1677D2] focus:bg-white focus:outline-none sm:w-52"
-                  />
+          {/* ── 3. Modern Employee Workload Table ────────────────────────── */}
+          <div className="rounded-2xl border border-slate-200 bg-white shadow-xl overflow-hidden">
+            <div className="bg-gradient-to-r from-slate-50 to-blue-50 border-b border-slate-200 px-6 py-5">
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div>
+                  <h2 className="text-xl font-black text-slate-900 flex items-center gap-2">
+                    <Layers className="size-6 text-blue-600" />
+                    Employee Workload Distribution
+                  </h2>
+                  <p className="text-sm text-slate-600 mt-1">
+                    <span className="font-semibold text-blue-600">{filteredRows.length}</span> of <span className="font-semibold">{workloadRows.length}</span> officers • Target: <span className="font-bold text-slate-900">{DEFAULT_DAILY_TARGET_TASKS}</span> tasks
+                  </p>
                 </div>
 
-                <select
-                  aria-label="Filter by Post Office"
-                  value={postOfficeFilter}
-                  onChange={(e) => setPostOfficeFilter(e.target.value)}
-                  className="h-8 rounded-lg border border-[#DFE8F2] bg-[#F8FAFC] px-2.5 text-xs font-medium text-[#172B4D] focus:border-[#1677D2] focus:outline-none"
-                >
-                  {postOfficeOptions.map((po) => (
-                    <option key={po} value={po}>
-                      {po === 'All' ? 'All Post Offices' : po}
-                    </option>
-                  ))}
-                </select>
+                {/* Modern Search & Filters */}
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="relative">
+                    <Search className="pointer-events-none absolute top-3 left-3 size-4 text-slate-400" />
+                    <input
+                      type="text"
+                      placeholder="Search by name, ID, route..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      aria-label="Search employees"
+                      className="h-10 w-56 rounded-xl border border-slate-300 bg-white pr-4 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none shadow-sm"
+                    />
+                  </div>
 
-                <select
-                  aria-label="Filter by Designation"
-                  value={designationFilter}
-                  onChange={(e) => setDesignationFilter(e.target.value)}
-                  className="h-8 rounded-lg border border-[#DFE8F2] bg-[#F8FAFC] px-2.5 text-xs font-medium text-[#172B4D] focus:border-[#1677D2] focus:outline-none"
-                >
-                  {designationOptions.map((des) => (
-                    <option key={des} value={des}>
-                      {des === 'All' ? 'All Designations' : des}
-                    </option>
-                  ))}
-                </select>
+                  <select
+                    aria-label="Filter by Post Office"
+                    value={postOfficeFilter}
+                    onChange={(e) => setPostOfficeFilter(e.target.value)}
+                    className="h-10 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none shadow-sm"
+                  >
+                    {postOfficeOptions.map((po) => (
+                      <option key={po} value={po}>
+                        {po === 'All' ? 'All Offices' : po}
+                      </option>
+                    ))}
+                  </select>
 
-                <select
-                  aria-label="Filter by Workload Status"
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                  className="h-8 rounded-lg border border-[#DFE8F2] bg-[#F8FAFC] px-2.5 text-xs font-medium text-[#172B4D] focus:border-[#1677D2] focus:outline-none"
-                >
-                  <option value="All">All Statuses</option>
-                  <option value="Balanced">Balanced</option>
-                  <option value="Underutilized">Underutilized</option>
-                  <option value="Near Capacity">Near Capacity</option>
-                  <option value="Overloaded">Overloaded</option>
-                </select>
+                  <select
+                    aria-label="Filter by Designation"
+                    value={designationFilter}
+                    onChange={(e) => setDesignationFilter(e.target.value)}
+                    className="h-10 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none shadow-sm"
+                  >
+                    {designationOptions.map((des) => (
+                      <option key={des} value={des}>
+                        {des === 'All' ? 'All Roles' : des}
+                      </option>
+                    ))}
+                  </select>
+
+                  <select
+                    aria-label="Filter by Workload Status"
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value)}
+                    className="h-10 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none shadow-sm"
+                  >
+                    <option value="All">All Status</option>
+                    <option value="Balanced">Balanced</option>
+                    <option value="Underutilized">Underutilized</option>
+                    <option value="Near Capacity">Near Capacity</option>
+                    <option value="Overloaded">Overloaded</option>
+                  </select>
+                </div>
               </div>
             </div>
 
             {filteredRows.length === 0 ? (
-              <div className="py-10 text-center">
-                <p className="text-sm font-semibold text-[#172B4D]">No employees match the selected filters</p>
-                <p className="mt-1 text-xs text-[#64748B]">Try clearing the search query or selecting &ldquo;All Statuses&rdquo;.</p>
+              <div className="py-16 text-center">
+                <Filter className="size-12 text-slate-300 mx-auto mb-4" />
+                <p className="text-base font-bold text-slate-700">No employees match the filters</p>
+                <p className="mt-2 text-sm text-slate-500">Try adjusting or clearing your search criteria.</p>
               </div>
             ) : (
               <>
-                <div className="mt-3 overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="border-b border-[#DFE8F2] bg-[#F8FAFC] text-[10px] font-bold tracking-wider text-[#64748B] uppercase">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-sm">
+                    <thead className="border-b-2 border-slate-200 bg-slate-50 text-xs font-black tracking-wider text-slate-700 uppercase">
                       <tr>
-                        <th className="py-3 px-3">Employee ID</th>
-                        <th className="py-3 px-3">Employee Name</th>
-                        <th className="py-3 px-3">Designation</th>
-                        <th className="py-3 px-3 text-center">Assigned Tasks</th>
-                        <th className="py-3 px-3 text-center">Completed Tasks</th>
-                        <th className="py-3 px-3 text-center">Pending Tasks</th>
-                        <th className="py-3 px-3 min-w-[160px]">Workload Percentage</th>
-                        <th className="py-3 px-3">Workload Status</th>
-                        <th className="py-3 px-3 text-right">Actions</th>
+                        <th className="py-4 px-4">ID</th>
+                        <th className="py-4 px-4">Name</th>
+                        <th className="py-4 px-4">Role</th>
+                        <th className="py-4 px-4 text-center">Assigned</th>
+                        <th className="py-4 px-4 text-center">Completed</th>
+                        <th className="py-4 px-4 text-center">Pending</th>
+                        <th className="py-4 px-4 min-w-[180px]">Workload</th>
+                        <th className="py-4 px-4">Status</th>
+                        <th className="py-4 px-4 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#DFE8F2]">
+                    <tbody className="divide-y divide-slate-100">
                       {paginatedRows.map((row) => {
                         const progressWidth = Math.min(100, Math.max(6, row.workload_pct))
                         const isExpanded = expandedRowId === row.employee_id
                         return (
                           <Fragment key={row.employee_id}>
-                            <tr className={`transition-colors hover:bg-slate-50/80 ${isExpanded ? 'bg-blue-50/30' : ''}`}>
-                            <td className="py-3 px-3 font-mono font-bold text-[#0B1F3A]">
+                            <tr className={`transition-colors hover:bg-blue-50/50 ${isExpanded ? 'bg-blue-50' : ''}`}>
+                            <td className="py-4 px-4 font-mono text-xs font-black text-slate-900">
                               {row.employee_id}
                             </td>
-                            <td className="py-3 px-3">
+                            <td className="py-4 px-4">
                               <div className="font-semibold text-[#0B1F3A]">{row.employee_name}</div>
                               <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-[#64748B]">
                                 <span>{row.primary_task_type}</span>
@@ -2671,6 +2700,7 @@ export default function WorkAllocationPage() {
           </div>
         </div>
       )}
+      </div>
     </div>
   )
 }
