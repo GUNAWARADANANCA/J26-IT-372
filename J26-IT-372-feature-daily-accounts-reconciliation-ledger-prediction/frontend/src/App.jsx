@@ -46,8 +46,10 @@ const KpiDashboardPage = lazy(() => import('./admin/pages/KpiDashboardPage'))
 const KpiForecastPage = lazy(() => import('./admin/pages/KpiForecastPage'))
 const PostalKpiDashboard = lazy(() => import('./admin/pages/PostalKpiDashboard'))
 const SignInPage = lazy(() => import('./admin/pages/SignInPage'))
+const LoginPage = lazy(() => import('./admin/pages/LoginPage'))
 const WorkAllocationPage = lazy(() => import('./admin/pages/WorkAllocationPage'))
 const PowerBIDashboardPage = lazy(() => import('./admin/pages/PowerBIDashboardPage'))
+const EmployeeProfilePage = lazy(() => import('./admin/pages/EmployeeProfilePage'))
 const DailyAccountsPage = lazy(() => import('./admin/pages/DailyAccountsPage'))
 const EntitlementDashboard = lazy(() => import('./entitlements/EntitlementDashboard'))
 const PayrollPage = lazy(() => import('./entitlements/PayrollPage'))
@@ -223,10 +225,12 @@ export default function App() {
       <Route element={<KpiDeskShell />}>
         <Route path="attendance-qr/token" element={<AttendanceQrPage />} />
         <Route path="sign-in" element={<SignInPage />} />
+        <Route path="login" element={<LoginPage />} />
         <Route path="daily-accounts" element={<DailyAccountsPage />} />
         <Route path="daily-accounts/*" element={<DailyAccountsPage />} />
         <Route element={<DeskLayout />}>
           <Route path="employee-dashboard" element={<EmployeeDashboardPage />} />
+          <Route path="employee-profile" element={<EmployeeProfilePage />} />
           <Route path="my-performance" element={<MyPerformancePage />} />
           <Route path="employee" element={<EmployeeList refreshKey={refreshKey} />} />
           <Route path="employee/:id" element={<EmployeeFormRoute onSaved={bump} />} />
