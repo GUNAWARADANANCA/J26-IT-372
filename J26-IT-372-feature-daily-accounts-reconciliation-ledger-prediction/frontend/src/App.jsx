@@ -47,6 +47,7 @@ const KpiForecastPage = lazy(() => import('./admin/pages/KpiForecastPage'))
 const PostalKpiDashboard = lazy(() => import('./admin/pages/PostalKpiDashboard'))
 const SignInPage = lazy(() => import('./admin/pages/SignInPage'))
 const WorkAllocationPage = lazy(() => import('./admin/pages/WorkAllocationPage'))
+const PowerBIDashboardPage = lazy(() => import('./admin/pages/PowerBIDashboardPage'))
 const DailyAccountsPage = lazy(() => import('./admin/pages/DailyAccountsPage'))
 const EntitlementDashboard = lazy(() => import('./entitlements/EntitlementDashboard'))
 const PayrollPage = lazy(() => import('./entitlements/PayrollPage'))
@@ -239,6 +240,7 @@ export default function App() {
           <Route path="kpi-dashboard" element={<KpiDashboardPage />} />
           <Route path="kpi-forecasts" element={<RequirePostmaster><KpiForecastPage /></RequirePostmaster>} />
           <Route path="postal-kpi-dashboard" element={<RequirePostmaster><PostalKpiDashboard /></RequirePostmaster>} />
+          <Route path="power-bi-dashboard" element={<PowerBIDashboardPage />} />
           <Route path="work-allocation" element={<WorkAllocationPage />} />
           <Route path="entitlements" element={<EntitlementDashboard />} />
           <Route path="entitlements/payroll" element={<PayrollPage />} />
