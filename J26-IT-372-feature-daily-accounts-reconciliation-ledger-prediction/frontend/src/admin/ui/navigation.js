@@ -42,13 +42,6 @@ export const analyticsNav = [
     group: 'PLANNING & ANALYTICS',
   },
   {
-    to: '/power-bi-dashboard',
-    label: 'Power BI Analytics',
-    hint: 'Interactive Power BI reports with real-time insights',
-    icon: ChartNoAxesCombined,
-    group: 'PLANNING & ANALYTICS',
-  },
-  {
     to: '/kpi-forecasts',
     label: 'KPI Forecasts & Analytics',
     hint: 'Predict future performance with ML forecasting models',
