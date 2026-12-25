@@ -149,12 +149,6 @@ export default function WorkAllocationDashboard() {
 
       {/* Main Content */}
       <div className="mx-auto max-w-7xl px-6 py-8">
-        {/* Page Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-slate-900">Who needs help today?</h1>
-          <p className="text-sm text-slate-600">20 employees, Thursday 24 December 2026 (sample data)</p>
-        </div>
-
         {/* Search and Give Work Button */}
         <div className="mb-8 flex gap-4">
           <div className="relative flex-1">
