@@ -44,6 +44,7 @@ const KpiSimulatorPage = lazy(() => import('./admin/pages/KpiSimulatorPage'))
 const ForecastMonitoringPage = lazy(() => import('./admin/pages/ForecastMonitoringPage'))
 const KpiDashboardPage = lazy(() => import('./admin/pages/KpiDashboardPage'))
 const KpiForecastPage = lazy(() => import('./admin/pages/KpiForecastPage'))
+const KpiForecastDashboard = lazy(() => import('./admin/pages/KpiForecastDashboard'))
 const PostalKpiDashboard = lazy(() => import('./admin/pages/PostalKpiDashboard'))
 const SignInPage = lazy(() => import('./admin/pages/SignInPage'))
 const LoginPage = lazy(() => import('./admin/pages/LoginPage'))
@@ -244,7 +245,8 @@ export default function App() {
           <Route path="kpi-simulator" element={<KpiSimulatorPage />} />
           <Route path="forecast-monitoring" element={<RequirePostmaster><ForecastMonitoringPage /></RequirePostmaster>} />
           <Route path="kpi-dashboard" element={<KpiDashboardPage />} />
-          <Route path="kpi-forecasts" element={<RequirePostmaster><KpiForecastPage /></RequirePostmaster>} />
+          <Route path="kpi-forecasts" element={<KpiForecastDashboard />} />
+          <Route path="kpi-forecast-analytics" element={<KpiForecastPage />} />
           <Route path="postal-kpi-dashboard" element={<RequirePostmaster><PostalKpiDashboard /></RequirePostmaster>} />
           <Route path="power-bi-dashboard" element={<PowerBIDashboardPage />} />
           <Route path="work-allocation" element={<WorkAllocationDashboard />} />
