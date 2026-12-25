@@ -51,7 +51,6 @@ const StaffLoginPage = lazy(() => import('./admin/pages/StaffLoginPage'))
 const WorkAllocationPage = lazy(() => import('./admin/pages/WorkAllocationPage'))
 const WorkAllocationDashboard = lazy(() => import('./admin/pages/WorkAllocationDashboard'))
 const PowerBIDashboardPage = lazy(() => import('./admin/pages/PowerBIDashboardPage'))
-const EmployeeProfilePage = lazy(() => import('./admin/pages/EmployeeProfilePage'))
 const DailyAccountsPage = lazy(() => import('./admin/pages/DailyAccountsPage'))
 const EntitlementDashboard = lazy(() => import('./entitlements/EntitlementDashboard'))
 const PayrollPage = lazy(() => import('./entitlements/PayrollPage'))
@@ -234,7 +233,6 @@ export default function App() {
         <Route path="daily-accounts/*" element={<DailyAccountsPage />} />
         <Route element={<DeskLayout />}>
           <Route path="employee-dashboard" element={<EmployeeDashboardPage />} />
-          <Route path="employee-profile" element={<EmployeeProfilePage />} />
           <Route path="my-performance" element={<MyPerformancePage />} />
           <Route path="employee" element={<EmployeeList refreshKey={refreshKey} />} />
           <Route path="employee/:id" element={<EmployeeFormRoute onSaved={bump} />} />
