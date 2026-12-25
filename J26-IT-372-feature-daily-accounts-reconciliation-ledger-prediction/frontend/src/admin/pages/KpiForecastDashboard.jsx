@@ -307,32 +307,22 @@ export default function KpiForecastDashboard() {
           </div>
         )}
 
-        {/* Header */}
-        <div className="mb-8">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">KPI Forecast</h1>
-              <p className="text-slate-600 mt-1">7-day performance outlook with predictive analytics</p>
-            </div>
-            
-            {/* Employee Selector */}
-            <div className="flex items-center gap-3">
-              <div className="relative">
-                <select
-                  value={selectedEmployeeId}
-                  onChange={(e) => setSelectedEmployeeId(e.target.value)}
-                  className="appearance-none bg-white border border-slate-300 rounded-lg pl-4 pr-10 py-2.5 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                >
-                  <option value="">Select Staff Member</option>
-                  {employees.map(emp => (
-                    <option key={emp.employee_id || emp.name} value={emp.employee_id || emp.name}>
-                      {emp.employee_name || emp.name}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none" />
-              </div>
-            </div>
+        {/* Employee Selector */}
+        <div className="mb-6 flex justify-end">
+          <div className="relative">
+            <select
+              value={selectedEmployeeId}
+              onChange={(e) => setSelectedEmployeeId(e.target.value)}
+              className="appearance-none bg-white border border-slate-300 rounded-lg pl-4 pr-10 py-2.5 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            >
+              <option value="">Select Staff Member</option>
+              {employees.map(emp => (
+                <option key={emp.employee_id || emp.name} value={emp.employee_id || emp.name}>
+                  {emp.employee_name || emp.name}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none" />
           </div>
         </div>
 
