@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import {
   Award,
   BarChart3,
@@ -8,11 +8,6 @@ import {
   ChevronRight,
   Clock,
   FileSpreadsheet,
-  Home,
-  LayoutDashboard,
-  RefreshCw,
-  Settings,
-  ShieldCheck,
   SlidersHorizontal,
   TrendingUp,
   UsersRound,
@@ -192,66 +187,9 @@ export default function EmployeeDashboardPage() {
   const pendingWork = tasks.filter(t => !t.completed).slice(0, 4)
 
   return (
-    <div className="min-h-screen bg-slate-100 flex">
-      {/* Sidebar */}
-      <aside className="w-64 bg-blue-900 text-white flex flex-col fixed h-screen">
-        {/* Logo */}
-        <div className="p-4 border-b border-white/10">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <span className="text-xl font-bold">P</span>
-            </div>
-            <span className="text-lg font-bold">PostAssist LK</span>
-          </div>
-        </div>
-
-        {/* Navigation */}
-        <nav className="flex-1 overflow-y-auto py-4">
-          {navItems.map((group) => (
-            <div key={group.group} className="mb-6">
-              <p className="px-4 text-[10px] font-bold text-blue-300 uppercase tracking-wider mb-2">
-                {group.group}
-              </p>
-              {group.items.map((item) => {
-                const isActive = location.pathname === item.to
-                const Icon = item.icon
-                return (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    className={`flex items-center gap-3 px-4 py-2.5 mx-2 rounded-lg transition-colors ${
-                      isActive 
-                        ? 'bg-white text-blue-900 font-semibold' 
-                        : 'text-blue-100 hover:bg-white/10'
-                    }`}
-                  >
-                    <Icon className="size-4" />
-                    <span className="text-sm">{item.label}</span>
-                  </Link>
-                )
-              })}
-            </div>
-          ))}
-        </nav>
-
-        {/* User at bottom */}
-        <div className="p-4 border-t border-white/10">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center text-sm font-bold">
-              {initials(fullName)}
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium truncate">{firstName}</p>
-              <p className="text-xs text-blue-300 truncate">{employee?.designation || 'Clerk'}</p>
-            </div>
-          </div>
-        </div>
-      </aside>
-
-      {/* Main Content */}
-      <div className="flex-1 ml-64">
-        {/* Dashboard Content */}
-        <main className="p-6">
+    <div className="min-h-screen bg-slate-100">
+      {/* Dashboard Content */}
+      <main className="p-6 max-w-7xl mx-auto">
           {/* Employee Profile Card */}
           <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6">
             <div className="flex items-center justify-between">
@@ -534,7 +472,6 @@ export default function EmployeeDashboardPage() {
             </div>
           </div>
         </main>
-      </div>
     </div>
   )
 }
