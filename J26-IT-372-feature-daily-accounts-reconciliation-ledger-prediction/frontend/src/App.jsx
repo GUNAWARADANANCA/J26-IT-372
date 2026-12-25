@@ -47,6 +47,7 @@ const KpiForecastPage = lazy(() => import('./admin/pages/KpiForecastPage'))
 const PostalKpiDashboard = lazy(() => import('./admin/pages/PostalKpiDashboard'))
 const SignInPage = lazy(() => import('./admin/pages/SignInPage'))
 const LoginPage = lazy(() => import('./admin/pages/LoginPage'))
+const StaffLoginPage = lazy(() => import('./admin/pages/StaffLoginPage'))
 const WorkAllocationPage = lazy(() => import('./admin/pages/WorkAllocationPage'))
 const PowerBIDashboardPage = lazy(() => import('./admin/pages/PowerBIDashboardPage'))
 const EmployeeProfilePage = lazy(() => import('./admin/pages/EmployeeProfilePage'))
@@ -226,6 +227,7 @@ export default function App() {
         <Route path="attendance-qr/token" element={<AttendanceQrPage />} />
         <Route path="sign-in" element={<SignInPage />} />
         <Route path="login" element={<LoginPage />} />
+        <Route path="staff-login" element={<StaffLoginPage />} />
         <Route path="daily-accounts" element={<DailyAccountsPage />} />
         <Route path="daily-accounts/*" element={<DailyAccountsPage />} />
         <Route element={<DeskLayout />}>
