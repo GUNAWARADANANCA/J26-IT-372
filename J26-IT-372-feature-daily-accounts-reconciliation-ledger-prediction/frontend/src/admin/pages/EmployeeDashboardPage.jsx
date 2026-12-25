@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Award,
@@ -10,20 +10,18 @@ import {
   LogOut,
   MessageSquare,
   RefreshCw,
+  Target,
   TrendingUp,
   User,
+  Zap,
 } from 'lucide-react'
 import { useAuth } from '../data/auth'
 import { getEmployeeDashboard, list } from '../data/repository'
 
 const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
-function isoDate(year, month, day) {
-  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
-}
-
 function formatDate(value, options = { day: 'numeric', month: 'short', year: 'numeric' }) {
-  if (!value) return 'Not recorded'
+  if (!value) return '—'
   const parsed = new Date(`${String(value).slice(0, 10)}T12:00:00`)
   return Number.isNaN(parsed.getTime()) ? String(value) : parsed.toLocaleDateString(undefined, options)
 }
@@ -63,7 +61,6 @@ export default function EmployeeDashboardPage() {
       .then(([dashData, kpiLogs]) => {
         if (!cancelled) {
           setDashboard(dashData)
-          // Get last 6 working days KPI scores
           const logs = Array.isArray(kpiLogs) ? kpiLogs : []
           const employeeLogs = logs.filter(l => l.employee_id === dashData?.employee?.employee_id)
           const sorted = employeeLogs.sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 6)
@@ -87,7 +84,6 @@ export default function EmployeeDashboardPage() {
   const performance = dashboard?.performance
   const currentKpi = performance?.current
   const tasks = dashboard?.tasks || []
-  const reminders = dashboard?.reminders || []
   
   const fullName = employee?.employee_name || user?.full_name || user?.username || 'Employee'
   const todayKpi = currentKpi?.kpi_score
@@ -102,10 +98,12 @@ export default function EmployeeDashboardPage() {
 
   if (loading && !dashboard) {
     return (
-      <div className="grid min-h-screen place-items-center bg-gradient-to-br from-blue-50 via-white to-sky-50">
-        <div className="flex flex-col items-center gap-4">
-          <RefreshCw className="size-8 animate-spin text-blue-900" />
-          <p className="text-sm font-medium text-slate-600">Loading your dashboard…</p>
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-blue-100 flex items-center justify-center">
+            <RefreshCw className="size-8 animate-spin text-blue-600" />
+          </div>
+          <p className="text-slate-600 font-medium">Loading your dashboard...</p>
         </div>
       </div>
     )
@@ -113,27 +111,27 @@ export default function EmployeeDashboardPage() {
 
   if (error && !dashboard) {
     return (
-      <div className="grid min-h-screen place-items-center bg-gradient-to-br from-blue-50 via-white to-sky-50 p-4">
-        <div className="w-full max-w-md rounded-2xl border border-rose-200 bg-white p-6 shadow-lg">
-          <p className="text-lg font-bold text-rose-800">Dashboard Unavailable</p>
-          <p className="mt-2 text-sm leading-6 text-slate-600">{error}</p>
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl shadow-lg p-8 max-w-md w-full text-center">
+          <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-red-100 flex items-center justify-center">
+            <span className="text-2xl">⚠️</span>
+          </div>
+          <h2 className="text-xl font-bold text-slate-800 mb-2">Something went wrong</h2>
+          <p className="text-slate-600 mb-6">{error}</p>
           <button
-            type="button"
             onClick={refreshDashboard}
-            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-blue-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-800"
+            className="w-full bg-blue-900 text-white py-3 px-4 rounded-xl font-semibold hover:bg-blue-800 transition-colors"
           >
-            <RefreshCw className="size-4" /> Try Again
+            Try Again
           </button>
         </div>
       </div>
     )
   }
 
-  // Sample pending work (replace with actual data)
   const pendingWork = tasks.filter(t => !t.completed).slice(0, 3)
   const assignedNext = tasks.filter(t => t.status === 'New' || t.status === 'Planned').slice(0, 3)
   
-  // Sample weekly comments (replace with actual data from backend)
   const weeklyComments = [
     {
       date: 'Dec 16 - Dec 22',
@@ -142,66 +140,97 @@ export default function EmployeeDashboardPage() {
     }
   ]
 
+  const today = new Date()
+  const greeting = today.getHours() < 12 ? 'Good Morning' : today.getHours() < 17 ? 'Good Afternoon' : 'Good Evening'
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
-      {/* Top Navigation Bar */}
-      <nav className="bg-gradient-to-r from-blue-900 to-blue-800 px-6 py-3 text-white shadow-lg">
-        <div className="mx-auto flex max-w-7xl items-center justify-between">
-          <div className="flex items-center gap-8">
-            <span className="text-lg font-bold tracking-tight">PostAssist LK</span>
-            <div className="hidden items-center gap-6 text-sm md:flex">
-              <button className="hover:opacity-80 transition-opacity font-medium">My Profile</button>
-              <button className="hover:opacity-80 transition-opacity">New Transaction</button>
-              <Link to="/work-allocation" className="hover:opacity-80 transition-opacity">Work Allocation</Link>
+    <div className="min-h-screen bg-slate-50">
+      {/* Top Navigation */}
+      <nav className="bg-blue-900 text-white shadow-lg">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            {/* Logo */}
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
+                <span className="text-xl font-bold">P</span>
+              </div>
+              <span className="text-lg font-bold hidden sm:block">PostAssist LK</span>
             </div>
-          </div>
-          <div className="flex items-center gap-4">
-            <button onClick={refreshDashboard} disabled={refreshing} className="rounded-lg p-2 hover:bg-white/10 transition-colors" title="Refresh">
-              <RefreshCw className={`size-5 ${refreshing ? 'animate-spin' : ''}`} />
-            </button>
-            <button onClick={logout} className="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-2 text-sm font-semibold hover:bg-white/20 transition-colors">
-              <LogOut className="size-4" />
-              Sign Out
-            </button>
+
+            {/* Nav Links */}
+            <div className="hidden md:flex items-center gap-1">
+              <Link to="/employee-dashboard" className="px-4 py-2 rounded-lg bg-white/10 font-medium text-sm">
+                Dashboard
+              </Link>
+              <Link to="/work-allocation" className="px-4 py-2 rounded-lg hover:bg-white/10 font-medium text-sm transition-colors">
+                Work Allocation
+              </Link>
+            </div>
+
+            {/* Right Actions */}
+            <div className="flex items-center gap-2">
+              <button 
+                onClick={refreshDashboard} 
+                disabled={refreshing}
+                className="p-2 rounded-lg hover:bg-white/10 transition-colors"
+                title="Refresh"
+              >
+                <RefreshCw className={`size-5 ${refreshing ? 'animate-spin' : ''}`} />
+              </button>
+              <button 
+                onClick={logout}
+                className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition-colors text-sm font-medium"
+              >
+                <LogOut className="size-4" />
+                <span className="hidden sm:inline">Sign Out</span>
+              </button>
+            </div>
           </div>
         </div>
       </nav>
 
       {/* Main Content */}
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-        {/* Staff Information Section */}
-        <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="flex flex-wrap items-center gap-6">
-            {/* Profile Image */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Welcome Header */}
+        <div className="mb-8">
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">
+            {greeting}, {fullName.split(' ')[0]}! 👋
+          </h1>
+          <p className="text-slate-600 mt-1">Here's your performance summary for today</p>
+        </div>
+
+        {/* Staff Info Card */}
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-6">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            {/* Avatar */}
             {employee?.profile_image || employee?.photo_url ? (
               <img 
                 src={employee.profile_image || employee.photo_url} 
                 alt={fullName}
-                className="size-20 rounded-full object-cover shadow-lg ring-4 ring-blue-100"
+                className="w-16 h-16 rounded-full object-cover ring-4 ring-blue-100"
               />
             ) : (
-              <div className="size-20 rounded-full bg-gradient-to-br from-blue-900 to-blue-700 flex items-center justify-center text-2xl font-bold text-white shadow-lg">
+              <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center text-2xl font-bold text-white ring-4 ring-blue-100">
                 {initials(fullName)}
               </div>
             )}
             
-            {/* Staff Details */}
-            <div className="flex-1 min-w-0">
-              <h1 className="text-2xl font-bold text-slate-900">{fullName}</h1>
-              <p className="text-slate-600">{employee?.designation || 'Counter Clerk'}</p>
-              <p className="text-sm text-slate-500">{employee?.post_office || 'Kaduwela Branch'}</p>
-              <p className="mt-1 text-xs font-semibold text-blue-900">Employee ID: {employee?.employee_id || 'EMP5102'}</p>
+            {/* Info */}
+            <div className="flex-1">
+              <h2 className="text-xl font-bold text-slate-900">{fullName}</h2>
+              <p className="text-slate-600">{employee?.designation || 'Counter Clerk'} • {employee?.post_office || 'Kaduwela Branch'}</p>
+              <p className="text-sm text-blue-600 font-medium mt-1">ID: {employee?.employee_id || 'EMP5102'}</p>
             </div>
-            
+
             {/* KPI Scores */}
-            <div className="flex gap-6">
-              <div className="text-center">
+            <div className="flex gap-4 sm:gap-6 w-full sm:w-auto">
+              <div className="flex-1 sm:flex-none text-center sm:text-left">
                 <p className="text-xs text-slate-500 uppercase tracking-wide">Today's KPI</p>
-                <p className="mt-1 text-3xl font-bold text-blue-900">{todayKpi ? Number(todayKpi).toFixed(0) : '—'}</p>
+                <p className="text-2xl sm:text-3xl font-bold text-blue-900">{todayKpi ? Number(todayKpi).toFixed(0) : '—'}</p>
               </div>
-              <div className="text-center">
+              <div className="flex-1 sm:flex-none text-center sm:text-left">
                 <p className="text-xs text-slate-500 uppercase tracking-wide">6-Day Avg</p>
-                <p className="mt-1 text-3xl font-bold text-emerald-600">{avgKpi ? avgKpi.toFixed(0) : '—'}</p>
+                <p className="text-2xl sm:text-3xl font-bold text-emerald-600">{avgKpi ? avgKpi.toFixed(0) : '—'}</p>
               </div>
             </div>
           </div>
@@ -211,114 +240,117 @@ export default function EmployeeDashboardPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           {/* Left Column */}
           <div className="space-y-6">
-            {/* Achieved KPI Scores - Bar Chart */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div className="mb-4 flex items-center justify-between">
-                <h3 className="text-sm font-bold text-slate-500 uppercase tracking-wide">Achieved KPI Scores</h3>
-                <span className="text-xs text-slate-500">Last 6 working days</span>
+            {/* KPI Chart Card */}
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+              <div className="flex items-center justify-between mb-6">
+                <div className="flex items-center gap-2">
+                  <BarChart3 className="size-5 text-blue-600" />
+                  <h3 className="font-bold text-slate-900">KPI Scores</h3>
+                </div>
+                <span className="text-xs text-slate-500 bg-slate-100 px-2 py-1 rounded-full">Last 6 days</span>
               </div>
-              <div className="h-64">
-                {kpiHistory.length > 0 ? (
-                  <div className="flex h-full items-end justify-between gap-2">
-                    {kpiHistory.map((k, idx) => {
-                      const score = Number(k.kpi_score) || 0
-                      const d = new Date(k.date)
-                      const dayLabel = weekDays[d.getDay()]
-                      const isToday = idx === kpiHistory.length - 1
-                      return (
-                        <div key={k.date || idx} className="flex flex-1 flex-col items-center">
-                          <div className="relative w-full">
-                            <div
-                              className={`w-full rounded-t-lg transition-all duration-500 ${isToday ? 'bg-blue-900' : 'bg-blue-400'}`}
-                              style={{ height: `${Math.max(8, score * 2)}px` }}
-                            />
-                            <div className="absolute -top-6 left-1/2 -translate-x-1/2 text-xs font-bold text-slate-700">
-                              {score}
-                            </div>
-                          </div>
-                          <div className={`mt-2 text-xs font-medium ${isToday ? 'text-blue-900 font-bold' : 'text-slate-500'}`}>
-                            {dayLabel}
-                          </div>
+              
+              {kpiHistory.length > 0 ? (
+                <div className="space-y-3">
+                  {kpiHistory.map((k, idx) => {
+                    const score = Number(k.kpi_score) || 0
+                    const d = new Date(k.date)
+                    const dayLabel = weekDays[d.getDay()]
+                    const isToday = idx === kpiHistory.length - 1
+                    const scoreColor = score >= 80 ? 'bg-emerald-500' : score >= 60 ? 'bg-blue-500' : score >= 40 ? 'bg-amber-500' : 'bg-red-500'
+                    
+                    return (
+                      <div key={k.date || idx} className="flex items-center gap-3">
+                        <div className={`w-10 text-xs font-medium ${isToday ? 'text-blue-900 font-bold' : 'text-slate-500'}`}>
+                          {dayLabel}
                         </div>
-                      )
-                    })}
-                  </div>
-                ) : (
-                  <div className="flex h-full items-center justify-center text-slate-400">
-                    <div className="text-center">
-                      <BarChart3 className="size-10 mx-auto mb-2" />
-                      <p className="text-sm">No KPI data available</p>
-                    </div>
-                  </div>
-                )}
-              </div>
+                        <div className="flex-1 h-6 bg-slate-100 rounded-full overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-all duration-500 ${isToday ? 'bg-blue-900' : scoreColor}`}
+                            style={{ width: `${score}%` }}
+                          />
+                        </div>
+                        <div className={`w-8 text-sm font-bold text-right ${isToday ? 'text-blue-900' : 'text-slate-700'}`}>
+                          {score}
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              ) : (
+                <div className="py-12 text-center text-slate-400">
+                  <BarChart3 className="size-10 mx-auto mb-2" />
+                  <p className="text-sm">No KPI data available</p>
+                </div>
+              )}
             </div>
 
             {/* Current Performance */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h3 className="mb-4 text-sm font-bold text-slate-500 uppercase tracking-wide">Current Performance</h3>
-              
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+              <div className="flex items-center gap-2 mb-6">
+                <Target className="size-5 text-blue-600" />
+                <h3 className="font-bold text-slate-900">Current Performance</h3>
+              </div>
+
+              {/* Stats Grid */}
+              <div className="grid grid-cols-3 gap-3 mb-6">
+                <div className="bg-blue-50 rounded-xl p-4 text-center">
+                  <p className="text-2xl font-bold text-blue-900">{currentKpi?.assigned_tasks || 0}</p>
+                  <p className="text-xs text-slate-600 mt-1">Assigned</p>
+                </div>
+                <div className="bg-emerald-50 rounded-xl p-4 text-center">
+                  <p className="text-2xl font-bold text-emerald-600">{currentKpi?.completed_tasks || 0}</p>
+                  <p className="text-xs text-slate-600 mt-1">Completed</p>
+                </div>
+                <div className="bg-amber-50 rounded-xl p-4 text-center">
+                  <p className="text-2xl font-bold text-amber-600">{currentKpi?.pending_tasks || 0}</p>
+                  <p className="text-xs text-slate-600 mt-1">Pending</p>
+                </div>
+              </div>
+
+              {/* Progress Bars */}
               <div className="space-y-4">
-                {/* Completed Transactions */}
                 <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm text-slate-600">Completed Transactions</span>
-                    <span className="text-sm font-bold text-slate-900">{currentKpi?.completed_tasks || 0}</span>
+                  <div className="flex justify-between text-sm mb-2">
+                    <span className="text-slate-600">Completed Transactions</span>
+                    <span className="font-semibold text-slate-900">{currentKpi?.completed_tasks || 0}</span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
                     <div 
-                      className="h-full bg-blue-900 transition-all duration-500" 
+                      className="h-full bg-blue-900 rounded-full transition-all duration-500" 
                       style={{ width: `${Math.min(100, (currentKpi?.completed_tasks || 0) * 10)}%` }}
                     />
                   </div>
                 </div>
 
-                {/* Accepted Without Corrections */}
                 <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm text-slate-600">Accepted Without Corrections</span>
-                    <span className="text-sm font-bold text-emerald-600">
+                  <div className="flex justify-between text-sm mb-2">
+                    <span className="text-slate-600">Accepted Without Corrections</span>
+                    <span className="font-semibold text-emerald-600">
                       {currentKpi?.completed_tasks ? Math.round(currentKpi.completed_tasks * 0.9) : 0}
                     </span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
                     <div 
-                      className="h-full bg-emerald-500 transition-all duration-500" 
+                      className="h-full bg-emerald-500 rounded-full transition-all duration-500" 
                       style={{ width: `${Math.min(100, (currentKpi?.completed_tasks || 0) * 9)}%` }}
                     />
                   </div>
                 </div>
 
-                {/* Reconciliation Completion */}
                 <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm text-slate-600">Reconciliation Completion</span>
-                    <span className="text-sm font-bold text-blue-600">
+                  <div className="flex justify-between text-sm mb-2">
+                    <span className="text-slate-600">Reconciliation Completion</span>
+                    <span className="font-semibold text-blue-600">
                       {todayKpi ? `${Number(todayKpi).toFixed(0)}%` : '0%'}
                     </span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
                     <div 
-                      className="h-full bg-blue-600 transition-all duration-500" 
+                      className="h-full bg-blue-600 rounded-full transition-all duration-500" 
                       style={{ width: `${todayKpi || 0}%` }}
                     />
                   </div>
-                </div>
-              </div>
-
-              {/* Summary Stats */}
-              <div className="mt-6 grid grid-cols-3 gap-3 border-t border-slate-100 pt-4">
-                <div className="text-center rounded-lg bg-blue-50 p-3">
-                  <p className="text-2xl font-bold text-blue-900">{currentKpi?.assigned_tasks || 0}</p>
-                  <p className="text-xs text-slate-600">Assigned</p>
-                </div>
-                <div className="text-center rounded-lg bg-emerald-50 p-3">
-                  <p className="text-2xl font-bold text-emerald-600">{currentKpi?.completed_tasks || 0}</p>
-                  <p className="text-xs text-slate-600">Completed</p>
-                </div>
-                <div className="text-center rounded-lg bg-amber-50 p-3">
-                  <p className="text-2xl font-bold text-amber-600">{currentKpi?.pending_tasks || 0}</p>
-                  <p className="text-xs text-slate-600">Pending</p>
                 </div>
               </div>
             </div>
@@ -327,63 +359,64 @@ export default function EmployeeDashboardPage() {
           {/* Right Column */}
           <div className="space-y-6">
             {/* Pending Work */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div className="mb-4 flex items-center justify-between">
-                <h3 className="text-sm font-bold text-slate-500 uppercase tracking-wide">Pending Work</h3>
-                <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-700">
-                  {pendingWork.length} tasks
-                </span>
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+              <div className="flex items-center justify-between mb-6">
+                <div className="flex items-center gap-2">
+                  <Clock className="size-5 text-amber-600" />
+                  <h3 className="font-bold text-slate-900">Pending Work</h3>
+                </div>
+                {pendingWork.length > 0 && (
+                  <span className="bg-amber-100 text-amber-700 text-xs font-bold px-2.5 py-1 rounded-full">
+                    {pendingWork.length} tasks
+                  </span>
+                )}
               </div>
-              
+
               {pendingWork.length > 0 ? (
                 <div className="space-y-3">
                   {pendingWork.map((task, idx) => (
-                    <div key={task.id || idx} className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 p-4">
+                    <div key={task.id || idx} className="flex items-center justify-between p-4 bg-slate-50 rounded-xl hover:bg-slate-100 transition-colors">
                       <div className="min-w-0 flex-1">
                         <p className="font-semibold text-slate-900 truncate">{task.title || task.primary_task_type || 'Task'}</p>
-                        <div className="mt-1 flex items-center gap-3 text-xs text-slate-500">
-                          <span className="flex items-center gap-1">
-                            <Calendar className="size-3" />
-                            {formatDate(task.assignment_date || task.date, { day: 'numeric', month: 'short' })}
-                          </span>
-                          {task.deadline && (
-                            <span className="flex items-center gap-1">
-                              <Clock className="size-3" />
-                              {task.deadline}
-                            </span>
-                          )}
-                        </div>
+                        <p className="text-sm text-slate-500 mt-1">
+                          Due: {formatDate(task.assignment_date || task.date, { day: 'numeric', month: 'short' })}
+                        </p>
                       </div>
-                      <button className="ml-4 rounded-lg border border-blue-900 px-3 py-1.5 text-xs font-semibold text-blue-900 hover:bg-blue-50 transition-colors">
+                      <button className="ml-3 px-4 py-2 bg-blue-900 text-white text-sm font-semibold rounded-lg hover:bg-blue-800 transition-colors">
                         Open
                       </button>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="rounded-xl bg-emerald-50 p-6 text-center">
-                  <CheckCircle2 className="size-8 mx-auto text-emerald-500 mb-2" />
-                  <p className="text-sm font-semibold text-emerald-700">All caught up!</p>
-                  <p className="text-xs text-emerald-600 mt-1">No pending work at the moment</p>
+                <div className="py-8 text-center">
+                  <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-emerald-100 flex items-center justify-center">
+                    <CheckCircle2 className="size-8 text-emerald-600" />
+                  </div>
+                  <p className="font-semibold text-emerald-700">All caught up!</p>
+                  <p className="text-sm text-slate-500 mt-1">No pending work</p>
                 </div>
               )}
             </div>
 
             {/* Assigned Next */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h3 className="mb-4 text-sm font-bold text-slate-500 uppercase tracking-wide">Assigned Next</h3>
-              
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+              <div className="flex items-center gap-2 mb-6">
+                <Zap className="size-5 text-blue-600" />
+                <h3 className="font-bold text-slate-900">Assigned Next</h3>
+              </div>
+
               {assignedNext.length > 0 ? (
                 <div className="space-y-3">
                   {assignedNext.map((task, idx) => (
-                    <div key={task.id || idx} className="flex items-center justify-between rounded-xl border border-slate-200 p-4">
+                    <div key={task.id || idx} className="flex items-center justify-between p-4 bg-slate-50 rounded-xl">
                       <div className="min-w-0 flex-1">
                         <p className="font-semibold text-slate-900 truncate">{task.title || task.primary_task_type || 'Task'}</p>
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="text-sm text-slate-500 mt-1">
                           {formatDate(task.assignment_date || task.date, { day: 'numeric', month: 'short' })}
                         </p>
                       </div>
-                      <span className={`ml-3 shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${
+                      <span className={`ml-3 px-2.5 py-1 text-xs font-bold rounded-full ${
                         task.status === 'New' ? 'bg-blue-100 text-blue-700' :
                         task.status === 'In Progress' ? 'bg-amber-100 text-amber-700' :
                         'bg-slate-100 text-slate-700'
@@ -394,36 +427,34 @@ export default function EmployeeDashboardPage() {
                   ))}
                 </div>
               ) : (
-                <div className="rounded-xl bg-slate-50 p-6 text-center">
-                  <FileText className="size-8 mx-auto text-slate-300 mb-2" />
-                  <p className="text-sm text-slate-600">No upcoming assignments</p>
+                <div className="py-8 text-center text-slate-400">
+                  <FileText className="size-10 mx-auto mb-2" />
+                  <p className="text-sm">No upcoming assignments</p>
                 </div>
               )}
             </div>
 
-            {/* Postmaster's Weekly Comments */}
-            <div className="rounded-2xl border border-slate-200 bg-gradient-to-br from-blue-900 to-blue-800 p-6 shadow-sm text-white">
-              <div className="mb-4 flex items-center justify-between">
-                <h3 className="text-sm font-bold text-blue-200 uppercase tracking-wide flex items-center gap-2">
-                  <MessageSquare className="size-4" />
-                  Postmaster's Weekly Comments
-                </h3>
+            {/* Weekly Comments */}
+            <div className="bg-gradient-to-br from-blue-900 to-blue-800 rounded-2xl shadow-sm p-6 text-white">
+              <div className="flex items-center gap-2 mb-6">
+                <MessageSquare className="size-5 text-blue-300" />
+                <h3 className="font-bold text-blue-100">Postmaster's Comments</h3>
               </div>
-              
+
               {weeklyComments.length > 0 ? (
                 <div className="space-y-4">
                   {weeklyComments.map((comment, idx) => (
-                    <div key={idx} className="rounded-xl bg-white/10 p-4 backdrop-blur-sm">
-                      <div className="mb-2 flex items-center justify-between text-xs text-blue-200">
+                    <div key={idx} className="bg-white/10 rounded-xl p-4 backdrop-blur-sm">
+                      <div className="flex justify-between text-xs text-blue-200 mb-2">
                         <span>{comment.date}</span>
                         <span>{comment.postmaster}</span>
                       </div>
-                      <p className="text-sm leading-relaxed">{comment.comment}</p>
+                      <p className="text-sm leading-relaxed text-blue-50">{comment.comment}</p>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="rounded-xl bg-white/5 p-4 text-center text-blue-200">
+                <div className="py-4 text-center text-blue-200">
                   <MessageSquare className="size-6 mx-auto mb-2 opacity-50" />
                   <p className="text-sm">No comments available</p>
                 </div>
@@ -431,7 +462,7 @@ export default function EmployeeDashboardPage() {
             </div>
           </div>
         </div>
-      </div>
+      </main>
     </div>
   )
 }
