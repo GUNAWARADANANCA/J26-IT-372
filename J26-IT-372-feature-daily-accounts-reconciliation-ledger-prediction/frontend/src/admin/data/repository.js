@@ -48,10 +48,18 @@ async function requestOnce(path, options = {}) {
     'Content-Type': 'application/json',
     ...(options.headers || {}),
   }
+  
+  // Add Authorization header with JWT token
+  const { getAuthToken } = await import('./auth.jsx')
+  const token = getAuthToken()
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`
+  }
+  
   if (method !== 'GET' && method !== 'HEAD' && path !== '/api/auth/login') {
-    const token = await ensureCsrfToken()
-    if (token) {
-      headers['X-CSRF-Token'] = token
+    const csrfToken = await ensureCsrfToken()
+    if (csrfToken) {
+      headers['X-CSRF-Token'] = csrfToken
     }
   }
 

@@ -318,8 +318,33 @@ def require_clerk_or_postmaster(request: Request) -> dict:
     if not session_id:
         auth_hdr = request.headers.get("authorization") or ""
         if auth_hdr.startswith("Bearer "):
+            # Try JWT token from FastAPI auth
             session_id = auth_hdr[7:].strip()
-    session, user = _session_user(session_id)
+        else:
+            raise HTTPException(status_code=401, detail="Sign in required.")
+    
+    session, user = None, None
+    try:
+        session, user = _session_user(session_id)
+    except HTTPException:
+        # Try to parse as JWT token instead
+        try:
+            import jwt
+            from app.config import get_settings
+            payload = jwt.decode(session_id, get_settings().jwt_secret, algorithms=["HS256"])
+            # Look up the user from the app_user collection
+            username = payload.get("sub")
+            session = {"csrf_token": ""}  # Mock session for JWT
+            user_doc = get_db()[USERS].find_one({"username": username})
+            if user_doc and user_doc.get("role") in {ROLE_POSTMASTER, ROLE_CLERK}:
+                user = user_doc
+            else:
+                raise HTTPException(status_code=403, detail="An authorized clerk or postmaster sign-in is required.")
+        except Exception as e:
+            if isinstance(e, HTTPException):
+                raise
+            raise HTTPException(status_code=401, detail="Invalid token.")
+    
     if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
         supplied = request.headers.get("x-csrf-token") or ""
         if not supplied or not hmac.compare_digest(supplied, session.get("csrf_token") or ""):

@@ -55,7 +55,7 @@ USERS = [
     ("postman2", "Postman (Malabe)", "postman", "MLB-PO", []),
     ("pm1", "Postmaster (Jaffna)", "postmaster", "JAF-HPO", []),
     ("pm2", "Postmaster (Malabe)", "postmaster", "MLB-PO", []),
-    ("nuwan", "Nuwan Perera", "employee", "COL-GPO", []),
+    ("nuwan", "Nuwan Perera", "postmaster", "COL-GPO", []),
 ]
 
 
