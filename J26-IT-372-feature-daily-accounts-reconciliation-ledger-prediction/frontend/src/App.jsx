@@ -50,7 +50,6 @@ const KpiForecastDashboard = lazy(() => import('./admin/pages/KpiForecastDashboa
 const PostalKpiDashboard = lazy(() => import('./admin/pages/PostalKpiDashboard'))
 const SignInPage = lazy(() => import('./admin/pages/SignInPage'))
 const LoginPage = lazy(() => import('./admin/pages/LoginPage'))
-const StaffLoginPage = lazy(() => import('./admin/pages/StaffLoginPage'))
 const WorkAllocationPage = lazy(() => import('./admin/pages/WorkAllocationPage'))
 const WorkAllocationDashboard = lazy(() => import('./admin/pages/WorkAllocationDashboard'))
 const PowerBIDashboardPage = lazy(() => import('./admin/pages/PowerBIDashboardPage'))
