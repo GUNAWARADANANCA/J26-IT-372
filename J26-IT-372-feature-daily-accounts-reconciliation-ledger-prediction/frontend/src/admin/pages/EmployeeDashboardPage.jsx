@@ -34,25 +34,8 @@ function initials(name) {
     .toUpperCase()
 }
 
-function getGreeting() {
-  const hour = new Date().getHours()
-  if (hour < 12) return 'Good morning'
-  if (hour < 17) return 'Good afternoon'
-  return 'Good evening'
-}
-
-function formatDateLong() {
-  return new Date().toLocaleDateString('en-US', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric'
-  })
-}
-
 export default function EmployeeDashboardPage() {
-  const { user, logout } = useAuth()
-  const location = useLocation()
+  const { user } = useAuth()
   
   const [dashboard, setDashboard] = useState(null)
   const [kpiHistory, setKpiHistory] = useState([])
@@ -60,7 +43,6 @@ export default function EmployeeDashboardPage() {
   const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState('')
   const [refreshKey, setRefreshKey] = useState(0)
-  const [searchQuery, setSearchQuery] = useState('')
   const [chartView, setChartView] = useState('6days')
   const [selectedBar, setSelectedBar] = useState(null)
 
@@ -135,29 +117,13 @@ export default function EmployeeDashboardPage() {
     setRefreshKey(k => k + 1)
   }
 
-  // Navigation items
-  const navItems = [
-    { group: 'WORKSPACE', items: [
-      { to: '/employee-dashboard', label: 'My Dashboard', icon: Home }
-    ]},
-    { group: 'PLANNING & ANALYTICS', items: [
-      { to: '/kpi-dashboard', label: 'KPI Dashboard', icon: LayoutDashboard },
-      { to: '/kpi-forecasts', label: 'Forecasts and Analytics', icon: TrendingUp },
-      { to: '/kpi-simulator', label: 'KPI Simulator', icon: SlidersHorizontal },
-      { to: '/work-allocation', label: 'Work Allocation', icon: UsersRound },
-      { to: '/daily-accounts', label: 'Daily Accounts', icon: FileSpreadsheet }
-    ]},
-    { group: 'ADMINISTRATION', items: [
-      { to: '/postal-kpi-dashboard', label: 'Administration', icon: ShieldCheck },
-      { to: '/settings', label: 'Settings', icon: Settings }
-    ]}
-  ]
-
   if (loading) {
     return (
       <div className="min-h-screen bg-slate-100 flex items-center justify-center">
         <div className="text-center">
-          <RefreshCw className="size-10 animate-spin text-blue-900 mx-auto mb-4" />
+          <div className="w-10 h-10 mx-auto mb-4 rounded-full bg-blue-100 flex items-center justify-center">
+            <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
+          </div>
           <p className="text-slate-600 font-medium">Loading your dashboard...</p>
         </div>
       </div>
@@ -188,290 +154,289 @@ export default function EmployeeDashboardPage() {
 
   return (
     <div className="min-h-screen bg-slate-100">
-      {/* Dashboard Content */}
       <main className="p-6 max-w-7xl mx-auto">
-          {/* Employee Profile Card */}
-          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                {/* Avatar */}
-                {employee?.profile_image || employee?.photo_url ? (
-                  <img 
-                    src={employee.profile_image || employee.photo_url} 
-                    alt={fullName}
-                    className="w-14 h-14 rounded-full object-cover ring-4 ring-blue-100"
-                  />
-                ) : (
-                  <div className="w-14 h-14 rounded-full bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center text-xl font-bold text-white ring-4 ring-blue-100">
-                    {initials(fullName)}
-                  </div>
-                )}
-                
-                {/* Info */}
-                <div>
-                  <h2 className="text-lg font-bold text-slate-900">{fullName}</h2>
-                  <p className="text-sm text-slate-600">{employee?.designation || 'Counter Clerk'} • {employee?.post_office || 'Kaduwela'} Branch</p>
-                  <p className="text-xs text-blue-600 font-medium mt-0.5">Employee ID: {employee?.employee_id || 'EMP1137'}</p>
+        {/* Employee Profile Card */}
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              {/* Avatar */}
+              {employee?.profile_image || employee?.photo_url ? (
+                <img 
+                  src={employee.profile_image || employee.photo_url} 
+                  alt={fullName}
+                  className="w-14 h-14 rounded-full object-cover ring-4 ring-blue-100"
+                />
+              ) : (
+                <div className="w-14 h-14 rounded-full bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center text-xl font-bold text-white ring-4 ring-blue-100">
+                  {initials(fullName)}
                 </div>
+              )}
+              
+              {/* Info */}
+              <div>
+                <h2 className="text-lg font-bold text-slate-900">{fullName}</h2>
+                <p className="text-sm text-slate-600">{employee?.designation || 'Counter Clerk'} • {employee?.post_office || 'Kaduwela'} Branch</p>
+                <p className="text-xs text-blue-600 font-medium mt-0.5">Employee ID: {employee?.employee_id || 'EMP1137'}</p>
               </div>
+            </div>
 
-              <div className="flex items-center gap-4">
-                {/* Today's KPI */}
-                <div className="text-center">
-                  <p className="text-xs text-slate-500">Today's KPI</p>
-                  <p className={`text-2xl font-bold ${latestKpi >= 80 ? 'text-emerald-600' : latestKpi >= 60 ? 'text-blue-600' : 'text-amber-600'}`}>
-                    {latestKpi ? latestKpi.toFixed(0) : '—'}
-                  </p>
-                </div>
-                
-                {/* Record Work Button */}
-                <Link
-                  to="/daily-kpi-log/new"
-                  className="px-5 py-2.5 bg-blue-600 text-white rounded-lg font-semibold text-sm hover:bg-blue-700 transition-colors flex items-center gap-2"
-                >
-                  <Zap className="size-4" />
-                  Record Today's Work
-                </Link>
+            <div className="flex items-center gap-4">
+              {/* Today's KPI */}
+              <div className="text-center">
+                <p className="text-xs text-slate-500">Today's KPI</p>
+                <p className={`text-2xl font-bold ${latestKpi >= 80 ? 'text-emerald-600' : latestKpi >= 60 ? 'text-blue-600' : 'text-amber-600'}`}>
+                  {latestKpi ? latestKpi.toFixed(0) : '—'}
+                </p>
               </div>
+              
+              {/* Record Work Button */}
+              <Link
+                to="/daily-kpi-log/new"
+                className="px-5 py-2.5 bg-blue-600 text-white rounded-lg font-semibold text-sm hover:bg-blue-700 transition-colors flex items-center gap-2"
+              >
+                <Zap className="size-4" />
+                Record Today's Work
+              </Link>
             </div>
           </div>
+        </div>
 
-          {/* Main Grid */}
-          <div className="grid gap-6 lg:grid-cols-3">
-            {/* Left Column - KPI Section */}
-            <div className="lg:col-span-2 space-y-6">
-              {/* KPI Summary Cards */}
-              <div className="grid grid-cols-4 gap-4">
-                <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    <BarChart3 className="size-4 text-blue-600" />
-                    <span className="text-xs text-slate-500">6-Day Average</span>
-                  </div>
-                  <p className="text-2xl font-bold text-slate-900">{avgKpi ? avgKpi.toFixed(1) : '—'}</p>
+        {/* Main Grid */}
+        <div className="grid gap-6 lg:grid-cols-3">
+          {/* Left Column - KPI Section */}
+          <div className="lg:col-span-2 space-y-6">
+            {/* KPI Summary Cards */}
+            <div className="grid grid-cols-4 gap-4">
+              <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <BarChart3 className="size-4 text-blue-600" />
+                  <span className="text-xs text-slate-500">6-Day Average</span>
                 </div>
-                
-                <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    <TrendingUp className="size-4 text-blue-600" />
-                    <span className="text-xs text-slate-500">Latest Score</span>
-                  </div>
-                  <p className="text-2xl font-bold text-blue-900">{latestKpi ? latestKpi.toFixed(1) : '—'}</p>
-                </div>
-                
-                <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Award className="size-4 text-emerald-600" />
-                    <span className="text-xs text-slate-500">Best Score</span>
-                  </div>
-                  <p className="text-2xl font-bold text-emerald-600">{bestKpi ? bestKpi.toFixed(1) : '—'}</p>
-                </div>
-                
-                <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Clock className="size-4 text-amber-600" />
-                    <span className="text-xs text-slate-500">Overdue Tasks</span>
-                  </div>
-                  <p className="text-2xl font-bold text-amber-600">{overdueTasks}</p>
-                </div>
+                <p className="text-2xl font-bold text-slate-900">{avgKpi ? avgKpi.toFixed(1) : '—'}</p>
               </div>
-
-              {/* KPI Trend Chart */}
-              <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
-                <div className="flex items-center justify-between mb-5">
-                  <h3 className="font-bold text-slate-900">KPI Trend</h3>
-                  
-                  {/* Toggle */}
-                  <div className="flex bg-slate-100 rounded-lg p-1">
-                    <button
-                      onClick={() => setChartView('6days')}
-                      className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
-                        chartView === '6days' ? 'bg-white text-blue-900 shadow-sm' : 'text-slate-600'
-                      }`}
-                    >
-                      6 Days
-                    </button>
-                    <button
-                      onClick={() => setChartView('3days')}
-                      className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
-                        chartView === '3days' ? 'bg-white text-blue-900 shadow-sm' : 'text-slate-600'
-                      }`}
-                    >
-                      3 Days
-                    </button>
-                  </div>
+              
+              <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <TrendingUp className="size-4 text-blue-600" />
+                  <span className="text-xs text-slate-500">Latest Score</span>
                 </div>
-
-                {/* Chart */}
-                <div className="h-48">
-                  {chartData.length > 0 ? (
-                    <div className="flex h-full items-end justify-between gap-3">
-                      {chartData.map((k, idx) => {
-                        const score = Number(k.kpi_score) || 0
-                        const d = new Date(k.date)
-                        const dayLabel = weekDays[d.getDay()]
-                        const isLatest = idx === chartData.length - 1
-                        const isSelected = selectedBar === k.date
-                        const aboveAvg = avgKpi && score >= avgKpi
-                        
-                        return (
-                          <div 
-                            key={k.date} 
-                            className="flex-1 flex flex-col items-center cursor-pointer group"
-                            onClick={() => setSelectedBar(selectedBar === k.date ? null : k.date)}
-                          >
-                            {/* Score tooltip */}
-                            <div className={`mb-2 text-xs font-bold transition-opacity ${isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'} ${aboveAvg ? 'text-emerald-600' : 'text-slate-600'}`}>
-                              {score.toFixed(0)}%
-                            </div>
-                            
-                            {/* Bar */}
-                            <div 
-                              className={`w-full rounded-t-lg transition-all duration-300 ${
-                                isLatest ? 'bg-blue-900' : aboveAvg ? 'bg-emerald-500' : 'bg-blue-400'
-                              } ${isSelected ? 'ring-2 ring-blue-600 ring-offset-2' : ''}`}
-                              style={{ height: `${Math.max(20, score * 1.6)}px` }}
-                            />
-                            
-                            {/* Day label */}
-                            <div className={`mt-2 text-xs font-medium ${isLatest ? 'text-blue-900' : 'text-slate-500'}`}>
-                              {dayLabel}
-                            </div>
-                            
-                            {/* Comparison */}
-                            {isSelected && avgKpi && (
-                              <div className={`mt-1 text-[10px] ${score >= avgKpi ? 'text-emerald-600' : 'text-amber-600'}`}>
-                                {score >= avgKpi ? '+' : ''}{(score - avgKpi).toFixed(1)} vs avg
-                              </div>
-                            )}
-                          </div>
-                        )
-                      })}
-                    </div>
-                  ) : (
-                    <div className="flex h-full items-center justify-center text-slate-400">
-                      <div className="text-center">
-                        <BarChart3 className="size-10 mx-auto mb-2" />
-                        <p className="text-sm">No KPI data available</p>
-                      </div>
-                    </div>
-                  )}
+                <p className="text-2xl font-bold text-blue-900">{latestKpi ? latestKpi.toFixed(1) : '—'}</p>
+              </div>
+              
+              <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <Award className="size-4 text-emerald-600" />
+                  <span className="text-xs text-slate-500">Best Score</span>
                 </div>
-
-                {/* Legend */}
-                <div className="flex items-center justify-center gap-6 mt-4 pt-4 border-t border-slate-100">
-                  <div className="flex items-center gap-2 text-xs text-slate-600">
-                    <span className="w-3 h-3 rounded bg-blue-900"></span>
-                    Latest
-                  </div>
-                  <div className="flex items-center gap-2 text-xs text-slate-600">
-                    <span className="w-3 h-3 rounded bg-emerald-500"></span>
-                    Above Average
-                  </div>
-                  <div className="flex items-center gap-2 text-xs text-slate-600">
-                    <span className="w-3 h-3 rounded bg-blue-400"></span>
-                    Below Average
-                  </div>
+                <p className="text-2xl font-bold text-emerald-600">{bestKpi ? bestKpi.toFixed(1) : '—'}</p>
+              </div>
+              
+              <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <Clock className="size-4 text-amber-600" />
+                  <span className="text-xs text-slate-500">Overdue Tasks</span>
                 </div>
+                <p className="text-2xl font-bold text-amber-600">{overdueTasks}</p>
               </div>
             </div>
 
-            {/* Right Column - Pending Work */}
-            <div className="space-y-6">
-              {/* Pending Work Card */}
-              <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-bold text-slate-900">Pending Work</h3>
-                  <span className="bg-amber-100 text-amber-700 text-xs font-bold px-2 py-1 rounded-full">
-                    {pendingWork.length} tasks
-                  </span>
+            {/* KPI Trend Chart */}
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+              <div className="flex items-center justify-between mb-5">
+                <h3 className="font-bold text-slate-900">KPI Trend</h3>
+                
+                {/* Toggle */}
+                <div className="flex bg-slate-100 rounded-lg p-1">
+                  <button
+                    onClick={() => setChartView('6days')}
+                    className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                      chartView === '6days' ? 'bg-white text-blue-900 shadow-sm' : 'text-slate-600'
+                    }`}
+                  >
+                    6 Days
+                  </button>
+                  <button
+                    onClick={() => setChartView('3days')}
+                    className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                      chartView === '3days' ? 'bg-white text-blue-900 shadow-sm' : 'text-slate-600'
+                    }`}
+                  >
+                    3 Days
+                  </button>
                 </div>
+              </div>
 
-                {pendingWork.length > 0 ? (
-                  <div className="space-y-3">
-                    {pendingWork.map((task, idx) => {
-                      const isOverdue = task.overdue || (task.deadline && new Date(task.deadline) < new Date())
+              {/* Chart */}
+              <div className="h-48">
+                {chartData.length > 0 ? (
+                  <div className="flex h-full items-end justify-between gap-3">
+                    {chartData.map((k, idx) => {
+                      const score = Number(k.kpi_score) || 0
+                      const d = new Date(k.date)
+                      const dayLabel = weekDays[d.getDay()]
+                      const isLatest = idx === chartData.length - 1
+                      const isSelected = selectedBar === k.date
+                      const aboveAvg = avgKpi && score >= avgKpi
+                      
                       return (
                         <div 
-                          key={task.id || idx} 
-                          className={`p-3 rounded-lg border ${isOverdue ? 'bg-red-50 border-red-200' : 'bg-slate-50 border-slate-200'}`}
+                          key={k.date} 
+                          className="flex-1 flex flex-col items-center cursor-pointer group"
+                          onClick={() => setSelectedBar(selectedBar === k.date ? null : k.date)}
                         >
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0 flex-1">
-                              <p className="text-sm font-medium text-slate-900 truncate">
-                                {task.title || task.primary_task_type || 'Task'}
-                              </p>
-                              <div className="flex items-center gap-2 mt-1">
-                                <Calendar className="size-3 text-slate-400" />
-                                <span className={`text-xs ${isOverdue ? 'text-red-600 font-medium' : 'text-slate-500'}`}>
-                                  {isOverdue ? 'Overdue: ' : 'Due: '}{formatDate(task.assignment_date || task.date, { day: 'numeric', month: 'short' })}
-                                </span>
-                              </div>
-                            </div>
-                            <div className="flex gap-1.5">
-                              <button
-                                onClick={() => handleMarkDone(task.id || task.name)}
-                                className="p-1.5 rounded-md bg-emerald-100 text-emerald-600 hover:bg-emerald-200 transition-colors"
-                                title="Mark Done"
-                              >
-                                <CheckCircle2 className="size-4" />
-                              </button>
-                              <Link
-                                to={`/daily-kpi-log/${task.name || task.id}`}
-                                className="p-1.5 rounded-md bg-blue-100 text-blue-600 hover:bg-blue-200 transition-colors"
-                                title="Open"
-                              >
-                                <ChevronRight className="size-4" />
-                              </Link>
-                            </div>
+                          {/* Score tooltip */}
+                          <div className={`mb-2 text-xs font-bold transition-opacity ${isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'} ${aboveAvg ? 'text-emerald-600' : 'text-slate-600'}`}>
+                            {score.toFixed(0)}%
                           </div>
+                          
+                          {/* Bar */}
+                          <div 
+                            className={`w-full rounded-t-lg transition-all duration-300 ${
+                              isLatest ? 'bg-blue-900' : aboveAvg ? 'bg-emerald-500' : 'bg-blue-400'
+                            } ${isSelected ? 'ring-2 ring-blue-600 ring-offset-2' : ''}`}
+                            style={{ height: `${Math.max(20, score * 1.6)}px` }}
+                          />
+                          
+                          {/* Day label */}
+                          <div className={`mt-2 text-xs font-medium ${isLatest ? 'text-blue-900' : 'text-slate-500'}`}>
+                            {dayLabel}
+                          </div>
+                          
+                          {/* Comparison */}
+                          {isSelected && avgKpi && (
+                            <div className={`mt-1 text-[10px] ${score >= avgKpi ? 'text-emerald-600' : 'text-amber-600'}`}>
+                              {score >= avgKpi ? '+' : ''}{(score - avgKpi).toFixed(1)} vs avg
+                            </div>
+                          )}
                         </div>
                       )
                     })}
                   </div>
                 ) : (
-                  <div className="py-6 text-center">
-                    <CheckCircle2 className="size-10 mx-auto text-emerald-400 mb-2" />
-                    <p className="text-sm font-medium text-emerald-600">All caught up!</p>
-                    <p className="text-xs text-slate-500 mt-1">No pending work</p>
+                  <div className="flex h-full items-center justify-center text-slate-400">
+                    <div className="text-center">
+                      <BarChart3 className="size-10 mx-auto mb-2" />
+                      <p className="text-sm">No KPI data available</p>
+                    </div>
                   </div>
                 )}
               </div>
 
-              {/* Quick Actions */}
-              <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
-                <h3 className="font-bold text-slate-900 mb-4">Quick Actions</h3>
-                <div className="space-y-2">
-                  <Link
-                    to="/work-allocation"
-                    className="flex items-center gap-3 p-3 rounded-lg bg-blue-50 border border-blue-200 hover:bg-blue-100 transition-colors"
-                  >
-                    <UsersRound className="size-5 text-blue-600" />
-                    <span className="text-sm font-medium text-slate-900">Work Allocation</span>
-                    <ChevronRight className="size-4 text-slate-400 ml-auto" />
-                  </Link>
-                  
-                  <Link
-                    to="/kpi-simulator"
-                    className="flex items-center gap-3 p-3 rounded-lg bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 transition-colors"
-                  >
-                    <SlidersHorizontal className="size-5 text-emerald-600" />
-                    <span className="text-sm font-medium text-slate-900">KPI Simulator</span>
-                    <ChevronRight className="size-4 text-slate-400 ml-auto" />
-                  </Link>
-                  
-                  <Link
-                    to="/daily-accounts"
-                    className="flex items-center gap-3 p-3 rounded-lg bg-purple-50 border border-purple-200 hover:bg-purple-100 transition-colors"
-                  >
-                    <FileSpreadsheet className="size-5 text-purple-600" />
-                    <span className="text-sm font-medium text-slate-900">Daily Accounts</span>
-                    <ChevronRight className="size-4 text-slate-400 ml-auto" />
-                  </Link>
+              {/* Legend */}
+              <div className="flex items-center justify-center gap-6 mt-4 pt-4 border-t border-slate-100">
+                <div className="flex items-center gap-2 text-xs text-slate-600">
+                  <span className="w-3 h-3 rounded bg-blue-900"></span>
+                  Latest
+                </div>
+                <div className="flex items-center gap-2 text-xs text-slate-600">
+                  <span className="w-3 h-3 rounded bg-emerald-500"></span>
+                  Above Average
+                </div>
+                <div className="flex items-center gap-2 text-xs text-slate-600">
+                  <span className="w-3 h-3 rounded bg-blue-400"></span>
+                  Below Average
                 </div>
               </div>
             </div>
           </div>
-        </main>
+
+          {/* Right Column - Pending Work */}
+          <div className="space-y-6">
+            {/* Pending Work Card */}
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-bold text-slate-900">Pending Work</h3>
+                <span className="bg-amber-100 text-amber-700 text-xs font-bold px-2 py-1 rounded-full">
+                  {pendingWork.length} tasks
+                </span>
+              </div>
+
+              {pendingWork.length > 0 ? (
+                <div className="space-y-3">
+                  {pendingWork.map((task, idx) => {
+                    const isOverdue = task.overdue || (task.deadline && new Date(task.deadline) < new Date())
+                    return (
+                      <div 
+                        key={task.id || idx} 
+                        className={`p-3 rounded-lg border ${isOverdue ? 'bg-red-50 border-red-200' : 'bg-slate-50 border-slate-200'}`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm font-medium text-slate-900 truncate">
+                              {task.title || task.primary_task_type || 'Task'}
+                            </p>
+                            <div className="flex items-center gap-2 mt-1">
+                              <Calendar className="size-3 text-slate-400" />
+                              <span className={`text-xs ${isOverdue ? 'text-red-600 font-medium' : 'text-slate-500'}`}>
+                                {isOverdue ? 'Overdue: ' : 'Due: '}{formatDate(task.assignment_date || task.date, { day: 'numeric', month: 'short' })}
+                              </span>
+                            </div>
+                          </div>
+                          <div className="flex gap-1.5">
+                            <button
+                              onClick={() => handleMarkDone(task.id || task.name)}
+                              className="p-1.5 rounded-md bg-emerald-100 text-emerald-600 hover:bg-emerald-200 transition-colors"
+                              title="Mark Done"
+                            >
+                              <CheckCircle2 className="size-4" />
+                            </button>
+                            <Link
+                              to={`/daily-kpi-log/${task.name || task.id}`}
+                              className="p-1.5 rounded-md bg-blue-100 text-blue-600 hover:bg-blue-200 transition-colors"
+                              title="Open"
+                            >
+                              <ChevronRight className="size-4" />
+                            </Link>
+                          </div>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              ) : (
+                <div className="py-6 text-center">
+                  <CheckCircle2 className="size-10 mx-auto text-emerald-400 mb-2" />
+                  <p className="text-sm font-medium text-emerald-600">All caught up!</p>
+                  <p className="text-xs text-slate-500 mt-1">No pending work</p>
+                </div>
+              )}
+            </div>
+
+            {/* Quick Actions */}
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+              <h3 className="font-bold text-slate-900 mb-4">Quick Actions</h3>
+              <div className="space-y-2">
+                <Link
+                  to="/work-allocation"
+                  className="flex items-center gap-3 p-3 rounded-lg bg-blue-50 border border-blue-200 hover:bg-blue-100 transition-colors"
+                >
+                  <UsersRound className="size-5 text-blue-600" />
+                  <span className="text-sm font-medium text-slate-900">Work Allocation</span>
+                  <ChevronRight className="size-4 text-slate-400 ml-auto" />
+                </Link>
+                
+                <Link
+                  to="/kpi-simulator"
+                  className="flex items-center gap-3 p-3 rounded-lg bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 transition-colors"
+                >
+                  <SlidersHorizontal className="size-5 text-emerald-600" />
+                  <span className="text-sm font-medium text-slate-900">KPI Simulator</span>
+                  <ChevronRight className="size-4 text-slate-400 ml-auto" />
+                </Link>
+                
+                <Link
+                  to="/daily-accounts"
+                  className="flex items-center gap-3 p-3 rounded-lg bg-purple-50 border border-purple-200 hover:bg-purple-100 transition-colors"
+                >
+                  <FileSpreadsheet className="size-5 text-purple-600" />
+                  <span className="text-sm font-medium text-slate-900">Daily Accounts</span>
+                  <ChevronRight className="size-4 text-slate-400 ml-auto" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
     </div>
   )
 }
