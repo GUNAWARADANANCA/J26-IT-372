@@ -42,14 +42,6 @@ export const analyticsNav = [
     group: 'PLANNING & ANALYTICS',
   },
   {
-    to: '/kpi-forecasts',
-    label: 'KPI Forecasts & Analytics',
-    hint: 'Predict future performance with ML forecasting models',
-    icon: ChartNoAxesCombined,
-    group: 'PLANNING & ANALYTICS',
-    role: 'postmaster',
-  },
-  {
     to: '/kpi-simulator',
     label: 'KPI Simulator',
     hint: 'Explore what-if productivity scenarios',
