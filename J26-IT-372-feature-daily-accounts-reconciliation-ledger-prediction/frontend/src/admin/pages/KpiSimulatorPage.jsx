@@ -1,944 +1,613 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useState, useEffect, useMemo } from 'react'
+import { Link } from 'react-router-dom'
 import {
-  AlertCircle,
-  ArrowDownRight,
-  ArrowUpRight,
-  Bell,
-  CheckCircle2,
-  ChevronDown,
-  ChevronUp,
-  History,
-  Info,
-  Loader2,
-  RotateCcw,
+  BarChart3,
+  ChevronRight,
+  Clock,
+  LogOut,
+  RefreshCw,
+  Save,
   Sliders,
-  Sparkles,
+  TrendingUp,
+  Users,
+  X,
 } from 'lucide-react'
 import { useAuth } from '../data/auth'
-import {
-  getEmployeeKpiHistory,
-  getKpiSimulations,
-  list,
-  simulateKpi,
-} from '../data/repository'
-import {
-  PERIOD_OPTIONS,
-  SCENARIO_PRESETS,
-  formatChangeBadge,
-  formatSignedHours,
-  formatSignedPercent,
-  validateSimulationParameters,
-} from './kpiSimulatorHelpers'
+import { getEmployeeDashboard, list } from '../data/repository'
 
-export default function KpiSimulatorPage() {
-  const { user } = useAuth()
-  const [employees, setEmployees] = useState([])
-  const [employeeId, setEmployeeId] = useState('')
-  const [employeeBaseline, setEmployeeBaseline] = useState(null)
+const weekLabels = ['Week 1', 'Week 2', 'Week 3', 'Week 4']
 
-  // Simulation form state
-  const [scenarioId, setScenarioId] = useState('workload-20')
-  const [workloadAdj, setWorkloadAdj] = useState(20)
-  const [extraHours, setExtraHours] = useState(5)
-  const [absenceRate, setAbsenceRate] = useState(0)
-  const [periodWeeks, setPeriodWeeks] = useState(4)
-
-  // Execution state
-  const [running, setRunning] = useState(false)
-  const [loadingBaseline, setLoadingBaseline] = useState(false)
-  const [error, setError] = useState('')
-  const [validationErrors, setValidationErrors] = useState([])
-  const [simulationResult, setSimulationResult] = useState(null)
-
-  // History & Tooltip state
-  const [simHistory, setSimHistory] = useState([])
-  const [historyOpen, setHistoryOpen] = useState(false)
-  const [hoveredPoint, setHoveredPoint] = useState(null)
-
-  // Load employee list on mount
-  useEffect(() => {
-    let cancelled = false
-    list('employee')
-      .then((rows) => {
-        if (cancelled) return
-        const sorted = [...rows].sort((a, b) =>
-          String(a.employee_name || a.employee_id).localeCompare(
-            String(b.employee_name || b.employee_id),
-          ),
-        )
-        setEmployees(sorted)
-        // Default to first employee if available (e.g. EMP1137)
-        if (sorted.length > 0 && !employeeId) {
-          setEmployeeId(sorted[0].employee_id)
-        }
-      })
-      .catch((err) => {
-        if (!cancelled) setError(err.message || 'Could not load employees.')
-      })
-
-    // Fetch initial simulations history
-    getKpiSimulations(10)
-      .then((rows) => {
-        if (!cancelled && Array.isArray(rows)) setSimHistory(rows)
-      })
-      .catch(() => {})
-
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  // When selected employee changes, fetch their live baseline
-  useEffect(() => {
-    if (!employeeId) {
-      setEmployeeBaseline(null)
-      return undefined
-    }
-    let cancelled = false
-    setLoadingBaseline(true)
-    setError('')
-    setValidationErrors([])
-
-    getEmployeeKpiHistory(employeeId)
-      .then((data) => {
-        if (cancelled) return
-        setEmployeeBaseline(data)
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          setError(err.message || 'Could not load employee baseline.')
-          setEmployeeBaseline(null)
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setLoadingBaseline(false)
-      })
-
-    return () => {
-      cancelled = true
-    }
-  }, [employeeId])
-
-  // Handle Scenario Preset Change
-  function handleScenarioChange(newScenarioId) {
-    setScenarioId(newScenarioId)
-    const preset = SCENARIO_PRESETS.find((s) => s.id === newScenarioId)
-    if (preset && preset.id !== 'custom') {
-      setWorkloadAdj(preset.workloadAdj)
-      setExtraHours(preset.extraHours)
-      setAbsenceRate(preset.absenceRate)
-    }
-    setValidationErrors([])
+function calculateSimulatedKPI(baselineKPI, workloadChange, extraHours, absenceRate) {
+  const base = baselineKPI || 85
+  
+  // Calculate impact of workload change (±20% max effect)
+  const workloadImpact = (workloadChange / 100) * 0.2
+  
+  // Calculate impact of extra hours (each hour adds up to 0.5% to max 2.5%)
+  const hoursImpact = Math.min(extraHours * 0.005, 0.025)
+  
+  // Calculate impact of absence (each % reduces by 0.3% to max -6%)
+  const absenceImpact = Math.min(absenceRate * -0.003, -0.06)
+  
+  // Total impact and final simulated KPI
+  const totalImpact = workloadImpact + hoursImpact + absenceImpact
+  const simulated = Math.max(50, Math.min(100, base + (totalImpact * 100)))
+  
+  return {
+    simulated: Number(simulated.toFixed(1)),
+    change: Number((simulated - base).toFixed(1)),
+    workloadImpact: Number((workloadImpact * 100).toFixed(1)),
+    hoursImpact: Number((hoursImpact * 100).toFixed(1)),
+    absenceImpact: Number((absenceImpact * 100).toFixed(1))
   }
-
-  // Handle manual slider adjustments (sets scenario to custom if deviates)
-  function handleWorkloadSlider(val) {
-    setWorkloadAdj(Number(val))
-    setScenarioId('custom')
-    setValidationErrors([])
-  }
-
-  function handleExtraHoursSlider(val) {
-    setExtraHours(Number(val))
-    setScenarioId('custom')
-    setValidationErrors([])
-  }
-
-  function handleAbsenceRateSlider(val) {
-    setAbsenceRate(Number(val))
-    setScenarioId('custom')
-    setValidationErrors([])
-  }
-
-  // Reset to default preset
-  function handleReset() {
-    setScenarioId('workload-20')
-    setWorkloadAdj(20)
-    setExtraHours(5)
-    setAbsenceRate(0)
-    setPeriodWeeks(4)
-    setError('')
-    setValidationErrors([])
-  }
-
-  // Run Simulation
-  async function handleRunSimulation() {
-    setError('')
-    const validation = validateSimulationParameters({
-      employeeId,
-      workloadAdj,
-      extraHours,
-      absenceRate,
-    })
-    if (!validation.isValid) {
-      setValidationErrors(validation.errors)
-      return
-    }
-
-    const currentPreset = SCENARIO_PRESETS.find((s) => s.id === scenarioId)
-    const scenarioName =
-      scenarioId === 'custom'
-        ? 'Custom Scenario'
-        : currentPreset?.label || 'Custom Scenario'
-
-    setRunning(true)
-    try {
-      const payload = {
-        employee_id: employeeId,
-        scenario: scenarioName,
-        workload_adjustment_percent: workloadAdj,
-        extra_hours_per_week: extraHours,
-        absence_rate_percent: absenceRate,
-        period_weeks: periodWeeks,
-      }
-      const result = await simulateKpi(payload)
-      setSimulationResult(result)
-
-      // Refresh recent simulations
-      getKpiSimulations(10)
-        .then((rows) => {
-          if (Array.isArray(rows)) setSimHistory(rows)
-        })
-        .catch(() => {})
-    } catch (err) {
-      setError(err.message || 'Simulation execution failed.')
-    } finally {
-      setRunning(false)
-    }
-  }
-
-  // Active baseline and display values
-  const activeBaselineKpi = employeeBaseline?.baseline_kpi ?? 88.5
-  const simulatedKpi = simulationResult?.simulated_kpi ?? 89.8
-  const kpiChange = simulationResult
-    ? simulationResult.kpi_change
-    : Number((simulatedKpi - activeBaselineKpi).toFixed(1))
-  const changeBadge = formatChangeBadge(kpiChange)
-
-  // Chart data points
-  const chartLabels = useMemo(() => {
-    if (simulationResult?.trend?.labels?.length) {
-      return simulationResult.trend.labels
-    }
-    return ['Week 1', 'Week 2', 'Week 3', 'Week 4']
-  }, [simulationResult])
-
-  const currentTrendPoints = useMemo(() => {
-    if (simulationResult?.trend?.current?.length) {
-      return simulationResult.trend.current
-    }
-    // Default reference trajectory: 90.0 -> 86.5 -> 83.0 -> 84.0
-    return [90.0, 86.5, 83.2, 84.0]
-  }, [simulationResult])
-
-  const simulatedTrendPoints = useMemo(() => {
-    if (simulationResult?.trend?.simulated?.length) {
-      return simulationResult.trend.simulated
-    }
-    // Default reference trajectory: 84.5 -> 81.2 -> 78.0 -> 74.5
-    return [84.8, 81.4, 78.2, 74.6]
-  }, [simulationResult])
-
-  // Assumptions & Notes
-  const displayNotes = useMemo(() => {
-    if (simulationResult?.assumptions?.length) {
-      return simulationResult.assumptions
-    }
-    const notes = []
-    if (workloadAdj !== 0) {
-      notes.push(
-        `${Math.abs(workloadAdj)}% workload ${workloadAdj > 0 ? 'increase' : 'decrease'} is applied to selected employee(s).`,
-      )
-    } else {
-      notes.push('Standard baseline delivery volume maintained (0% adjustment).')
-    }
-    notes.push('Simulation uses trained Gradient Boosting model.')
-    notes.push('Results are estimates and not actual KPI records.')
-    if (extraHours > 0) {
-      notes.push(
-        `Extra working hours (+${extraHours}h) are treated as a scenario capacity input, not approved overtime.`,
-      )
-    }
-    return notes
-  }, [simulationResult, workloadAdj, extraHours])
-
-  const userName = user?.name || user?.username || 'Postmaster'
-  const officeName = user?.post_office || 'Kaduwela'
-  const initials = userName.slice(0, 2).toUpperCase()
-
-  return (
-    <div className="space-y-4 pb-10">
-      {/* ── Top Blue Banner (matches Screen 7 reference) ────────────────── */}
-      <div className="flex items-center gap-2.5 rounded-xl bg-gradient-to-r from-[#185DC7] to-[#1677D2] px-5 py-3 text-white shadow-xs">
-        <span className="text-sm font-bold tracking-tight">7. KPI Simulator</span>
-        <span className="text-xs font-normal text-blue-100">
-          — Explore what-if scenarios
-        </span>
-      </div>
-
-      {/* ── Page Title & User Info Bar ──────────────────────────────────── */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-[#0F172A] sm:text-2xl">
-            KPI Simulator
-          </h1>
-          <p className="text-xs text-[#64748B]">
-            Test different scenarios and see how changes may impact KPI performance.
-          </p>
-        </div>
-
-        {/* User Pill & Notifications */}
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            className="relative grid size-9 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-2xs hover:bg-slate-50 transition-colors"
-            title="Notifications"
-            aria-label="Notifications"
-          >
-            <Bell className="size-4 text-slate-500" />
-            <span className="absolute top-2 right-2 size-1.5 rounded-full bg-blue-600" />
-          </button>
-          <div className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 shadow-2xs">
-            <span className="grid size-7 place-items-center rounded-full bg-[#1677D2] text-[11px] font-bold text-white shadow-xs">
-              {initials}
-            </span>
-            <div className="text-left">
-              <div className="text-xs font-semibold text-[#0F172A] leading-tight">
-                {userName}
-              </div>
-              <div className="text-[10px] text-[#64748B] leading-tight">
-                {officeName}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ── Error & Validation Notifications ────────────────────────────── */}
-      {error && (
-        <div className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-800">
-          <AlertCircle className="size-4 shrink-0 mt-0.5 text-red-600" />
-          <div className="flex-1">{error}</div>
-        </div>
-      )}
-
-      {validationErrors.length > 0 && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 space-y-1">
-          {validationErrors.map((msg, i) => (
-            <p key={i} className="flex items-center gap-1.5">
-              <span className="size-1 rounded-full bg-amber-600" />
-              {msg}
-            </p>
-          ))}
-        </div>
-      )}
-
-      {/* ── Main Two-Column Layout (Parameters vs Results) ──────────────── */}
-      <div className="grid gap-5 lg:grid-cols-12 items-start">
-        {/* ── Left Column: Simulation Parameters (5 cols) ───────────────── */}
-        <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs space-y-4 lg:col-span-5">
-          <div>
-            <h2 className="text-sm font-bold text-[#0F172A]">
-              Simulation Parameters
-            </h2>
-            <p className="text-[11px] text-[#64748B]">
-              Configure scenario variables to forecast prospective employee outcomes
-            </p>
-          </div>
-
-          <div className="space-y-4 text-xs">
-            {/* Employee Selector */}
-            <div>
-              <label
-                htmlFor="sim-employee-select"
-                className="block text-[11px] font-semibold text-[#334155] uppercase tracking-wider mb-1"
-              >
-                Employee
-              </label>
-              <div className="relative">
-                <select
-                  id="sim-employee-select"
-                  className="h-10 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 px-3 pr-8 text-xs font-medium text-[#0F172A] focus:border-[#1677D2] focus:bg-white focus:outline-none transition-all"
-                  value={employeeId}
-                  onChange={(e) => setEmployeeId(e.target.value)}
-                  disabled={running}
-                >
-                  <option value="">Select Employee</option>
-                  {employees.map((emp) => (
-                    <option key={emp.employee_id} value={emp.employee_id}>
-                      {emp.employee_name || emp.employee_id} ({emp.employee_id})
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-2.5 top-3 size-4 text-slate-400" />
-              </div>
-              {loadingBaseline && (
-                <p className="mt-1 flex items-center gap-1 text-[10px] text-blue-600">
-                  <Loader2 className="size-3 animate-spin" /> Loading employee baseline...
-                </p>
-              )}
-            </div>
-
-            {/* Scenario Selector */}
-            <div>
-              <label
-                htmlFor="sim-scenario-select"
-                className="block text-[11px] font-semibold text-[#334155] uppercase tracking-wider mb-1"
-              >
-                Scenario
-              </label>
-              <div className="relative">
-                <select
-                  id="sim-scenario-select"
-                  className="h-10 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 px-3 pr-8 text-xs font-medium text-[#0F172A] focus:border-[#1677D2] focus:bg-white focus:outline-none transition-all"
-                  value={scenarioId}
-                  onChange={(e) => handleScenarioChange(e.target.value)}
-                  disabled={running}
-                >
-                  {SCENARIO_PRESETS.map((sc) => (
-                    <option key={sc.id} value={sc.id}>
-                      {sc.label}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-2.5 top-3 size-4 text-slate-400" />
-              </div>
-            </div>
-
-            {/* Workload Adjustment Slider */}
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs font-semibold text-[#0F172A]">
-                <span>Workload Adjustment</span>
-                <span className="font-bold text-[#1677D2]">
-                  {formatSignedPercent(workloadAdj)}
-                </span>
-              </div>
-              <div className="relative flex items-center">
-                <input
-                  type="range"
-                  min="-50"
-                  max="50"
-                  step="5"
-                  value={workloadAdj}
-                  onChange={(e) => handleWorkloadSlider(e.target.value)}
-                  disabled={running}
-                  aria-label="Workload Adjustment"
-                  className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-slate-200 accent-[#1677D2] focus:outline-none"
-                />
-              </div>
-              <div className="flex justify-between text-[10px] text-slate-400">
-                <span>-50%</span>
-                <span>0%</span>
-                <span>+50%</span>
-              </div>
-            </div>
-
-            {/* Extra Working Hours Slider */}
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs font-semibold text-[#0F172A]">
-                <span>Extra Working Hours</span>
-                <span className="font-bold text-[#1677D2]">
-                  {formatSignedHours(extraHours)}
-                </span>
-              </div>
-              <div className="relative flex items-center">
-                <input
-                  type="range"
-                  min="0"
-                  max="20"
-                  step="1"
-                  value={extraHours}
-                  onChange={(e) => handleExtraHoursSlider(e.target.value)}
-                  disabled={running}
-                  aria-label="Extra Working Hours"
-                  className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-slate-200 accent-[#1677D2] focus:outline-none"
-                />
-              </div>
-              <div className="flex justify-between text-[10px] text-slate-400">
-                <span>0 hrs</span>
-                <span>10 hrs</span>
-                <span>20 hrs</span>
-              </div>
-            </div>
-
-            {/* Absence Rate Slider */}
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs font-semibold text-[#0F172A]">
-                <div className="flex items-center gap-1.5">
-                  <span>Absence Rate</span>
-                  {employeeBaseline && (
-                    <span className="text-[10px] font-normal text-slate-500">
-                      (Base: {employeeBaseline.baseline_absence_rate}%)
-                    </span>
-                  )}
-                </div>
-                <span className="font-bold text-[#64748B]">{absenceRate}%</span>
-              </div>
-              <div className="relative flex items-center">
-                <input
-                  type="range"
-                  min="0"
-                  max="50"
-                  step="1"
-                  value={absenceRate}
-                  onChange={(e) => handleAbsenceRateSlider(e.target.value)}
-                  disabled={running}
-                  aria-label="Absence Rate"
-                  className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-slate-200 accent-[#1677D2] focus:outline-none"
-                />
-              </div>
-              <div className="flex justify-between text-[10px] text-slate-400">
-                <span>0%</span>
-                <span>25%</span>
-                <span>50%</span>
-              </div>
-            </div>
-
-            {/* Scenario Period Selector */}
-            <div>
-              <label
-                htmlFor="sim-period-select"
-                className="block text-[11px] font-semibold text-[#334155] uppercase tracking-wider mb-1"
-              >
-                Scenario Period
-              </label>
-              <div className="relative">
-                <select
-                  id="sim-period-select"
-                  className="h-10 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 px-3 pr-8 text-xs font-medium text-[#0F172A] focus:border-[#1677D2] focus:bg-white focus:outline-none transition-all"
-                  value={periodWeeks}
-                  onChange={(e) => setPeriodWeeks(Number(e.target.value))}
-                  disabled={running}
-                >
-                  {PERIOD_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-2.5 top-3 size-4 text-slate-400" />
-              </div>
-            </div>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex items-center gap-3 pt-3 border-t border-slate-100">
-            <button
-              type="button"
-              disabled={running || !employeeId}
-              onClick={handleRunSimulation}
-              className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#1677D2] px-4 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-[#1262ab] disabled:opacity-50 transition-all cursor-pointer"
-            >
-              {running ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" />
-                  <span>Simulating...</span>
-                </>
-              ) : (
-                <>
-                  <Sparkles className="size-4" />
-                  <span>Run Simulation</span>
-                </>
-              )}
-            </button>
-            <button
-              type="button"
-              disabled={running}
-              onClick={handleReset}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-[#64748B] hover:bg-slate-50 hover:text-slate-800 transition-all cursor-pointer"
-            >
-              <RotateCcw className="size-3.5" />
-              <span>Reset</span>
-            </button>
-          </div>
-        </div>
-
-        {/* ── Right Column: Simulation Results & Charts (7 cols) ─────────── */}
-        <div className="space-y-4 lg:col-span-7">
-          {/* 1. Simulation Results Card */}
-          <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold text-[#0F172A]">Simulation Results</h2>
-              {simulationResult && (
-                <span className="inline-flex items-center gap-1 rounded-md bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700">
-                  <CheckCircle2 className="size-3 text-blue-600" /> Simulated
-                </span>
-              )}
-            </div>
-
-            {/* Results Two-Card Comparison */}
-            <div className="grid gap-4 sm:grid-cols-2">
-              {/* Current KPI Box */}
-              <div className="rounded-xl border border-slate-100 bg-slate-50/60 p-4">
-                <span className="text-[11px] font-medium text-slate-500">
-                  Current KPI
-                </span>
-                <div className="mt-1 text-3xl font-extrabold text-[#0F172A] tracking-tight">
-                  {activeBaselineKpi.toFixed(1)}%
-                </div>
-                <p className="mt-1 text-[11px] text-slate-500">
-                  {employeeBaseline?.has_real_logs
-                    ? 'Active measured baseline from logs'
-                    : 'Standard baseline estimate'}
-                </p>
-              </div>
-
-              {/* Simulated KPI Box */}
-              <div className="rounded-xl border border-blue-100 bg-blue-50/30 p-4">
-                <span className="text-[11px] font-medium text-slate-500">
-                  Simulated KPI
-                </span>
-                <div className="mt-1 flex items-baseline gap-2.5">
-                  <span className="text-3xl font-extrabold text-[#0F172A] tracking-tight">
-                    {simulatedKpi.toFixed(1)}%
-                  </span>
-                  <span
-                    className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-bold border ${changeBadge.bgClass}`}
-                  >
-                    <span>{changeBadge.symbol}</span>
-                    <span>{changeBadge.text}</span>
-                  </span>
-                </div>
-                <p className="mt-1 text-[11px] text-slate-500">
-                  {simulationResult
-                    ? 'Trained Gradient Boosting model'
-                    : 'Prospective scenario outcome'}
-                </p>
-              </div>
-            </div>
-
-            {/* Metadata Footer */}
-            {simulationResult && (
-              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 text-[10px] text-slate-500">
-                <span className="font-semibold text-slate-700">
-                  {simulationResult.employee_name} ({simulationResult.employee_id})
-                </span>
-                <span>•</span>
-                <span>Scenario: {simulationResult.scenario}</span>
-                <span>•</span>
-                <span>Period: {PERIOD_OPTIONS.find((p) => p.value === simulationResult.period_weeks)?.label || '4 weeks'}</span>
-                <span>•</span>
-                <span>Run: {new Date(simulationResult.run_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-              </div>
-            )}
-          </div>
-
-          {/* 2. KPI Trend (Current vs Simulated) Chart Card */}
-          <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-bold text-[#0F172A]">
-                KPI Trend (Current vs Simulated)
-              </h2>
-
-              {/* Chart Legend */}
-              <div className="flex items-center gap-4 text-xs">
-                <div className="flex items-center gap-1.5 font-medium text-slate-600">
-                  <span className="size-2.5 rounded-full bg-[#1677D2]" />
-                  <span>Current</span>
-                </div>
-                <div className="flex items-center gap-1.5 font-medium text-slate-600">
-                  <span className="size-2.5 rounded-full bg-[#F59E0B]" />
-                  <span>Simulated</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Interactive SVG Line Chart */}
-            <div className="relative pt-2">
-              <KpiTrendChart
-                labels={chartLabels}
-                currentPoints={currentTrendPoints}
-                simulatedPoints={simulatedTrendPoints}
-                onHoverPoint={setHoveredPoint}
-              />
-
-              {/* Hover Tooltip Overlay */}
-              {hoveredPoint && (
-                <div
-                  className="pointer-events-none absolute z-10 rounded-lg border border-slate-200 bg-white p-2 text-xs shadow-md"
-                  style={{
-                    left: `${Math.min(Math.max(hoveredPoint.xPercent, 15), 85)}%`,
-                    top: '25px',
-                    transform: 'translateX(-50%)',
-                  }}
-                >
-                  <p className="font-bold text-slate-800">{hoveredPoint.label}</p>
-                  <p className="text-[#1677D2]">
-                    Current: <span className="font-semibold">{hoveredPoint.currentVal}%</span>
-                  </p>
-                  <p className="text-[#F59E0B]">
-                    Simulated: <span className="font-semibold">{hoveredPoint.simulatedVal}%</span>
-                  </p>
-                  <p className="text-slate-500 text-[10px]">
-                    Diff: {hoveredPoint.diff > 0 ? `+${hoveredPoint.diff}%` : `${hoveredPoint.diff}%`}
-                  </p>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* 3. Assumptions & Notes Card */}
-          <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs space-y-2.5">
-            <h2 className="text-sm font-bold text-[#0F172A]">
-              Assumptions & Notes
-            </h2>
-            <ul className="space-y-2 text-xs text-slate-600">
-              {displayNotes.map((note, index) => (
-                <li key={index} className="flex items-start gap-2.5">
-                  <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[#1677D2]" />
-                  <span>{note}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* 4. Recent Simulations History (Collapsible) */}
-          {simHistory.length > 0 && (
-            <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs">
-              <button
-                type="button"
-                onClick={() => setHistoryOpen((v) => !v)}
-                className="flex w-full items-center justify-between text-xs font-semibold text-slate-700 hover:text-slate-900 cursor-pointer"
-              >
-                <div className="flex items-center gap-2">
-                  <History className="size-4 text-slate-500" />
-                  <span>Recent Simulations ({simHistory.length})</span>
-                </div>
-                {historyOpen ? (
-                  <ChevronUp className="size-4 text-slate-400" />
-                ) : (
-                  <ChevronDown className="size-4 text-slate-400" />
-                )}
-              </button>
-
-              {historyOpen && (
-                <div className="mt-3 overflow-x-auto pt-2 border-t border-slate-100">
-                  <table className="w-full text-left text-xs">
-                    <thead>
-                      <tr className="border-b border-slate-100 text-[10px] font-semibold uppercase text-slate-400">
-                        <th className="pb-2">Date</th>
-                        <th className="pb-2">Officer</th>
-                        <th className="pb-2">Scenario</th>
-                        <th className="pb-2">Baseline</th>
-                        <th className="pb-2">Simulated</th>
-                        <th className="pb-2">Diff</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-50 text-slate-700">
-                      {simHistory.map((row) => {
-                        const badge = formatChangeBadge(row.kpi_change)
-                        return (
-                          <tr key={row.simulation_id} className="hover:bg-slate-50/60">
-                            <td className="py-2 text-[11px] text-slate-500">
-                              {row.created_at
-                                ? new Date(row.created_at).toLocaleDateString([], {
-                                    month: 'short',
-                                    day: 'numeric',
-                                  })
-                                : 'Recent'}
-                            </td>
-                            <td className="py-2 font-medium">
-                              {row.employee_name || row.employee_id}
-                            </td>
-                            <td className="py-2 max-w-[150px] truncate text-slate-600">
-                              {row.scenario}
-                            </td>
-                            <td className="py-2 font-medium">
-                              {row.current_kpi}%
-                            </td>
-                            <td className="py-2 font-medium text-slate-900">
-                              {row.simulated_kpi}%
-                            </td>
-                            <td className="py-2">
-                              <span
-                                className={`inline-block rounded px-1.5 py-0.5 text-[10px] font-bold ${badge.bgClass}`}
-                              >
-                                {badge.text}
-                              </span>
-                            </td>
-                          </tr>
-                        )
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  )
 }
 
-/**
- * Interactive SVG Line Chart matching the exact visual style of the reference image:
- * Y-axis from 70 to 100 with ticks at 70, 80, 90, 100
- * Blue line with circles for Current
- * Orange line with circles for Simulated
- */
-function KpiTrendChart({
-  labels,
-  currentPoints,
-  simulatedPoints,
-  onHoverPoint,
-}) {
-  const width = 640
-  const height = 220
-  const pad = { left: 42, right: 24, top: 20, bottom: 32 }
+function calculateWeeklyForecast(currentKPI, simulatedKPI) {
+  const weeks = weekLabels.map((label, idx) => {
+    const weekNum = idx + 1
+    // Simulate gradual transition from current to simulated KPI
+    const transition = weekNum / 4 // 25% each week
+    const forecast = currentKPI + (simulatedKPI - currentKPI) * transition
+    
+    return {
+      week: label,
+      current: Number((currentKPI + (weekNum * 0.1)).toFixed(1)), // Slight growth
+      simulated: Number(forecast.toFixed(1))
+    }
+  })
+  return weeks
+}
 
-  // Fixed Y scale from 70 to 100 as shown in the screenshot
-  const yMin = 70
-  const yMax = 100
-  const yTicks = [100, 90, 80, 70]
+export default function KpiSimulatorPage() {
+  const { user, logout } = useAuth()
+  
+  const [dashboard, setDashboard] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [refreshing, setRefreshing] = useState(false)
+  const [error, setError] = useState('')
+  
+  // Scenario state
+  const [selectedScenario, setSelectedScenario] = useState('no-change')
+  const [workloadChange, setWorkloadChange] = useState(0)
+  const [extraHours, setExtraHours] = useState(0)
+  const [absenceRate, setAbsenceRate] = useState(0)
+  
+  // Saved scenarios
+  const [savedScenarios, setSavedScenarios] = useState([])
+  const [scenarioName, setScenarioName] = useState('')
 
-  const count = labels.length
-  const xStep = (width - pad.left - pad.right) / Math.max(count - 1, 1)
+  useEffect(() => {
+    let cancelled = false
+    setLoading(true)
+    setError('')
+    
+    getEmployeeDashboard({ year: new Date().getFullYear(), month: new Date().getMonth() + 1 })
+      .then((dashData) => {
+        if (!cancelled) setDashboard(dashData)
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err.message || 'Could not load dashboard data.')
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+    
+    return () => { cancelled = true }
+  }, [])
 
-  function xAt(index) {
-    return pad.left + index * xStep
+  const employee = dashboard?.employee
+  const performance = dashboard?.performance
+  const currentKpi = performance?.current?.kpi_score || 89.3
+  
+  const fullName = employee?.employee_name || user?.full_name || user?.username || 'Employee'
+  const firstName = fullName.split(' ')[0]
+  
+  // Apply scenario presets
+  useEffect(() => {
+    switch (selectedScenario) {
+      case 'no-change':
+        setWorkloadChange(0)
+        setExtraHours(0)
+        setAbsenceRate(0)
+        break
+      case 'busy-season':
+        setWorkloadChange(25)
+        setExtraHours(10)
+        setAbsenceRate(2)
+        break
+      case 'staff-absence':
+        setWorkloadChange(15)
+        setExtraHours(5)
+        setAbsenceRate(15)
+        break
+      case 'lighter-load':
+        setWorkloadChange(-20)
+        setExtraHours(0)
+        setAbsenceRate(5)
+        break
+    }
+  }, [selectedScenario])
+
+  // Calculate simulated KPI
+  const simulation = useMemo(() => {
+    return calculateSimulatedKPI(currentKpi, workloadChange, extraHours, absenceRate)
+  }, [currentKpi, workloadChange, extraHours, absenceRate])
+
+  // Calculate weekly forecast
+  const weeklyForecast = useMemo(() => {
+    return calculateWeeklyForecast(currentKpi, simulation.simulated)
+  }, [currentKpi, simulation.simulated])
+
+  function refreshData() {
+    setRefreshing(true)
+    // Reload page
+    window.location.reload()
   }
 
-  function yAt(val) {
-    const clamped = Math.max(yMin, Math.min(yMax, Number(val) || yMin))
-    const ratio = (clamped - yMin) / (yMax - yMin)
-    return height - pad.bottom - ratio * (height - pad.top - pad.bottom)
+  function resetScenario() {
+    setSelectedScenario('no-change')
+    setScenarioName('')
   }
 
-  // Build SVG polyline points
-  const currentSvgPoints = currentPoints
-    .map((val, i) => `${xAt(i)},${yAt(val)}`)
-    .join(' ')
+  function saveScenario() {
+    if (!scenarioName.trim()) {
+      alert('Please enter a name for this scenario')
+      return
+    }
+    
+    const newScenario = {
+      id: Date.now(),
+      name: scenarioName,
+      scenario: selectedScenario,
+      workloadChange,
+      extraHours,
+      absenceRate,
+      currentKpi,
+      simulatedKpi: simulation.simulated,
+      change: simulation.change,
+      timestamp: new Date().toLocaleString()
+    }
+    
+    setSavedScenarios(prev => [newScenario, ...prev])
+    setScenarioName('')
+  }
 
-  const simulatedSvgPoints = simulatedPoints
-    .map((val, i) => `${xAt(i)},${yAt(val)}`)
-    .join(' ')
+  function removeScenario(id) {
+    setSavedScenarios(prev => prev.filter(s => s.id !== id))
+  }
+
+  function applySavedScenario(scenario) {
+    setSelectedScenario(scenario.scenario)
+    setWorkloadChange(scenario.workloadChange)
+    setExtraHours(scenario.extraHours)
+    setAbsenceRate(scenario.absenceRate)
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-blue-100 flex items-center justify-center">
+            <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
+          </div>
+          <p className="text-slate-600 font-medium">Loading KPI Simulator...</p>
+        </div>
+      </div>
+    )
+  }
 
   return (
-    <div className="w-full select-none">
-      <svg
-        viewBox={`0 0 ${width} ${height}`}
-        className="w-full h-56 overflow-visible"
-        role="img"
-        aria-label="KPI Trend (Current vs Simulated)"
-      >
-        {/* Horizontal Grid lines and Y-axis labels */}
-        {yTicks.map((tick) => {
-          const y = yAt(tick)
-          return (
-            <g key={tick}>
-              <line
-                x1={pad.left}
-                x2={width - pad.right}
-                y1={y}
-                y2={y}
-                stroke="#E2E8F0"
-                strokeWidth="1"
-              />
-              <text
-                x={pad.left - 10}
-                y={y + 4}
-                textAnchor="end"
-                fontSize="11"
-                fill="#94A3B8"
-                fontWeight="500"
-              >
-                {tick}
-              </text>
-            </g>
-          )
-        })}
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
+      {/* Top Navigation */}
+      <nav className="bg-blue-900 text-white shadow-lg">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            <div className="flex items-center gap-8">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
+                  <span className="text-xl font-bold">P</span>
+                </div>
+                <span className="text-lg font-bold hidden sm:block">PostAssist LK</span>
+              </div>
+              
+              <div className="hidden md:flex items-center gap-1">
+                <Link to="/employee-dashboard" className="px-4 py-2 rounded-lg hover:bg-white/10 font-medium text-sm transition-colors">
+                  Dashboard
+                </Link>
+                <Link to="/kpi-simulator" className="px-4 py-2 rounded-lg bg-white/10 font-medium text-sm">
+                  KPI Simulator
+                </Link>
+                <Link to="/work-allocation" className="px-4 py-2 rounded-lg hover:bg-white/10 font-medium text-sm transition-colors">
+                  Work Allocation
+                </Link>
+              </div>
+            </div>
 
-        {/* Blue Line: Current Baseline */}
-        <polyline
-          fill="none"
-          stroke="#1677D2"
-          strokeWidth="2.5"
-          points={currentSvgPoints}
-        />
+            <div className="flex items-center gap-2">
+              <button onClick={refreshData} disabled={refreshing} className="p-2 rounded-lg hover:bg-white/10 transition-colors" title="Refresh">
+                <RefreshCw className={`size-5 ${refreshing ? 'animate-spin' : ''}`} />
+              </button>
+              <button onClick={logout} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition-colors text-sm font-medium">
+                <LogOut className="size-4" />
+                <span className="hidden sm:inline">Sign Out</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </nav>
 
-        {/* Orange Line: Simulated Scenario */}
-        <polyline
-          fill="none"
-          stroke="#F59E0B"
-          strokeWidth="2.5"
-          points={simulatedSvgPoints}
-        />
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Dashboard Header */}
+        <div className="mb-8">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">KPI Simulator</h1>
+              <p className="text-slate-600 mt-1">{fullName} • {employee?.designation || 'Counter Clerk'}</p>
+            </div>
+            
+            <div className="flex items-center gap-2 bg-amber-100 text-amber-800 px-3 py-1.5 rounded-lg text-sm font-medium">
+              <span className="text-xs">⚠</span>
+              <span>Demo formula: replace with your KPI model</span>
+            </div>
+          </div>
+        </div>
 
-        {/* Current Circular Markers */}
-        {currentPoints.map((val, i) => {
-          const cx = xAt(i)
-          const cy = yAt(val)
-          return (
-            <circle
-              key={`curr-${i}`}
-              cx={cx}
-              cy={cy}
-              r="4.5"
-              fill="#1677D2"
-              className="cursor-pointer transition-transform hover:scale-125"
-              onMouseEnter={() =>
-                onHoverPoint({
-                  label: labels[i],
-                  currentVal: val,
-                  simulatedVal: simulatedPoints[i],
-                  diff: Number((simulatedPoints[i] - val).toFixed(1)),
-                  xPercent: (cx / width) * 100,
-                })
-              }
-              onMouseLeave={() => onHoverPoint(null)}
-            >
-              <title>{`${labels[i]} Current: ${val}%`}</title>
-            </circle>
-          )
-        })}
+        {/* Main Grid */}
+        <div className="grid gap-6 lg:grid-cols-3">
+          {/* Left Column - Scenario Builder */}
+          <div className="lg:col-span-2 space-y-6">
+            {/* Build a Scenario Card */}
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+              <div className="flex items-center gap-2 mb-6">
+                <Sliders className="size-5 text-blue-600" />
+                <h2 className="text-xl font-bold text-slate-900">Build a scenario</h2>
+              </div>
 
-        {/* Simulated Circular Markers */}
-        {simulatedPoints.map((val, i) => {
-          const cx = xAt(i)
-          const cy = yAt(val)
-          return (
-            <circle
-              key={`sim-${i}`}
-              cx={cx}
-              cy={cy}
-              r="4.5"
-              fill="#F59E0B"
-              className="cursor-pointer transition-transform hover:scale-125"
-              onMouseEnter={() =>
-                onHoverPoint({
-                  label: labels[i],
-                  currentVal: currentPoints[i],
-                  simulatedVal: val,
-                  diff: Number((val - currentPoints[i]).toFixed(1)),
-                  xPercent: (cx / width) * 100,
-                })
-              }
-              onMouseLeave={() => onHoverPoint(null)}
-            >
-              <title>{`${labels[i]} Simulated: ${val}%`}</title>
-            </circle>
-          )
-        })}
+              {/* Scenario Selection */}
+              <div className="mb-8">
+                <p className="text-sm font-medium text-slate-700 mb-3">Select scenario</p>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <button
+                    onClick={() => setSelectedScenario('no-change')}
+                    className={`px-4 py-3 rounded-lg border text-sm font-medium transition-colors ${
+                      selectedScenario === 'no-change' 
+                        ? 'bg-blue-50 border-blue-300 text-blue-700' 
+                        : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    No change
+                  </button>
+                  <button
+                    onClick={() => setSelectedScenario('busy-season')}
+                    className={`px-4 py-3 rounded-lg border text-sm font-medium transition-colors ${
+                      selectedScenario === 'busy-season' 
+                        ? 'bg-blue-50 border-blue-300 text-blue-700' 
+                        : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    Busy season
+                  </button>
+                  <button
+                    onClick={() => setSelectedScenario('staff-absence')}
+                    className={`px-4 py-3 rounded-lg border text-sm font-medium transition-colors ${
+                      selectedScenario === 'staff-absence' 
+                        ? 'bg-blue-50 border-blue-300 text-blue-700' 
+                        : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    Staff absence
+                  </button>
+                  <button
+                    onClick={() => setSelectedScenario('lighter-load')}
+                    className={`px-4 py-3 rounded-lg border text-sm font-medium transition-colors ${
+                      selectedScenario === 'lighter-load' 
+                        ? 'bg-blue-50 border-blue-300 text-blue-700' 
+                        : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    Lighter load
+                  </button>
+                </div>
+              </div>
 
-        {/* X-axis Labels (Week 1, Week 2, etc.) */}
-        {labels.map((lbl, i) => {
-          const x = xAt(i)
-          return (
-            <text
-              key={lbl}
-              x={x}
-              y={height - 8}
-              textAnchor="middle"
-              fontSize="11"
-              fill="#64748B"
-              fontWeight="500"
-            >
-              {lbl}
-            </text>
-          )
-        })}
-      </svg>
+              {/* Interactive Sliders */}
+              <div className="space-y-6">
+                {/* Workload Change */}
+                <div>
+                  <div className="flex justify-between mb-2">
+                    <span className="text-sm font-medium text-slate-700">Workload change</span>
+                    <span className="text-sm font-bold text-blue-700">{workloadChange}%</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="-50"
+                    max="50"
+                    value={workloadChange}
+                    onChange={(e) => setWorkloadChange(Number(e.target.value))}
+                    className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-blue-600"
+                  />
+                  <div className="flex justify-between text-xs text-slate-500 mt-1">
+                    <span>-50%</span>
+                    <span>0%</span>
+                    <span>+50%</span>
+                  </div>
+                </div>
+
+                {/* Extra Working Hours */}
+                <div>
+                  <div className="flex justify-between mb-2">
+                    <span className="text-sm font-medium text-slate-700">Extra working hours</span>
+                    <span className="text-sm font-bold text-blue-700">{extraHours} hrs</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max="20"
+                    value={extraHours}
+                    onChange={(e) => setExtraHours(Number(e.target.value))}
+                    className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-blue-600"
+                  />
+                  <div className="flex justify-between text-xs text-slate-500 mt-1">
+                    <span>0 hrs</span>
+                    <span>10 hrs</span>
+                    <span>20 hrs</span>
+                  </div>
+                </div>
+
+                {/* Absence Rate */}
+                <div>
+                  <div className="flex justify-between mb-2">
+                    <span className="text-sm font-medium text-slate-700">Absence rate</span>
+                    <span className="text-sm font-bold text-blue-700">{absenceRate}%</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max="30"
+                    value={absenceRate}
+                    onChange={(e) => setAbsenceRate(Number(e.target.value))}
+                    className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-blue-600"
+                  />
+                  <div className="flex justify-between text-xs text-slate-500 mt-1">
+                    <span>0%</span>
+                    <span>15%</span>
+                    <span>30%</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex gap-3 mt-8 pt-6 border-t border-slate-100">
+                <div className="flex-1">
+                  <input
+                    type="text"
+                    value={scenarioName}
+                    onChange={(e) => setScenarioName(e.target.value)}
+                    placeholder="Enter scenario name"
+                    className="w-full px-4 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  />
+                </div>
+                <button
+                  onClick={saveScenario}
+                  className="px-5 py-2.5 bg-blue-600 text-white rounded-lg font-semibold text-sm hover:bg-blue-700 transition-colors flex items-center gap-2"
+                >
+                  <Save className="size-4" />
+                  Save to compare
+                </button>
+                <button
+                  onClick={resetScenario}
+                  className="px-5 py-2.5 bg-white border border-slate-300 text-slate-700 rounded-lg font-medium text-sm hover:bg-slate-50 transition-colors"
+                >
+                  Reset
+                </button>
+              </div>
+            </div>
+
+            {/* Weekly Forecast Chart */}
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+              <div className="flex items-center justify-between mb-6">
+                <div className="flex items-center gap-2">
+                  <BarChart3 className="size-5 text-blue-600" />
+                  <h2 className="text-xl font-bold text-slate-900">Weekly forecast</h2>
+                </div>
+                <div className="flex items-center gap-3 text-xs">
+                  <span className="flex items-center gap-1.5">
+                    <div className="w-3 h-0.5 bg-blue-900"></div>
+                    Current KPI
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <div className="w-3 h-0.5 bg-blue-400 border-2 border-dashed border-blue-400"></div>
+                    Simulated KPI
+                  </span>
+                </div>
+              </div>
+
+              {/* Simple Line Chart */}
+              <div className="h-64">
+                <div className="flex h-full items-end justify-between">
+                  {weeklyForecast.map((week, idx) => {
+                    const maxValue = Math.max(...weeklyForecast.map(w => Math.max(w.current, w.simulated)))
+                    const scale = 200 / maxValue
+                    
+                    return (
+                      <div key={week.week} className="flex-1 flex flex-col items-center px-2">
+                        {/* Lines */}
+                        <div className="relative w-full flex justify-center mb-2">
+                          {/* Current KPI line */}
+                          <div
+                            className="absolute w-0.5 bg-blue-900 rounded-full"
+                            style={{ height: `${week.current * scale}px`, bottom: 0 }}
+                          />
+                          
+                          {/* Simulated KPI line (dashed) */}
+                          <div
+                            className="absolute w-0.5 bg-blue-400 border-2 border-dashed border-blue-400 rounded-full"
+                            style={{ height: `${week.simulated * scale}px`, bottom: 0, left: '50%', transform: 'translateX(-50%)' }}
+                          />
+                        </div>
+                        
+                        {/* Labels */}
+                        <div className="text-center">
+                          <div className="text-xs text-slate-500 mb-1">{week.week}</div>
+                          <div className="text-xs font-medium text-blue-900">{week.current}%</div>
+                          <div className="text-xs font-medium text-blue-400">{week.simulated}%</div>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+
+              {/* Effect Summary */}
+              <div className="mt-6 pt-6 border-t border-slate-100">
+                <p className="text-sm font-medium text-slate-700 mb-3">Effect summary</p>
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="bg-blue-50 rounded-lg p-3">
+                    <p className="text-xs text-slate-600">Workload</p>
+                    <p className={`text-sm font-bold ${simulation.workloadImpact >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
+                      {simulation.workloadImpact >= 0 ? '+' : ''}{simulation.workloadImpact}%
+                    </p>
+                  </div>
+                  <div className="bg-blue-50 rounded-lg p-3">
+                    <p className="text-xs text-slate-600">Extra hours</p>
+                    <p className={`text-sm font-bold ${simulation.hoursImpact >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
+                      {simulation.hoursImpact >= 0 ? '+' : ''}{simulation.hoursImpact}%
+                    </p>
+                  </div>
+                  <div className="bg-blue-50 rounded-lg p-3">
+                    <p className="text-xs text-slate-600">Absence rate</p>
+                    <p className={`text-sm font-bold ${simulation.absenceImpact >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
+                      {simulation.absenceImpact >= 0 ? '+' : ''}{simulation.absenceImpact}%
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column */}
+          <div className="space-y-6">
+            {/* KPI Summary Cards */}
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+              <h2 className="text-lg font-bold text-slate-900 mb-6">KPI Summary</h2>
+              
+              <div className="space-y-4">
+                <div className="bg-blue-50 rounded-xl p-4">
+                  <p className="text-xs text-slate-600">Current KPI</p>
+                  <p className="text-3xl font-bold text-blue-900">{Number(currentKpi).toFixed(1)}%</p>
+                </div>
+                
+                <div className="bg-emerald-50 rounded-xl p-4">
+                  <p className="text-xs text-slate-600">Simulated KPI</p>
+                  <p className="text-3xl font-bold text-emerald-600">{simulation.simulated}%</p>
+                </div>
+                
+                <div className={`rounded-xl p-4 ${simulation.change >= 0 ? 'bg-emerald-50' : 'bg-red-50'}`}>
+                  <p className="text-xs text-slate-600">Change</p>
+                  <div className="flex items-center gap-2">
+                    <p className={`text-3xl font-bold ${simulation.change >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
+                      {simulation.change >= 0 ? '+' : ''}{simulation.change}
+                    </p>
+                    {simulation.change >= 0 ? (
+                      <TrendingUp className="size-6 text-emerald-600" />
+                    ) : (
+                      <span className="text-red-600 text-2xl">↓</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Saved Scenarios */}
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-lg font-bold text-slate-900">Saved scenarios</h2>
+                {savedScenarios.length > 0 && (
+                  <span className="bg-blue-100 text-blue-700 text-xs font-bold px-2 py-1 rounded-full">
+                    {savedScenarios.length}
+                  </span>
+                )}
+              </div>
+
+              {savedScenarios.length > 0 ? (
+                <div className="space-y-3">
+                  {savedScenarios.map((scenario) => (
+                    <div key={scenario.id} className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-medium text-slate-900 truncate">{scenario.name}</p>
+                          <div className="flex items-center gap-3 mt-1">
+                            <span className="text-xs text-slate-500">Change: </span>
+                            <span className={`text-xs font-bold ${scenario.change >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
+                              {scenario.change >= 0 ? '+' : ''}{scenario.change}%
+                            </span>
+                          </div>
+                          <p className="text-[10px] text-slate-500 mt-1">{scenario.timestamp}</p>
+                        </div>
+                        <div className="flex gap-1">
+                          <button
+                            onClick={() => applySavedScenario(scenario)}
+                            className="p-1.5 rounded-md bg-blue-100 text-blue-600 hover:bg-blue-200 transition-colors"
+                            title="Apply"
+                          >
+                            <ChevronRight className="size-3" />
+                          </button>
+                          <button
+                            onClick={() => removeScenario(scenario.id)}
+                            className="p-1.5 rounded-md bg-red-100 text-red-600 hover:bg-red-200 transition-colors"
+                            title="Remove"
+                          >
+                            <X className="size-3" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="py-8 text-center">
+                  <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-blue-100 flex items-center justify-center">
+                    <Save className="size-8 text-blue-400" />
+                  </div>
+                  <p className="text-sm text-slate-600">No saved scenarios yet</p>
+                  <p className="text-xs text-slate-500 mt-1">Click "Save to compare" to save scenarios here</p>
+                </div>
+              )}
+            </div>
+
+            {/* Quick Navigation */}
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+              <h3 className="text-sm font-bold text-slate-900 mb-4">Quick navigation</h3>
+              <div className="space-y-2">
+                <Link
+                  to="/employee-dashboard"
+                  className="flex items-center gap-3 p-3 rounded-lg bg-slate-50 border border-slate-200 hover:bg-slate-100 transition-colors"
+                >
+                  <span className="text-sm font-medium text-slate-900">Employee Dashboard</span>
+                  <ChevronRight className="size-4 text-slate-400 ml-auto" />
+                </Link>
+                
+                <Link
+                  to="/kpi-forecasts"
+                  className="flex items-center gap-3 p-3 rounded-lg bg-slate-50 border border-slate-200 hover:bg-slate-100 transition-colors"
+                >
+                  <span className="text-sm font-medium text-slate-900">KPI Forecasts</span>
+                  <ChevronRight className="size-4 text-slate-400 ml-auto" />
+                </Link>
+                
+                <Link
+                  to="/work-allocation"
+                  className="flex items-center gap-3 p-3 rounded-lg bg-slate-50 border border-slate-200 hover:bg-slate-100 transition-colors"
+                >
+                  <span className="text-sm font-medium text-slate-900">Work Allocation</span>
+                  <ChevronRight className="size-4 text-slate-400 ml-auto" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
     </div>
   )
 }
