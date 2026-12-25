@@ -11,11 +11,30 @@ import {
   TrendingUp,
   Users,
   X,
+  Plus,
+  Edit2,
+  Trash2,
+  Check,
+  Calendar,
+  AlertCircle,
+  CheckCircle2,
+  Circle,
 } from 'lucide-react'
 import { useAuth } from '../data/auth'
 import { getEmployeeDashboard, list } from '../data/repository'
 
 const weekLabels = ['Week 1', 'Week 2', 'Week 3', 'Week 4']
+
+// Sample tasks data
+const sampleTasks = [
+  { id: 1, name: 'Payment API integration', status: 'Pending', priority: 'High', dueDate: '2026-12-28', progress: 75 },
+  { id: 2, name: 'Fix login timeout bug', status: 'Pending', priority: 'High', dueDate: '2026-12-29', progress: 60 },
+  { id: 3, name: 'Unit tests for reports', status: 'Pending', priority: 'Medium', dueDate: '2026-12-31', progress: 50 },
+  { id: 4, name: 'Database backup script', status: 'Assigned', priority: 'Medium', dueDate: '2027-01-04', progress: 0 },
+  { id: 5, name: 'API documentation', status: 'Assigned', priority: 'Low', dueDate: '2027-01-06', progress: 0 },
+  { id: 6, name: 'Dashboard redesign', status: 'Completed', priority: 'High', dueDate: '2026-12-18', progress: 100 },
+  { id: 7, name: 'Code review, sprint 12', status: 'Completed', priority: 'Medium', dueDate: '2026-12-16', progress: 100 },
+]
 
 function calculateSimulatedKPI(baselineKPI, workloadChange, extraHours, absenceRate) {
   const base = baselineKPI || 85
@@ -61,6 +80,18 @@ function calculateWeeklyForecast(currentKPI, simulatedKPI) {
 export default function KpiSimulatorPage() {
   const { user, logout } = useAuth()
   
+  // Tab state
+  const [activeTab, setActiveTab] = useState('profile') // 'profile' or 'performance'
+  
+  // Task state
+  const [tasks, setTasks] = useState(sampleTasks)
+  const [filterStatus, setFilterStatus] = useState('All')
+  const [editingTask, setEditingTask] = useState(null)
+  const [showAddTask, setShowAddTask] = useState(false)
+  const [newTaskName, setNewTaskName] = useState('')
+  const [newTaskPriority, setNewTaskPriority] = useState('Medium')
+  const [newTaskDueDate, setNewTaskDueDate] = useState('')
+  
   const [dashboard, setDashboard] = useState(null)
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
@@ -95,12 +126,34 @@ export default function KpiSimulatorPage() {
     return () => { cancelled = true }
   }, [])
 
-  const employee = dashboard?.employee
+  const employee = dashboard?.employee || {
+    employee_id: 'EMP-1042',
+    employee_name: 'Nimal Perera',
+    designation: 'Software engineer',
+    post_office: 'Product team',
+    profile_image: null,
+  }
   const performance = dashboard?.performance
-  const currentKpi = performance?.current?.kpi_score || 89.3
+  const currentKpi = performance?.current?.kpi_score || 86
   
   const fullName = employee?.employee_name || user?.full_name || user?.username || 'Employee'
   const firstName = fullName.split(' ')[0]
+  
+  // Task summary calculations
+  const taskSummary = useMemo(() => {
+    return {
+      assigned: tasks.filter(t => t.status === 'Assigned').length,
+      pending: tasks.filter(t => t.status === 'Pending').length,
+      completed: tasks.filter(t => t.status === 'Completed').length,
+      kpiScore: currentKpi,
+    }
+  }, [tasks, currentKpi])
+
+  // Filtered tasks
+  const filteredTasks = useMemo(() => {
+    if (filterStatus === 'All') return tasks
+    return tasks.filter(t => t.status === filterStatus)
+  }, [tasks, filterStatus])
   
   // Apply scenario presets
   useEffect(() => {

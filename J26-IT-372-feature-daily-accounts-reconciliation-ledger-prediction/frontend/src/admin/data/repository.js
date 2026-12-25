@@ -49,11 +49,12 @@ async function requestOnce(path, options = {}) {
     ...(options.headers || {}),
   }
   
-  // Add Authorization header with JWT token
-  const { getAuthToken } = await import('./auth.jsx')
-  const token = getAuthToken()
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`
+  // Add Authorization header with JWT token from localStorage
+  if (typeof window !== 'undefined') {
+    const token = localStorage.getItem('auth_token')
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`
+    }
   }
   
   if (method !== 'GET' && method !== 'HEAD' && path !== '/api/auth/login') {

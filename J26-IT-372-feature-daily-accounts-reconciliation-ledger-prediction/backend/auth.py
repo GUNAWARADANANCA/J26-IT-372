@@ -315,36 +315,39 @@ def current_user(request: Request) -> dict:
 def require_clerk_or_postmaster(request: Request) -> dict:
     """Accept an authenticated session from a clerk or postmaster."""
     session_id = request.cookies.get(COOKIE)
-    if not session_id:
-        auth_hdr = request.headers.get("authorization") or ""
-        if auth_hdr.startswith("Bearer "):
-            # Try JWT token from FastAPI auth
-            session_id = auth_hdr[7:].strip()
-        else:
-            raise HTTPException(status_code=401, detail="Sign in required.")
+    auth_hdr = request.headers.get("authorization") or ""
     
-    session, user = None, None
-    try:
-        session, user = _session_user(session_id)
-    except HTTPException:
-        # Try to parse as JWT token instead
+    # Try JWT token from Authorization header first
+    if auth_hdr.startswith("Bearer "):
+        jwt_token = auth_hdr[7:].strip()
         try:
             import jwt
             from app.config import get_settings
-            payload = jwt.decode(session_id, get_settings().jwt_secret, algorithms=["HS256"])
-            # Look up the user from the app_user collection
+            payload = jwt.decode(jwt_token, get_settings().jwt_secret, algorithms=["HS256"])
             username = payload.get("sub")
-            session = {"csrf_token": ""}  # Mock session for JWT
-            user_doc = get_db()[USERS].find_one({"username": username})
-            if user_doc and user_doc.get("role") in {ROLE_POSTMASTER, ROLE_CLERK}:
-                user = user_doc
-            else:
+            role = payload.get("role", "")
+            
+            if role not in {ROLE_POSTMASTER, ROLE_CLERK}:
                 raise HTTPException(status_code=403, detail="An authorized clerk or postmaster sign-in is required.")
-        except Exception as e:
-            if isinstance(e, HTTPException):
-                raise
-            raise HTTPException(status_code=401, detail="Invalid token.")
+            
+            return {
+                "username": username,
+                "role": role,
+                "office_id": payload.get("office_id", "PO-COLOMBO-CENTRAL"),
+                "full_name": payload.get("full_name", username),
+                "employee_id": payload.get("employee_id"),
+            }
+        except jwt.PyJWTError:
+            # If JWT parsing fails, fall through to try session cookie
+            pass
+        except HTTPException:
+            raise
     
+    # Try session cookie fallback
+    if not session_id:
+        raise HTTPException(status_code=401, detail="Sign in required.")
+    
+    session, user = _session_user(session_id)
     if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
         supplied = request.headers.get("x-csrf-token") or ""
         if not supplied or not hmac.compare_digest(supplied, session.get("csrf_token") or ""):
