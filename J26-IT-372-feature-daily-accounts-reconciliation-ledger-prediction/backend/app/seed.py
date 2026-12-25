@@ -55,6 +55,7 @@ USERS = [
     ("postman2", "Postman (Malabe)", "postman", "MLB-PO", []),
     ("pm1", "Postmaster (Jaffna)", "postmaster", "JAF-HPO", []),
     ("pm2", "Postmaster (Malabe)", "postmaster", "MLB-PO", []),
+    ("nuwan", "Nuwan Perera", "employee", "COL-GPO", []),
 ]
 
 
@@ -69,10 +70,17 @@ def seed(db=None) -> dict:
         res = db.offices.update_one({"_id": office["_id"]}, {"$setOnInsert": {**office, "created_at": now}}, upsert=True)
         created["offices"] += res.upserted_id is not None
 
+    # Create users with their specific passwords
+    user_passwords = {
+        "nuwan": "nuwan@1234",
+    }
+    
     for username, full_name, role, office_id, beat in USERS:
+        # Use custom password if specified, otherwise use demo password
+        password = user_passwords.get(username, s.demo_password)
         res = db.users.update_one({"username": username}, {"$setOnInsert": {
             "username": username, "full_name": full_name, "role": role, "office_id": office_id,
-            "beat_postcodes": beat, "active": True, "password_hash": hash_password(s.demo_password),
+            "beat_postcodes": beat, "active": True, "password_hash": hash_password(password),
             "created_at": now}}, upsert=True)
         created["users"] += res.upserted_id is not None
 

@@ -226,11 +226,11 @@ export default function StaffLoginPage() {
               <div className="space-y-1 text-sm">
                 <div className="flex items-center justify-between">
                   <span className="text-slate-600 font-medium">Username:</span>
-                  <code className="font-mono font-bold text-blue-900">clerk</code>
+                  <code className="font-mono font-bold text-blue-900">nuwan</code>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-slate-600 font-medium">Password:</span>
-                  <code className="font-mono font-bold text-blue-900">Clerk@123456</code>
+                  <code className="font-mono font-bold text-blue-900">nuwan@1234</code>
                 </div>
               </div>
             </div>
