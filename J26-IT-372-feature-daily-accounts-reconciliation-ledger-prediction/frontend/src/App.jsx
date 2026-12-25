@@ -49,6 +49,7 @@ const SignInPage = lazy(() => import('./admin/pages/SignInPage'))
 const LoginPage = lazy(() => import('./admin/pages/LoginPage'))
 const StaffLoginPage = lazy(() => import('./admin/pages/StaffLoginPage'))
 const WorkAllocationPage = lazy(() => import('./admin/pages/WorkAllocationPage'))
+const WorkAllocationDashboard = lazy(() => import('./admin/pages/WorkAllocationDashboard'))
 const PowerBIDashboardPage = lazy(() => import('./admin/pages/PowerBIDashboardPage'))
 const EmployeeProfilePage = lazy(() => import('./admin/pages/EmployeeProfilePage'))
 const DailyAccountsPage = lazy(() => import('./admin/pages/DailyAccountsPage'))
@@ -224,9 +225,10 @@ export default function App() {
       </Route>
 
       <Route element={<KpiDeskShell />}>
+        <Route index element={<Navigate to="/login" replace />} />
         <Route path="attendance-qr/token" element={<AttendanceQrPage />} />
         <Route path="sign-in" element={<SignInPage />} />
-        <Route path="login" element={<LoginPage />} />
+        <Route path="login" element={<StaffLoginPage />} />
         <Route path="staff-login" element={<StaffLoginPage />} />
         <Route path="daily-accounts" element={<DailyAccountsPage />} />
         <Route path="daily-accounts/*" element={<DailyAccountsPage />} />
@@ -247,7 +249,8 @@ export default function App() {
           <Route path="kpi-forecasts" element={<RequirePostmaster><KpiForecastPage /></RequirePostmaster>} />
           <Route path="postal-kpi-dashboard" element={<RequirePostmaster><PostalKpiDashboard /></RequirePostmaster>} />
           <Route path="power-bi-dashboard" element={<PowerBIDashboardPage />} />
-          <Route path="work-allocation" element={<WorkAllocationPage />} />
+          <Route path="work-allocation" element={<WorkAllocationDashboard />} />
+          <Route path="work-allocation-details" element={<WorkAllocationPage />} />
           <Route path="entitlements" element={<EntitlementDashboard />} />
           <Route path="entitlements/payroll" element={<PayrollPage />} />
           <Route path="entitlements/epf" element={<PayrollPage mode="epf" />} />
