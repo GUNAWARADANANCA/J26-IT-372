@@ -55,11 +55,16 @@ def create_token(user: dict) -> str:
     now = datetime.now(timezone.utc)
     payload = {"sub": user["username"], "role": user["role"], "iat": now,
                "exp": now + timedelta(minutes=s.jwt_expire_minutes)}
+    # Include employee_id if available
+    if user.get("employee_id"):
+        payload["employee_id"] = user["employee_id"]
     return jwt.encode(payload, s.jwt_secret, algorithm="HS256")
 
 
 def public_user(user: dict) -> dict:
-    return {k: user.get(k) for k in ("username", "full_name", "role", "office_id", "beat_postcodes", "active")}
+    public_fields = {k: user.get(k) for k in ("username", "full_name", "role", "office_id", "beat_postcodes", "active", "employee_id")}
+    # Remove None values
+    return {k: v for k, v in public_fields.items() if v is not None}
 
 
 def get_current_user(creds: HTTPAuthorizationCredentials | None = Depends(_bearer)) -> dict:

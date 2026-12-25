@@ -78,10 +78,17 @@ def seed(db=None) -> dict:
     for username, full_name, role, office_id, beat in USERS:
         # Use custom password if specified, otherwise use demo password
         password = user_passwords.get(username, s.demo_password)
-        res = db.users.update_one({"username": username}, {"$setOnInsert": {
+        user_data = {
             "username": username, "full_name": full_name, "role": role, "office_id": office_id,
             "beat_postcodes": beat, "active": True, "password_hash": hash_password(password),
-            "created_at": now}}, upsert=True)
+            "created_at": now
+        }
+        
+        # Link employee users to employee records
+        if username == "nuwan":
+            user_data["employee_id"] = "EMP1137"  # Link to the seeded Nuwan Priyantha Fernando employee
+        
+        res = db.users.update_one({"username": username}, {"$setOnInsert": user_data}, upsert=True)
         created["users"] += res.upserted_id is not None
 
     tariff = json.loads((REFERENCE_DIR / "tariff_slpost_domestic_2026-02-09.json").read_text(encoding="utf-8"))
