@@ -22,15 +22,7 @@ import {
 } from 'lucide-react'
 
 // ── WORKSPACE ──────────────────────────────────────────────────────────────
-export const workspaceNav = [
-  {
-    to: '/employee-dashboard',
-    label: 'My Dashboard',
-    hint: 'Your personal profile, attendance, leave, tasks, and KPI performance',
-    icon: UserRound,
-    group: 'WORKSPACE',
-  },
-]
+export const workspaceNav = []
 
 // ── PLANNING & ANALYTICS ───────────────────────────────────────────────────
 export const analyticsNav = [

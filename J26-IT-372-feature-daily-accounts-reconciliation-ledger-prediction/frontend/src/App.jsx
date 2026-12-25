@@ -32,7 +32,6 @@ import { FieldOptionsProvider } from './admin/data/fieldOptions'
 
 const EmployeeList = lazy(() => import('./admin/pages/EmployeeList'))
 const EmployeeForm = lazy(() => import('./admin/pages/EmployeeForm'))
-const EmployeeDashboardPage = lazy(() => import('./admin/pages/EmployeeDashboardPage'))
 const MyPerformancePage = lazy(() => import('./admin/pages/MyPerformancePage'))
 const DailyAttendancePage = lazy(() => import('./admin/pages/DailyAttendancePage'))
 const DailyKpiList = lazy(() => import('./admin/pages/DailyKpiList'))
@@ -232,7 +231,6 @@ export default function App() {
         <Route path="daily-accounts" element={<DailyAccountsPage />} />
         <Route path="daily-accounts/*" element={<DailyAccountsPage />} />
         <Route element={<DeskLayout />}>
-          <Route path="employee-dashboard" element={<EmployeeDashboardPage />} />
           <Route path="employee-profile" element={<EmployeeProfilePage />} />
           <Route path="my-performance" element={<MyPerformancePage />} />
           <Route path="employee" element={<EmployeeList refreshKey={refreshKey} />} />
