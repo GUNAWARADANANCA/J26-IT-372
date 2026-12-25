@@ -22,7 +22,15 @@ import {
 } from 'lucide-react'
 
 // ── WORKSPACE ──────────────────────────────────────────────────────────────
-export const workspaceNav = []
+export const workspaceNav = [
+  {
+    to: '/employee-dashboard',
+    label: 'My Dashboard',
+    hint: 'Your personal profile, attendance, leave, tasks, and KPI performance',
+    icon: UserRound,
+    group: 'WORKSPACE',
+  },
+]
 
 // ── PLANNING & ANALYTICS ───────────────────────────────────────────────────
 export const analyticsNav = [
@@ -32,6 +40,14 @@ export const analyticsNav = [
     hint: 'Comprehensive workforce performance, productivity & forecasting',
     icon: LayoutDashboard,
     group: 'PLANNING & ANALYTICS',
+  },
+  {
+    to: '/kpi-forecasts',
+    label: 'KPI Forecasts & Analytics',
+    hint: 'Predict future performance with ML forecasting models',
+    icon: ChartNoAxesCombined,
+    group: 'PLANNING & ANALYTICS',
+    role: 'postmaster',
   },
   {
     to: '/kpi-simulator',
