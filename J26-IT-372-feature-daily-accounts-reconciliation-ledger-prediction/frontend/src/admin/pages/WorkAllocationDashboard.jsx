@@ -133,7 +133,7 @@ export default function WorkAllocationDashboard() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
       {/* Header Navigation */}
-      <div className="bg-gradient-to-r from-rose-700 to-rose-800 px-6 py-3 text-white">
+      <div className="bg-gradient-to-r from-blue-900 to-blue-800 px-6 py-3 text-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between">
           <div className="flex items-center gap-6">
             <span className="font-bold text-sm">PostAssist LK</span>
@@ -161,7 +161,7 @@ export default function WorkAllocationDashboard() {
               className="w-full rounded-lg border border-slate-200 bg-white pl-10 pr-4 py-2.5 text-sm placeholder-slate-500 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
             />
           </div>
-          <button className="inline-flex items-center gap-2 rounded-lg bg-rose-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-800 transition-colors">
+          <button className="inline-flex items-center gap-2 rounded-lg bg-blue-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 transition-colors">
             <Plus className="size-4" />
             Give new work
           </button>
@@ -185,7 +185,7 @@ export default function WorkAllocationDashboard() {
                 </h2>
                 <p className="text-sm text-slate-600">3 works to do</p>
               </div>
-              <button className="rounded-lg border-2 border-rose-700 px-4 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50 transition-colors">
+              <button className="rounded-lg border-2 border-blue-900 px-4 py-2 text-sm font-semibold text-blue-900 hover:bg-blue-50 transition-colors">
                 Move a work to a free person
               </button>
             </div>
@@ -198,21 +198,21 @@ export default function WorkAllocationDashboard() {
                   status: 'Late: due due 29 December',
                   statusColor: 'text-orange-700',
                   action: 'Update',
-                  actionColor: 'text-rose-700 border-rose-700',
+                  actionColor: 'text-blue-900 border-blue-900',
                 },
                 {
                   title: 'Month-end record check',
                   status: 'Urgent: due 31 December',
                   statusColor: 'text-rose-700',
                   action: 'Start',
-                  actionColor: 'text-rose-700 border-rose-700',
+                  actionColor: 'text-blue-900 border-blue-900',
                 },
                 {
                   title: 'Stamp stock count',
                   status: 'Due 28 December',
                   statusColor: 'text-slate-600',
                   action: 'Update',
-                  actionColor: 'text-rose-700 border-rose-700',
+                  actionColor: 'text-blue-900 border-blue-900',
                 },
               ].map((task, idx) => (
                 <div
