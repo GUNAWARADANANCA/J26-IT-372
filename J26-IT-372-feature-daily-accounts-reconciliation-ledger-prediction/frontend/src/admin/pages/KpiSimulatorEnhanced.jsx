@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   BarChart3,
   LogOut,
@@ -16,6 +16,7 @@ import {
   AlertCircle,
 } from 'lucide-react'
 import { useAuth } from '../data/auth'
+import { getStaffAuthToken, setStaffAuthToken, getStaffFullName } from '../data/auth'
 import { getEmployeeDashboard } from '../data/repository'
 
 const weekLabels = ['Week 1', 'Week 2', 'Week 3', 'Week 4']
@@ -82,6 +83,24 @@ function getProgressBarColor(status) {
 
 export default function KpiSimulatorEnhanced() {
   const { user, logout } = useAuth()
+  const navigate = useNavigate()
+  
+  // Check if user is staff (via staff auth token)
+  const staffToken = getStaffAuthToken()
+  const staffFullName = getStaffFullName()
+  const isStaffUser = !!staffToken
+  
+  // Handle staff logout
+  function handleLogout() {
+    if (isStaffUser) {
+      setStaffAuthToken(null)
+      localStorage.removeItem('staff_username')
+      localStorage.removeItem('staff_full_name')
+      navigate('/staff-login')
+    } else {
+      logout()
+    }
+  }
   
   // Tab state
   const [activeTab, setActiveTab] = useState('profile')
@@ -275,7 +294,7 @@ export default function KpiSimulatorEnhanced() {
               <button className="p-2 rounded-lg hover:bg-white/10 transition-colors" title="Refresh">
                 <RefreshCw className="size-5" />
               </button>
-              <button onClick={logout} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition-colors text-sm font-medium">
+              <button onClick={handleLogout} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition-colors text-sm font-medium">
                 <LogOut className="size-4" />
                 <span className="hidden sm:inline">Sign Out</span>
               </button>
@@ -286,6 +305,23 @@ export default function KpiSimulatorEnhanced() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Personalized Welcome Message for Staff */}
+        {isStaffUser && (
+          <div className="mb-8 p-6 bg-gradient-to-r from-teal-500/10 to-blue-500/10 border border-teal-200/50 rounded-xl">
+            <div className="flex items-start justify-between">
+              <div>
+                <h2 className="text-2xl font-bold text-slate-900">
+                  Welcome, {staffFullName}!
+                </h2>
+                <p className="text-slate-600 mt-1">
+                  Good to see you again. Here's your Staff Dashboard.
+                </p>
+              </div>
+              <div className="text-teal-600 text-3xl">👋</div>
+            </div>
+          </div>
+        )}
+        
         {/* Tabs */}
         <div className="flex gap-0 mb-8 bg-white rounded-t-2xl border border-slate-200 border-b-0">
           <button

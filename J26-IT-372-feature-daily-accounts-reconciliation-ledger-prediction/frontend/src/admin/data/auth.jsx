@@ -2,9 +2,11 @@ import { createContext, useContext, useEffect, useState } from 'react'
 import { currentUser, login as loginRequest, logout as logoutRequest, setCsrfToken } from './repository'
 
 const AuthContext = createContext(null)
+const StaffAuthContext = createContext(null)
 
 // Store JWT token in localStorage
 let storedToken = null
+let staffStoredToken = null
 
 export function getAuthToken() {
   if (!storedToken && typeof window !== 'undefined') {
@@ -22,6 +24,39 @@ export function setAuthToken(token) {
       localStorage.removeItem('auth_token')
     }
   }
+}
+
+// Staff-specific auth helpers
+export function getStaffAuthToken() {
+  if (!staffStoredToken && typeof window !== 'undefined') {
+    staffStoredToken = localStorage.getItem('staff_auth_token')
+  }
+  return staffStoredToken
+}
+
+export function setStaffAuthToken(token) {
+  staffStoredToken = token
+  if (typeof window !== 'undefined') {
+    if (token) {
+      localStorage.setItem('staff_auth_token', token)
+    } else {
+      localStorage.removeItem('staff_auth_token')
+    }
+  }
+}
+
+export function getStaffUsername() {
+  if (typeof window !== 'undefined') {
+    return localStorage.getItem('staff_username') || ''
+  }
+  return ''
+}
+
+export function getStaffFullName() {
+  if (typeof window !== 'undefined') {
+    return localStorage.getItem('staff_full_name') || ''
+  }
+  return ''
 }
 
 export function AuthProvider({ children }) {
@@ -83,4 +118,45 @@ export function AuthProvider({ children }) {
 
 export function useAuth() {
   return useContext(AuthContext)
+}
+
+// Staff Authentication Provider
+export function StaffAuthProvider({ children }) {
+  const [user, setUser] = useState(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    let cancelled = false
+    // Check if user is authenticated
+    const token = getStaffAuthToken()
+    if (token) {
+      setUser({ 
+        username: getStaffUsername(), 
+        full_name: getStaffFullName() 
+      })
+    }
+    if (!cancelled) {
+      setLoading(false)
+    }
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  function logout() {
+    setStaffAuthToken(null)
+    localStorage.removeItem('staff_username')
+    localStorage.removeItem('staff_full_name')
+    setUser(null)
+  }
+
+  return (
+    <StaffAuthContext.Provider value={{ user, loading, logout }}>
+      {children}
+    </StaffAuthContext.Provider>
+  )
+}
+
+export function useStaffAuth() {
+  return useContext(StaffAuthContext)
 }

@@ -56,6 +56,10 @@ USERS = [
     ("pm1", "Postmaster (Jaffna)", "postmaster", "JAF-HPO", []),
     ("pm2", "Postmaster (Malabe)", "postmaster", "MLB-PO", []),
     ("nuwan", "Nuwan Perera", "postmaster", "COL-GPO", []),
+    # Staff Dashboard users
+    ("prasanna", "Prasanna Mendis", "postman", "COL-GPO", []),
+    ("kamal", "Kamal Silva", "hub_officer", "MLB-PO", []),
+    ("anura", "Anura Jayasena", "counter_officer", "KDW-PO", []),
 ]
 
 
@@ -73,6 +77,9 @@ def seed(db=None) -> dict:
     # Create users with their specific passwords
     user_passwords = {
         "nuwan": "nuwan@1234",
+        "prasanna": "prassa@12",
+        "kamal": "kamal@12",
+        "anura": "anura@12",
     }
     
     for username, full_name, role, office_id, beat in USERS:
@@ -84,9 +91,11 @@ def seed(db=None) -> dict:
             "created_at": now
         }
         
-        # Link employee users to employee records
-        if username == "nuwan":
-            user_data["employee_id"] = "EMP1137"  # Link to the seeded Nuwan Priyantha Fernando employee
+        # Link employee users to employee records (using username as employee reference)
+        # This maps staff login users to their employee records
+        if username in ("nuwan", "prasanna", "kamal", "anura"):
+            # Use username-based employee ID mapping
+            user_data["employee_username"] = username
         
         res = db.users.update_one({"username": username}, {"$setOnInsert": user_data}, upsert=True)
         created["users"] += res.upserted_id is not None

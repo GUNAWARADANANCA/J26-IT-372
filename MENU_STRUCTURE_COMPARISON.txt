@@ -1,0 +1,349 @@
+════════════════════════════════════════════════════════════════════════════════
+  KPI SIMULATOR → STAFF DASHBOARD RENAME
+  MENU STRUCTURE COMPARISON
+════════════════════════════════════════════════════════════════════════════════
+
+BEFORE RENAME
+════════════════════════════════════════════════════════════════════════════════
+
+SIDEBAR MENU STRUCTURE:
+┌────────────────────────────────────────────────────────────────────────────┐
+│                  SL Postal KPI Desk                                        │
+│              Workforce Performance System                                  │
+└────────────────────────────────────────────────────────────────────────────┘
+
+WORKSPACE
+├─ 🧑 My Dashboard
+│    Your personal profile, attendance, leave, tasks, and KPI performance
+│
+
+PLANNING & ANALYTICS
+├─ 📊 KPI Dashboard
+│    Comprehensive workforce performance, productivity & forecasting
+│
+├─ 📈 KPI Forecasts & Analytics
+│    Predict future performance with ML forecasting models [Postmaster only]
+│
+├─ ⚙️  KPI Simulator                            ← RENAME TO "Staff Dashboard"
+│    Explore what-if productivity scenarios
+│
+├─ 👥 Work Allocation
+│    Plan and balance employee workload
+│
+└─ 📋 Daily Accounts
+   Upload daily accounts, validate records, and monitor collections/balances
+
+ADMINISTRATION
+├─ 🛡️ Administration
+│    Postal workforce administrative oversight and KPI metrics [Postmaster]
+│
+└─ ⚙️ Settings
+   User preferences, post office location, and door codes
+
+─────────────────────────────────────────────────────────────────────────────────
+
+BREADCRUMB NAVIGATION (when on KPI Simulator):
+  PLANNING & ANALYTICS  >  KPI Simulator
+  ↓
+  hint: "Explore what-if productivity scenarios"
+
+
+AFTER RENAME
+════════════════════════════════════════════════════════════════════════════════
+
+SIDEBAR MENU STRUCTURE:
+┌────────────────────────────────────────────────────────────────────────────┐
+│                  SL Postal KPI Desk                                        │
+│              Workforce Performance System                                  │
+└────────────────────────────────────────────────────────────────────────────┘
+
+WORKSPACE
+├─ 🧑 My Dashboard
+│    Your personal profile, attendance, leave, tasks, and KPI performance
+│
+└─ 👥 Staff Dashboard                          ← NEWLY ADDED HERE
+   Staff productivity, task performance, and KPI monitoring
+
+PLANNING & ANALYTICS
+├─ 📊 KPI Dashboard
+│    Comprehensive workforce performance, productivity & forecasting
+│
+├─ 📈 KPI Forecasts & Analytics
+│    Predict future performance with ML forecasting models [Postmaster only]
+│
+├─ 👥 Work Allocation
+│    Plan and balance employee workload
+│
+└─ 📋 Daily Accounts
+   Upload daily accounts, validate records, and monitor collections/balances
+
+ADMINISTRATION
+├─ 🛡️ Administration
+│    Postal workforce administrative oversight and KPI metrics [Postmaster]
+│
+└─ ⚙️ Settings
+   User preferences, post office location, and door codes
+
+─────────────────────────────────────────────────────────────────────────────────
+
+BREADCRUMB NAVIGATION (when on Staff Dashboard):
+  WORKSPACE  >  Staff Dashboard
+  ↓
+  hint: "Staff productivity, task performance, and KPI monitoring"
+
+
+DETAILED CHANGES
+════════════════════════════════════════════════════════════════════════════════
+
+NAVIGATION STRUCTURE:
+┌─────────────────────┬──────────────────┬──────────────────┬──────────────────┐
+│ PROPERTY            │ BEFORE           │ AFTER            │ STATUS           │
+├─────────────────────┼──────────────────┼──────────────────┼──────────────────┤
+│ Menu Item Label     │ KPI Simulator    │ Staff Dashboard  │ ✅ CHANGED       │
+│ Menu Location       │ PLANNING &       │ WORKSPACE        │ ✅ MOVED         │
+│                     │ ANALYTICS        │                  │                  │
+│ Menu Hint           │ Explore what-if  │ Staff            │ ✅ UPDATED       │
+│                     │ productivity     │ productivity,    │                  │
+│                     │ scenarios        │ task             │                  │
+│                     │                  │ performance, KPI │                  │
+│ Icon                │ ⚙️ Sliders       │ ⚙️ Sliders       │ ✅ UNCHANGED     │
+│ Route               │ /kpi-simulator   │ /staff-dashboard │ ✅ CHANGED       │
+│ Component           │ KpiSimulatorPage │ KpiSimulatorPage │ ✅ UNCHANGED     │
+│ Breadcrumb          │ PLANNING &       │ WORKSPACE /      │ ✅ CHANGED       │
+│                     │ ANALYTICS /      │ Staff Dashboard  │                  │
+│                     │ KPI Simulator    │                  │                  │
+└─────────────────────┴──────────────────┴──────────────────┴──────────────────┘
+
+
+MENU POSITION VISUALIZATION
+════════════════════════════════════════════════════════════════════════════════
+
+BEFORE:
+ Position in Sidebar    Menu Item
+ ──────────────────    ─────────────────────────
+ 1 (Workspace)         My Dashboard
+ ─────────────────────
+ 2 (Planning)          KPI Dashboard
+ 3 (Planning)          KPI Forecasts & Analytics
+ 4 (Planning) ★        KPI Simulator         ← HERE (removed from PLANNING)
+ 5 (Planning)          Work Allocation
+ 6 (Planning)          Daily Accounts
+ ─────────────────────
+ 7 (Admin)             Administration
+ 8 (Admin)             Settings
+
+                 AFTER:
+ Position in Sidebar    Menu Item
+ ──────────────────    ─────────────────────────
+ 1 (Workspace)         My Dashboard
+ 2 (Workspace) ★       Staff Dashboard       ← MOVED HERE (added to WORKSPACE)
+ ─────────────────────
+ 3 (Planning)          KPI Dashboard
+ 4 (Planning)          KPI Forecasts & Analytics
+ 5 (Planning)          Work Allocation
+ 6 (Planning)          Daily Accounts
+ ─────────────────────
+ 7 (Admin)             Administration
+ 8 (Admin)             Settings
+
+
+FILES CHANGED
+════════════════════════════════════════════════════════════════════════════════
+
+FILE 1: frontend/src/admin/ui/navigation.js
+────────────────────────────────────────────────────────────────────────────────
+
+BEFORE:
+export const workspaceNav = [
+  {
+    to: '/employee-dashboard',
+    label: 'My Dashboard',
+    ...
+  },
+]
+
+export const analyticsNav = [
+  ...
+  {
+    to: '/kpi-simulator',
+    label: 'KPI Simulator',
+    hint: 'Explore what-if productivity scenarios',
+    icon: SlidersHorizontal,
+    group: 'PLANNING & ANALYTICS',
+  },
+  ...
+]
+
+AFTER:
+export const workspaceNav = [
+  {
+    to: '/employee-dashboard',
+    label: 'My Dashboard',
+    ...
+  },
+  {
+    to: '/staff-dashboard',
+    label: 'Staff Dashboard',
+    hint: 'Staff productivity, task performance, and KPI monitoring',
+    icon: SlidersHorizontal,
+    group: 'WORKSPACE',
+  },
+]
+
+export const analyticsNav = [
+  ...
+  // (KPI Simulator entry removed)
+  ...
+]
+
+CHANGE DETAILS:
+ ✅ Moved entry from analyticsNav to workspaceNav
+ ✅ Changed route: /kpi-simulator → /staff-dashboard
+ ✅ Updated label: "KPI Simulator" → "Staff Dashboard"
+ ✅ Updated hint text
+ ✅ Updated group: "PLANNING & ANALYTICS" → "WORKSPACE"
+
+
+FILE 2: frontend/src/App.jsx
+────────────────────────────────────────────────────────────────────────────────
+
+BEFORE:
+<Route path="kpi-simulator" element={<KpiSimulatorPage />} />
+
+AFTER:
+<Route path="staff-dashboard" element={<KpiSimulatorPage />} />
+
+CHANGE DETAILS:
+ ✅ Updated route path: /kpi-simulator → /staff-dashboard
+ ✅ Component unchanged: still uses KpiSimulatorPage
+ ✅ Functionality unchanged
+
+
+URL MAPPING
+════════════════════════════════════════════════════════════════════════════════
+
+BEFORE:
+  http://localhost:5173/kpi-simulator  →  KPI Simulator Page
+
+AFTER:
+  http://localhost:5173/staff-dashboard  →  Staff Dashboard Page
+
+  OLD URL (http://localhost:5173/kpi-simulator) WILL NOT WORK ⚠️
+  Users must use: http://localhost:5173/staff-dashboard
+
+
+BREADCRUMB GENERATION
+════════════════════════════════════════════════════════════════════════════════
+
+AUTOMATIC BREADCRUMB SYSTEM:
+
+The breadcrumb is auto-generated by the crumbsFor() function in navigation.js:
+
+BEFORE:
+  Pathname: /kpi-simulator
+  Navigation Entry Found: 
+    group: "PLANNING & ANALYTICS"
+    label: "KPI Simulator"
+  Generated Breadcrumb: "PLANNING & ANALYTICS  >  KPI Simulator"
+  Hint Text: "Explore what-if productivity scenarios"
+
+AFTER:
+  Pathname: /staff-dashboard
+  Navigation Entry Found:
+    group: "WORKSPACE"
+    label: "Staff Dashboard"
+  Generated Breadcrumb: "WORKSPACE  >  Staff Dashboard"
+  Hint Text: "Staff productivity, task performance, and KPI monitoring"
+
+NO CHANGES TO crumbsFor() FUNCTION NEEDED
+  → It automatically picks up the navigation changes
+
+
+FUNCTIONALITY PRESERVATION
+════════════════════════════════════════════════════════════════════════════════
+
+Component: KpiSimulatorEnhanced.jsx
+Status: UNCHANGED ✅
+
+Preserved Features:
+  ✅ Profile and Tasks tab
+     - Employee profile display
+     - Task summary cards
+     - Task board with CRUD operations
+     - Task filtering (All, Assigned, Pending, Completed)
+     - Task status/priority management
+     - Progress tracking
+
+  ✅ Performance and KPI tab
+     - Scenario builder (Busy Season, Staff Absence, etc.)
+     - What-if simulation
+     - Workload change slider
+     - Extra working hours slider
+     - Absence rate slider
+     - KPI impact calculations
+     - Weekly forecasting charts
+     - Scenario management (save/load)
+
+  ✅ Data & Backend
+     - Employee dashboard data loading
+     - API calls to backend
+     - Database queries intact
+     - Authentication/Authorization
+
+  ✅ Styling & Design
+     - Navy blue sidebar (#0B1F3A)
+     - White dashboard (#FFFFFF)
+     - Teal accents (#14B8A6)
+     - Blue highlights (#0B63E5)
+     - Responsive layout
+     - Mobile support
+
+
+BACKWARD COMPATIBILITY
+════════════════════════════════════════════════════════════════════════════════
+
+⚠️  OLD URL NO LONGER WORKS
+   /kpi-simulator will NOT redirect to /staff-dashboard
+   Users must use: /staff-dashboard
+
+✅  FUNCTIONALITY FULLY PRESERVED
+   All features work exactly as before
+
+✅  NO DATABASE CHANGES
+   All data remains the same
+
+✅  NO API CHANGES
+   Backend endpoints unchanged
+
+✅  MENU SEARCH WORKS
+   Searching for "Staff Dashboard" finds it
+   Searching for "KPI" may still find other KPI dashboards
+
+
+SUMMARY
+════════════════════════════════════════════════════════════════════════════════
+
+What Changed:
+  • Menu item renamed: "KPI Simulator" → "Staff Dashboard"
+  • Menu moved: PLANNING & ANALYTICS → WORKSPACE
+  • Route updated: /kpi-simulator → /staff-dashboard
+  • Breadcrumb auto-updated from navigation system
+  • Hint text updated to describe staff monitoring
+
+What Stayed the Same:
+  • Component logic (KpiSimulatorEnhanced.jsx)
+  • All functionality and features
+  • All styling and design
+  • All data and backend APIs
+  • All user permissions
+  • Database unchanged
+
+Impact Level: LOW
+  • Frontend UI changes only
+  • No backend changes
+  • No database changes
+  • Users need to update bookmarks (if any)
+
+Status: ✅ COMPLETE & READY
+
+════════════════════════════════════════════════════════════════════════════════

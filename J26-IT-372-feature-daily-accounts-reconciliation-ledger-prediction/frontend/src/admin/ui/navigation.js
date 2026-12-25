@@ -30,6 +30,13 @@ export const workspaceNav = [
     icon: UserRound,
     group: 'WORKSPACE',
   },
+  {
+    to: '/staff-dashboard',
+    label: 'Staff Dashboard',
+    hint: 'Staff productivity, task performance, and KPI monitoring',
+    icon: SlidersHorizontal,
+    group: 'WORKSPACE',
+  },
 ]
 
 // ── PLANNING & ANALYTICS ───────────────────────────────────────────────────
@@ -48,13 +55,6 @@ export const analyticsNav = [
     icon: ChartNoAxesCombined,
     group: 'PLANNING & ANALYTICS',
     role: 'postmaster',
-  },
-  {
-    to: '/kpi-simulator',
-    label: 'KPI Simulator',
-    hint: 'Explore what-if productivity scenarios',
-    icon: SlidersHorizontal,
-    group: 'PLANNING & ANALYTICS',
   },
   {
     to: '/work-allocation',
