@@ -57,13 +57,6 @@ export const analyticsNav = [
     group: 'PLANNING & ANALYTICS',
   },
   {
-    to: '/work-allocation',
-    label: 'Work Allocation',
-    hint: 'Plan and balance employee workload',
-    icon: UsersRound,
-    group: 'PLANNING & ANALYTICS',
-  },
-  {
     to: '/daily-accounts',
     label: 'Daily Accounts',
     hint: 'Upload daily accounts, validate records, and monitor collections and balances',
