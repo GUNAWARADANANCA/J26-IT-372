@@ -10,14 +10,11 @@ import {
   FileSpreadsheet,
   Home,
   LayoutDashboard,
-  LogOut,
   RefreshCw,
-  Search,
   Settings,
   ShieldCheck,
   SlidersHorizontal,
   TrendingUp,
-  User,
   UsersRound,
   Zap,
 } from 'lucide-react'
@@ -253,51 +250,6 @@ export default function EmployeeDashboardPage() {
 
       {/* Main Content */}
       <div className="flex-1 ml-64">
-        {/* Top Header */}
-        <header className="bg-white border-b border-slate-200 sticky top-0 z-10">
-          <div className="px-6 py-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h1 className="text-xl font-bold text-slate-900">{getGreeting()}, {firstName}</h1>
-                <p className="text-sm text-slate-500">{formatDateLong()}</p>
-              </div>
-              
-              <div className="flex items-center gap-3">
-                {/* Search */}
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400" />
-                  <input
-                    type="text"
-                    placeholder="Search pages..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-64 pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  />
-                </div>
-                
-                {/* Refresh */}
-                <button
-                  onClick={refreshDashboard}
-                  disabled={refreshing}
-                  className="p-2 rounded-lg border border-slate-200 hover:bg-slate-50 transition-colors"
-                  title="Refresh"
-                >
-                  <RefreshCw className={`size-5 text-slate-600 ${refreshing ? 'animate-spin' : ''}`} />
-                </button>
-                
-                {/* Sign Out */}
-                <button
-                  onClick={logout}
-                  className="flex items-center gap-2 px-4 py-2 bg-blue-900 text-white rounded-lg font-medium text-sm hover:bg-blue-800 transition-colors"
-                >
-                  <LogOut className="size-4" />
-                  Sign Out
-                </button>
-              </div>
-            </div>
-          </div>
-        </header>
-
         {/* Dashboard Content */}
         <main className="p-6">
           {/* Employee Profile Card */}
