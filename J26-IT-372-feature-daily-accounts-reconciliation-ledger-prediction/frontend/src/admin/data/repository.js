@@ -137,14 +137,7 @@ export function invalidateCache() {
   responseCache.clear()
 }
 
-// Staff authentication login
-export async function login(username, password) {
-  const response = await requestOnce('/api/auth/login', {
-    method: 'POST',
-    body: JSON.stringify({ username, password }),
-  })
-  return response
-}
+
 
 async function request(path, options = {}) {
   const method = (options.method || 'GET').toUpperCase()
