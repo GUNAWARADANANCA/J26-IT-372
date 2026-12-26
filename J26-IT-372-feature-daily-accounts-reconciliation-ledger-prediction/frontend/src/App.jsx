@@ -43,6 +43,7 @@ const AttendanceQrPage = lazy(() => import('./attendance/AttendanceQrPage'))
 const ProductivityPage = lazy(() => import('./admin/pages/ProductivityPage'))
 const KpiSimulatorPage = lazy(() => import('./admin/pages/KpiSimulatorEnhanced'))
 const StaffLoginPage = lazy(() => import('./admin/pages/StaffLogin'))
+const StaffDashboard = lazy(() => import('./admin/pages/StaffDashboard'))
 const ForecastMonitoringPage = lazy(() => import('./admin/pages/ForecastMonitoringPage'))
 const KpiDashboardPage = lazy(() => import('./admin/pages/KpiDashboardPage'))
 const KpiForecastPage = lazy(() => import('./admin/pages/KpiForecastPage'))
@@ -250,7 +251,7 @@ export default function App() {
           <Route path="daily-attendance" element={<DailyAttendancePage refreshKey={refreshKey} />} />
           <Route path="settings" element={<SettingsPage />} />
           <Route path="productivity" element={<ProductivityPage />} />
-          <Route path="staff-dashboard" element={<RequireStaffAuth><KpiSimulatorPage /></RequireStaffAuth>} />
+          <Route path="staff-dashboard" element={<RequireStaffAuth><StaffDashboard /></RequireStaffAuth>} />
           <Route path="forecast-monitoring" element={<RequirePostmaster><ForecastMonitoringPage /></RequirePostmaster>} />
           <Route path="kpi-dashboard" element={<KpiDashboardPage />} />
           <Route path="kpi-forecasts" element={<KpiForecastDashboard />} />
